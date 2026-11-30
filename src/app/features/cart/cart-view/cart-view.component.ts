@@ -125,17 +125,32 @@ interface EnrichedCartItem extends CartItem {
               <div class="qty-cell">
                 <div class="qty-stepper">
                   <button 
+                    type="button"
                     class="stepper-btn" 
                     [disabled]="item.quantity <= 1 || updatingProductId === item.productId"
                     (click)="updateQuantity(item, item.quantity - 1)"
                   >-</button>
                   <span class="stepper-val">{{ item.quantity }}</span>
                   <button 
+                    type="button"
                     class="stepper-btn" 
-                    [disabled]="updatingProductId === item.productId"
+                    [disabled]="updatingProductId === item.productId || isMaxQuantityReached(item)"
+                    [attr.title]="isMaxQuantityReached(item) ? ('Omborda jami ' + getAvailableStock(item) + ' dona mavjud') : null"
                     (click)="updateQuantity(item, item.quantity + 1)"
                   >+</button>
                 </div>
+                <span 
+                  class="stock-hint" 
+                  *ngIf="getAvailableStock(item) !== null"
+                  [class.stock-exceeded]="isStockExceeded(item)"
+                >
+                  <ng-container *ngIf="isStockExceeded(item); else normalStockText">
+                    Omborda: {{ getAvailableStock(item) }} dona (limit oshgan)
+                  </ng-container>
+                  <ng-template #normalStockText>
+                    Omborda: {{ getAvailableStock(item) }} dona
+                  </ng-template>
+                </span>
               </div>
 
               <div class="total-cell">
@@ -677,7 +692,9 @@ interface EnrichedCartItem extends CartItem {
     .qty-cell {
       flex: 1.5;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
     }
     .qty-stepper {
       display: flex;
@@ -698,10 +715,27 @@ interface EnrichedCartItem extends CartItem {
       justify-content: center;
       cursor: pointer;
       border: none;
-      transition: background 0.15s;
+      transition: background 0.15s, opacity 0.15s;
     }
     .stepper-btn:hover:not(:disabled) {
       background: #e2e8f0;
+    }
+    .stepper-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      background: #f1f5f9;
+      color: #94a3b8;
+    }
+    .stock-hint {
+      font-size: 0.7rem;
+      color: #64748b;
+      font-weight: 500;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .stock-hint.stock-exceeded {
+      color: #ef4444;
+      font-weight: 600;
     }
     .stepper-val {
       width: 36px;
@@ -1366,6 +1400,19 @@ interface EnrichedCartItem extends CartItem {
       background: #0f172a;
       border-color: #334155;
     }
+    :host-context(body.dark-theme) .stepper-btn:disabled,
+    :host-context(.dark-theme) .stepper-btn:disabled {
+      background: rgba(15, 23, 42, 0.5);
+      color: #475569;
+    }
+    :host-context(body.dark-theme) .stock-hint,
+    :host-context(.dark-theme) .stock-hint {
+      color: #94a3b8;
+    }
+    :host-context(body.dark-theme) .stock-hint.stock-exceeded,
+    :host-context(.dark-theme) .stock-hint.stock-exceeded {
+      color: #f87171;
+    }
   `]
 })
 export class CartViewComponent implements OnInit, OnDestroy {
@@ -1441,15 +1488,39 @@ export class CartViewComponent implements OnInit, OnDestroy {
     });
   }
 
+  private normalizeCartItem(raw: CartItem): CartItem {
+    const anyItem = raw as any;
+    const rawName = raw.productName ?? anyItem.ProductName;
+    const productName = typeof rawName === 'string' ? rawName.trim() : rawName;
+    const productImage = raw.productImage ?? anyItem.ProductImage;
+    const companyBranchId = raw.companyBranchId ?? anyItem.CompanyBranchId;
+    const unitPrice = raw.unitPrice ?? anyItem.UnitPrice;
+    const availableQuantity = raw.availableQuantity ?? anyItem.AvailableQuantity;
+
+    return {
+      ...raw,
+      productName: productName || undefined,
+      productImage,
+      companyBranchId,
+      unitPrice,
+      availableQuantity: typeof availableQuantity === 'number' ? availableQuantity : undefined
+    };
+  }
+
   private resolveProductDetails(items: CartItem[]): void {
-    if (items.length === 0) {
+    const normalizedItems = items.map(item => this.normalizeCartItem(item));
+
+    if (normalizedItems.length === 0) {
       this.enrichedItems = [];
       this.isLoading = false;
       return;
     }
 
+    const hasCompleteCartMetadata = (item: CartItem): boolean =>
+      Boolean(item.productName) && item.availableQuantity != null;
+
     const toProductFromCartItem = (item: CartItem): Product | undefined => {
-      if (!item.productName && item.unitPrice == null) {
+      if (!item.productName && item.unitPrice == null && item.availableQuantity == null) {
         return undefined;
       }
       return {
@@ -1461,21 +1532,21 @@ export class CartViewComponent implements OnInit, OnDestroy {
         createdAt: '',
         image: item.productImage || '',
         companyBranchId: item.companyBranchId || 0,
-        quantity: 0
+        quantity: item.availableQuantity ?? 0
       };
     };
 
     const missingProductIds = Array.from(
       new Set(
-        items
-          .filter(item => !item.productName && item.unitPrice == null)
+        normalizedItems
+          .filter(item => !hasCompleteCartMetadata(item))
           .map(item => item.productId)
       )
     );
 
-    // Backend GetByUserIdCart allaqachon ProductName, ProductImage, CompanyBranchId, UnitPrice qaytarsa — qo'shimcha Product API chaqirilmaydi
+    // Backend GetByUserIdCart ProductName va AvailableQuantity qaytarsa — qo'shimcha Product API chaqirilmaydi
     if (missingProductIds.length === 0) {
-      this.enrichedItems = items.map(item => ({
+      this.enrichedItems = normalizedItems.map(item => ({
         ...item,
         product: toProductFromCartItem(item)
       }));
@@ -1484,7 +1555,7 @@ export class CartViewComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // Fallback: faqat to'liq bo'lmagan itemlar uchun GetAll o'rniga faqat kerakli ID lar bo'yicha GetById
+    // Fallback: nomi yoki ombor qoldig'i yetishmagan itemlar uchun GetAll o'rniga faqat kerakli ID lar bo'yicha GetById
     forkJoin(
       missingProductIds.map(id => this.productService.getById(id).pipe(catchError(() => of(null))))
     ).subscribe({
@@ -1493,15 +1564,29 @@ export class CartViewComponent implements OnInit, OnDestroy {
         fetchedProducts.forEach(p => {
           if (p) productMap.set(p.id, p);
         });
-        this.enrichedItems = items.map(item => ({
-          ...item,
-          product: toProductFromCartItem(item) ?? productMap.get(item.productId)
-        }));
+        this.enrichedItems = normalizedItems.map(item => {
+          const fetched = productMap.get(item.productId);
+          if (fetched) {
+            return {
+              ...item,
+              productName: fetched.name || item.productName,
+              productImage: fetched.image || item.productImage,
+              companyBranchId: fetched.companyBranchId || item.companyBranchId,
+              unitPrice: item.unitPrice ?? fetched.price,
+              availableQuantity: fetched.quantity,
+              product: fetched
+            };
+          }
+          return {
+            ...item,
+            product: toProductFromCartItem(item)
+          };
+        });
         this.isLoading = false;
         this.loadBranchInfo();
       },
       error: () => {
-        this.enrichedItems = items.map(item => ({
+        this.enrichedItems = normalizedItems.map(item => ({
           ...item,
           product: toProductFromCartItem(item)
         }));
@@ -1603,19 +1688,63 @@ export class CartViewComponent implements OnInit, OnDestroy {
     }, 0);
   }
 
+  getAvailableStock(item: EnrichedCartItem): number | null {
+    const stock = item.availableQuantity ?? item.product?.quantity;
+    return typeof stock === 'number' && stock >= 0 ? stock : null;
+  }
+
+  isMaxQuantityReached(item: EnrichedCartItem): boolean {
+    const stock = this.getAvailableStock(item);
+    return stock !== null && item.quantity >= stock;
+  }
+
+  isStockExceeded(item: EnrichedCartItem): boolean {
+    const stock = this.getAvailableStock(item);
+    return stock !== null && item.quantity > stock;
+  }
+
+  private syncAvailableStockFromError(item: EnrichedCartItem, err: unknown): void {
+    const msg = (err as any)?.message || (err as any)?.error?.message || '';
+    const match = typeof msg === 'string' ? msg.match(/Mavjud:\s*(\d+)/i) : null;
+    if (!match) return;
+
+    const stock = parseInt(match[1], 10);
+    if (Number.isNaN(stock) || stock < 0) return;
+
+    item.availableQuantity = stock;
+    if (item.product) {
+      item.product.quantity = stock;
+    }
+  }
+
   updateQuantity(item: EnrichedCartItem, newQuantity: number): void {
-    if (newQuantity < 1) return;
+    if (newQuantity < 1 || this.updatingProductId === item.productId) return;
+
+    const availableStock = this.getAvailableStock(item);
+    if (newQuantity > item.quantity && availableStock !== null && newQuantity > availableStock) {
+      this.notification.warning(`Omborda faqat ${availableStock} dona mahsulot mavjud.`);
+      return;
+    }
+
+    let targetQuantity = newQuantity;
+    if (newQuantity < item.quantity && availableStock !== null && availableStock > 0 && newQuantity > availableStock) {
+      targetQuantity = availableStock;
+    }
+
+    const previousQuantity = item.quantity;
     this.updatingProductId = item.productId;
     const customerId = this.authState.currentCustomerId();
 
     // Optimistic local update
-    item.quantity = newQuantity;
+    item.quantity = targetQuantity;
 
-    this.cartService.updateQuantity(customerId, item.productId, newQuantity).subscribe({
+    this.cartService.updateQuantity(customerId, item.productId, targetQuantity).subscribe({
       next: () => {
         this.updatingProductId = null;
       },
-      error: () => {
+      error: (err) => {
+        item.quantity = previousQuantity;
+        this.syncAvailableStockFromError(item, err);
         this.updatingProductId = null;
       }
     });
@@ -1623,13 +1752,16 @@ export class CartViewComponent implements OnInit, OnDestroy {
 
   removeItem(item: EnrichedCartItem): void {
     const customerId = this.authState.currentCustomerId();
+    const previousItems = [...this.enrichedItems];
     this.enrichedItems = this.enrichedItems.filter(i => i.productId !== item.productId);
 
     this.cartService.removeItem(customerId, item.productId).subscribe({
       next: () => {
         this.notification.success("Mahsulot savatdan olib tashlandi.");
       },
-      error: () => {}
+      error: () => {
+        this.enrichedItems = previousItems;
+      }
     });
   }
 

@@ -1,6 +1,6 @@
 import { Injectable, inject, signal,PLATFORM_ID } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map, tap, of, forkJoin, catchError } from 'rxjs';
+import { Observable, map, tap, of, forkJoin, catchError, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Cart, CartItem, CreateCartDto } from '../models/cart.model';
 import { ResponseModel, unwrapResult, isErrorResponse } from '../models/response.model';
@@ -145,6 +145,7 @@ private readonly isBrowser = isPlatformBrowser(this.platformId);
     }
 
     // Optimistic local update
+    const previousItems = this.cartItems().map(item => ({ ...item }));
     this.cartItems.update(items =>
       items.map(item => item.productId === productId ? { ...item, quantity } : item)
     );
@@ -164,6 +165,11 @@ private readonly isBrowser = isPlatformBrowser(this.platformId);
           }
         }
         return unwrapResult(res) === true;
+      }),
+      catchError(err => {
+        this.cartItems.set(previousItems);
+        this.cartItemsCount.set(this.calculateCount(previousItems));
+        return throwError(() => err);
       })
     );
   }
@@ -177,6 +183,7 @@ private readonly isBrowser = isPlatformBrowser(this.platformId);
     }
 
     // Optimistic local update
+    const previousItems = this.cartItems().map(item => ({ ...item }));
     this.cartItems.update(items => items.filter(item => item.productId !== productId));
     this.cartItemsCount.set(this.calculateCount(this.cartItems()));
 
@@ -193,6 +200,11 @@ private readonly isBrowser = isPlatformBrowser(this.platformId);
           }
         }
         return unwrapResult(res) === true;
+      }),
+      catchError(err => {
+        this.cartItems.set(previousItems);
+        this.cartItemsCount.set(this.calculateCount(previousItems));
+        return throwError(() => err);
       })
     );
   }

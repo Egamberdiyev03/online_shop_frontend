@@ -9,6 +9,7 @@ export interface CartItem {
   productName?: string;
   productImage?: string | null;
   companyBranchId?: number;
+  availableQuantity?: number;
   // Resolved in frontend for display
   product?: Product;
 }

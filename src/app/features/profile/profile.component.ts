@@ -7,6 +7,7 @@ import { CustomerService } from '../../core/services/customer.service';
 import { CurierService } from '../../core/services/curier.service';
 import { PaymentService } from '../../core/services/payment.service';
 import { AuthStateService } from '../../core/services/auth-state.service';
+import { AuthService } from '../../core/services/auth.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { TelegramService } from '../../core/services/telegram.service';
 import { Customer } from '../../core/models/customer.model';
@@ -1080,6 +1081,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   private curierService = inject(CurierService);
   private paymentService = inject(PaymentService);
   public authState = inject(AuthStateService);
+  private authService = inject(AuthService);
   private notification = inject(NotificationService);
   private tg = inject(TelegramService);
   private router = inject(Router);
@@ -1317,8 +1319,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
     if (confirmed) {
       this.tg.hapticNotification('success');
-      this.authState.clearSession();
-      this.router.navigate(['/login']);
+      this.authService.logout();
     }
   }
 }

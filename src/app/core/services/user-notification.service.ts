@@ -12,6 +12,7 @@ import { environment } from '../../../environments/environment';
 import { ResponseModel, unwrapResult } from '../models/response.model';
 import { NotificationDto, NotificationRequest } from '../models/notification.model';
 import { AuthStateService } from './auth-state.service';
+import { TokenRefreshService } from './token-refresh.service';
 import { NotificationService } from './notification.service';
 
 @Injectable({
@@ -20,6 +21,7 @@ import { NotificationService } from './notification.service';
 export class UserNotificationService implements OnDestroy {
   private http = inject(HttpClient);
   private authState = inject(AuthStateService);
+  private tokenRefresh = inject(TokenRefreshService);
   private toast = inject(NotificationService);
   private router = inject(Router);
 
@@ -28,6 +30,7 @@ export class UserNotificationService implements OnDestroy {
   private audioCtx: AudioContext | null = null;
   private fallbackPollTimer: any = null;
   private initialLoaded = false;
+  private initializedForUserId: number | null = null;
   private seenNotificationIds = new Set<number>();
 
   // Signals - Reaktiv holat
@@ -41,14 +44,19 @@ export class UserNotificationService implements OnDestroy {
   constructor() {
     this.setupAudioUnlock();
 
-    // Foydalanuvchi tizimga kirganida yoki chiqqanida avtomatik ishga tushadi
+    // Foydalanuvchi tizimga kirganida yoki chiqqanida avtomatik ishga tushadi;
+    // Oddiy token rotation paytida qayta ishga tushib ulanishni uzmaydi.
     effect(() => {
       const isAuth = this.authState.isAuthenticated();
-      const token = this.authState.token();
+      const userId = this.authState.currentUser()?.userId || this.authState.currentCustomerId() || 0;
 
-      if (isAuth && token) {
-        this.initialize();
+      if (isAuth && userId > 0) {
+        if (this.initializedForUserId !== userId) {
+          this.initializedForUserId = userId;
+          this.initialize();
+        }
       } else {
+        this.initializedForUserId = null;
         this.cleanup();
       }
     });
@@ -119,12 +127,15 @@ export class UserNotificationService implements OnDestroy {
    * SignalR Hub ga ulanish
    */
   public async startSignalR(): Promise<void> {
-    if (this.hubConnection && this.hubConnection.state === HubConnectionState.Connected) {
+    if (
+      this.hubConnection &&
+      (this.hubConnection.state === HubConnectionState.Connected ||
+        this.hubConnection.state === HubConnectionState.Connecting)
+    ) {
       return;
     }
 
-    const token = this.authState.token();
-    if (!token) return;
+    if (!this.authState.isAuthenticated()) return;
 
     try {
       if (this.hubConnection) {
@@ -133,7 +144,16 @@ export class UserNotificationService implements OnDestroy {
 
       this.hubConnection = new HubConnectionBuilder()
         .withUrl(this.getHubUrl(), {
-          accessTokenFactory: () => this.authState.token() || '',
+          accessTokenFactory: async () => {
+            if (this.authState.hasRefreshToken() && this.authState.isAccessTokenExpiredOrExpiringSoon(60_000)) {
+              try {
+                return await this.tokenRefresh.refreshSingleFlight(this.authState.token());
+              } catch {
+                return '';
+              }
+            }
+            return this.authState.token() || '';
+          },
           transport: HttpTransportType.WebSockets | HttpTransportType.LongPolling
         })
         .withAutomaticReconnect([0, 2000, 5000, 10000, 30000])

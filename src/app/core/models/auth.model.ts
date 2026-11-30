@@ -29,6 +29,7 @@ export interface ResetPasswordDto {
 
 export interface AuthResponseDto {
   token: string;
+  refreshToken?: string;
   email: string;
   name: string;
   role: 'Customer' | 'Curier' | 'BranchAdmin' | 'BranchManager' | 'CompanyAdmin' | 'SuperAdmin' | string;
@@ -36,6 +37,14 @@ export interface AuthResponseDto {
   companyBranchId?: number | null;
   expiresAt: string;
   userId?: number;
+}
+
+export interface RefreshTokenDto {
+  refreshToken: string;
+}
+
+export interface LogoutDto {
+  refreshToken: string;
 }
 
 export interface TelegramLoginCodeDto {

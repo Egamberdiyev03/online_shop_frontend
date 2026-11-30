@@ -31,11 +31,11 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
   selector: 'app-orders-list',
   standalone: true,
   imports: [
-    CommonModule, 
-    FormsModule, 
+    CommonModule,
+    FormsModule,
     RouterModule,
-    StatusBadgeComponent, 
-    LoadingSpinnerComponent, 
+    StatusBadgeComponent,
+    LoadingSpinnerComponent,
     EmptyStateComponent,
     StatusChipsComponent,
     OrderFiltersComponent,
@@ -57,24 +57,6 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
                 ? 'Filial #' + (authState.userBranchId() || '') + ' - buyurtmalar boshqaruvi'
                 : 'Tizimdagi filiallar va mijozlarning buyurtmalari boshqaruvi' }}
           </p>
-        </div>
-
-        <!-- Mode Toggle if admin/manager - BranchManager uchun yashirin -->
-        <div class="mode-toggle" *ngIf="authState.isAdminMode() && !authState.isBranchManager()">
-          <button
-            class="toggle-btn"
-            [class.active]="viewMode === 'my'"
-            (click)="setViewMode('my')"
-          >
-            Mening Buyurtmalarim
-          </button>
-          <button
-            class="toggle-btn"
-            [class.active]="viewMode === 'all'"
-            (click)="setViewMode('all')"
-          >
-            Barcha Buyurtmalar
-          </button>
         </div>
       </div>
 
@@ -168,15 +150,24 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
         (actionClick)="loadOrders()"
       ></app-empty-state>
 
-      <!-- Bo'sh holat: Agar mijozda umuman buyurtma bo'lmasa -->
-      <app-empty-state
-        *ngIf="!isLoading && !hasError && allOrders.length === 0"
-        icon="🛍️"
-        title="Sizda hali buyurtmalar yo'q"
-        description="Xarid qilishni boshlash uchun mahsulotlar katalogiga o'ting."
-        actionText="Mahsulotlarga o'tish"
-        (actionClick)="goToProducts()"
-      ></app-empty-state>
+      <!-- Bo'sh holat: Agar umuman buyurtma bo'lmasa -->
+      @if (!isLoading && !hasError && allOrders.length === 0) {
+        @if (authState.isAdminRole() || authState.isAdminMode()) {
+          <app-empty-state
+            icon="🛍️"
+            title="Hozircha buyurtmalar yo'q"
+            description="Tizimda hali buyurtmalar mavjud emas."
+          ></app-empty-state>
+        } @else {
+          <app-empty-state
+            icon="🛍️"
+            title="Sizda hali buyurtmalar yo'q"
+            description="Xarid qilishni boshlash uchun mahsulotlar katalogiga o'ting."
+            actionText="Mahsulotlarga o'tish"
+            (actionClick)="goToProducts()"
+          ></app-empty-state>
+        }
+      }
 
       <!-- Bo'sh holat: Faol buyurtmalar yo'q (viewMode === 'my') -->
       @if (!isLoading && !hasError && viewMode === 'my' && activeTab === 'active' && activeOrders.length === 0 && allOrders.length > 0 && !hasActiveMyFilters) {
@@ -356,7 +347,7 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
                     class="btn btn-primary btn-sm pay-btn"
                     (click)="openPayModal(order)"
                   >
-                    💳 {{ orderPayments.get(order.id) ? 'Chekni yangilash' : 'Tolov qilish' }}
+                    💳 {{ orderPayments.get(order.id) ? 'Chekni yangilash' : 'To\'lov qilish' }}
                   </button>
                   <button
                     *ngIf="canAssignCurier(order)"
@@ -1619,30 +1610,6 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
       color: #64748b;
       font-size: 0.9rem;
       margin-top: 0.25rem;
-    }
-    .mode-toggle {
-      display: flex;
-      background: #f1f5f9;
-      padding: 0.25rem;
-      border-radius: 10px;
-      gap: 0.25rem;
-      border: 1px solid #e2e8f0;
-    }
-    .toggle-btn {
-      padding: 0.5rem 0.95rem;
-      border-radius: 8px;
-      font-size: 0.825rem;
-      font-weight: 700;
-      color: #64748b;
-      background: transparent;
-      border: none;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .toggle-btn.active {
-      background: #ffffff;
-      color: #4f46e5;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
 
     /* Main Tabs (Faol / Eski) */
@@ -2927,17 +2894,6 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
     :host-context(body.dark-theme) .page-subtitle {
       color: #94a3b8 !important;
     }
-    :host-context(body.dark-theme) .mode-toggle {
-      background: #0b0f19;
-      border-color: #334155;
-    }
-    :host-context(body.dark-theme) .toggle-btn {
-      color: #94a3b8;
-    }
-    :host-context(body.dark-theme) .toggle-btn.active {
-      background: #1e293b;
-      color: #818cf8;
-    }
     :host-context(body.dark-theme) .load-more-btn {
       background: #151e32;
       border-color: #22304d;
@@ -3835,7 +3791,8 @@ export class OrdersListComponent implements OnInit, OnDestroy {
   }
 
   setViewMode(mode: 'my' | 'all'): void {
-    this.viewMode = mode;
+    // Admin rollari xarid qilmaydi, faqat 'all' ko'rinishi ruxsat etiladi
+    this.viewMode = (this.authState.isAdminRole() || this.authState.isAdminMode()) ? 'all' : mode;
     this.closeOverrideMenu();
     this.loadOrders();
   }
@@ -3846,7 +3803,7 @@ export class OrdersListComponent implements OnInit, OnDestroy {
         next: (companies: Company[]) => {
           this.companies = companies || [];
         },
-        error: () => {}
+        error: () => { }
       });
     }
   }
@@ -3857,7 +3814,7 @@ export class OrdersListComponent implements OnInit, OnDestroy {
       next: (res) => {
         this.mergeFilterCuriers((res?.items || []).map(c => ({ id: c.id, name: c.name })));
       },
-      error: () => {}
+      error: () => { }
     });
   }
 
@@ -3880,7 +3837,7 @@ export class OrdersListComponent implements OnInit, OnDestroy {
             this.customersMap.set(c.id, c);
           });
         },
-        error: () => {}
+        error: () => { }
       });
     } else {
       // Oddiy mijoz yoki filial mudiri uchun o'z ma'lumotlarini map ga joylash
@@ -3946,7 +3903,7 @@ export class OrdersListComponent implements OnInit, OnDestroy {
           this.computeCustomerAvailableBranches();
         }
       },
-      error: () => {}
+      error: () => { }
     });
   }
 
@@ -4240,7 +4197,7 @@ export class OrdersListComponent implements OnInit, OnDestroy {
             this.splitOrdersByType(false);
           }
         },
-        error: () => {}
+        error: () => { }
       });
     }
   }
@@ -4426,8 +4383,8 @@ export class OrdersListComponent implements OnInit, OnDestroy {
     this.customerPaymentMethod = 'CardTransfer';
     const existingPayment = this.getPayment(order.id);
     this.currentOrderExistingChekUrl = existingPayment?.chekUrl || null;
-    this.selectedFilePreview = existingPayment?.chekUrl 
-      ? this.paymentService.getFullImageUrl(existingPayment.chekUrl) 
+    this.selectedFilePreview = existingPayment?.chekUrl
+      ? this.paymentService.getFullImageUrl(existingPayment.chekUrl)
       : null;
     this.payTransactionNote = existingPayment?.transactionNote || '';
     this.selectedReceiptFile = null;
@@ -4566,7 +4523,7 @@ export class OrdersListComponent implements OnInit, OnDestroy {
         next: (cust) => {
           if (cust) this.customersMap.set(cust.id, cust);
         },
-        error: () => {}
+        error: () => { }
       });
     }
   }

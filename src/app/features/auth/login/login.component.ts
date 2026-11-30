@@ -1628,21 +1628,14 @@ export class LoginComponent implements OnDestroy {
       }
 
       if (params['token']) {
-
         const token = params['token'];
-
         this.authState.saveSession({ token } as any);
-
         this.notification.success('Xush kelibsiz! Telegram orqali muvaffaqiyatli kirdingiz.');
 
-        if (this.authState.isCurier()) {
-          this.router.navigateByUrl('/curier');
-        } else {
-          this.router.navigateByUrl(params['returnUrl'] || '/products');
-        }
-
+        const targetUrl = this.authState.isCurier() ? '/curier' : (params['returnUrl'] || '/products');
+        // Token URL query'da saqlanib qolmasligi uchun replaceUrl bilan navigatsiya qilamiz
+        this.router.navigateByUrl(targetUrl, { replaceUrl: true });
         return;
-
       }
 
       if (params['returnUrl']) {

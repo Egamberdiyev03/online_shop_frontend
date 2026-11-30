@@ -2,7 +2,7 @@ import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { switchMap, of } from 'rxjs';
+import { switchMap, of, forkJoin, catchError } from 'rxjs';
 import { Cart, CartItem } from '../../../core/models/cart.model';
 import { Product } from '../../../core/models/product.model';
 import { CompanyBranch } from '../../../core/models/company-branch.model';
@@ -19,6 +19,7 @@ import { MapService } from '../../../core/services/map.service';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 import { LocationPickerComponent, SelectedLocation } from '../../../shared/components/location-picker/location-picker.component';
+import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
 import * as L from 'leaflet';
 
 interface EnrichedCartItem extends CartItem {
@@ -34,7 +35,8 @@ interface EnrichedCartItem extends CartItem {
     FormsModule,
     LoadingSpinnerComponent,
     EmptyStateComponent,
-    LocationPickerComponent
+    LocationPickerComponent,
+    ImageUrlPipe
   ],
   template: `
     <div class="container">
@@ -96,7 +98,7 @@ interface EnrichedCartItem extends CartItem {
                 <div class="item-img-wrap">
                   <img 
                     *ngIf="item.product?.image" 
-                    [src]="item.product?.image" 
+                    [src]="item.product?.image | imageUrl" 
                     [alt]="item.product?.name"
                     (error)="item.product!.image = ''"
                   />
@@ -1446,18 +1448,63 @@ export class CartViewComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.productService.getAll().subscribe({
-      next: (products) => {
-        const productMap = new Map(products.map(p => [p.id, p]));
+    const toProductFromCartItem = (item: CartItem): Product | undefined => {
+      if (!item.productName && item.unitPrice == null) {
+        return undefined;
+      }
+      return {
+        id: item.productId,
+        name: item.productName || `Mahsulot #${item.productId}`,
+        description: '',
+        price: item.unitPrice ?? 0,
+        categoryId: 0,
+        createdAt: '',
+        image: item.productImage || '',
+        companyBranchId: item.companyBranchId || 0,
+        quantity: 0
+      };
+    };
+
+    const missingProductIds = Array.from(
+      new Set(
+        items
+          .filter(item => !item.productName && item.unitPrice == null)
+          .map(item => item.productId)
+      )
+    );
+
+    // Backend GetByUserIdCart allaqachon ProductName, ProductImage, CompanyBranchId, UnitPrice qaytarsa — qo'shimcha Product API chaqirilmaydi
+    if (missingProductIds.length === 0) {
+      this.enrichedItems = items.map(item => ({
+        ...item,
+        product: toProductFromCartItem(item)
+      }));
+      this.isLoading = false;
+      this.loadBranchInfo();
+      return;
+    }
+
+    // Fallback: faqat to'liq bo'lmagan itemlar uchun GetAll o'rniga faqat kerakli ID lar bo'yicha GetById
+    forkJoin(
+      missingProductIds.map(id => this.productService.getById(id).pipe(catchError(() => of(null))))
+    ).subscribe({
+      next: (fetchedProducts) => {
+        const productMap = new Map<number, Product>();
+        fetchedProducts.forEach(p => {
+          if (p) productMap.set(p.id, p);
+        });
         this.enrichedItems = items.map(item => ({
           ...item,
-          product: productMap.get(item.productId)
+          product: toProductFromCartItem(item) ?? productMap.get(item.productId)
         }));
         this.isLoading = false;
         this.loadBranchInfo();
       },
       error: () => {
-        this.enrichedItems = items.map(item => ({ ...item }));
+        this.enrichedItems = items.map(item => ({
+          ...item,
+          product: toProductFromCartItem(item)
+        }));
         this.isLoading = false;
       }
     });
@@ -1467,8 +1514,9 @@ export class CartViewComponent implements OnInit, OnDestroy {
     // Unikal filial ID larini olish
     const branchIds = new Set<number>();
     this.enrichedItems.forEach(item => {
-      if (item.product?.companyBranchId) {
-        branchIds.add(item.product.companyBranchId);
+      const bId = item.product?.companyBranchId || item.companyBranchId;
+      if (bId) {
+        branchIds.add(bId);
       }
     });
 
@@ -1550,7 +1598,7 @@ export class CartViewComponent implements OnInit, OnDestroy {
 
   get totalPrice(): number {
     return this.enrichedItems.reduce((acc, i) => {
-      const price = i.product?.price || 0;
+      const price = i.product?.price ?? i.unitPrice ?? 0;
       return acc + (price * (i.quantity || 1));
     }, 0);
   }

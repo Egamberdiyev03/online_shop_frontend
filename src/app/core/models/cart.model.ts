@@ -5,6 +5,10 @@ export interface CartItem {
   cartId: number;
   productId: number;
   quantity: number;
+  unitPrice?: number;
+  productName?: string;
+  productImage?: string | null;
+  companyBranchId?: number;
   // Resolved in frontend for display
   product?: Product;
 }

@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, signal, effect, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterModule } from '@angular/router';
@@ -10,8 +10,10 @@ import { OrderService } from '../../../core/services/order.service';
 import { CompanyService } from '../../../core/services/company.service';
 import { AuthStateService } from '../../../core/services/auth-state.service';
 import { NotificationService } from '../../../core/services/notification.service';
-import { CurierResponseDto, TransportTypeIcons, TransportTypeLabels } from '../../../core/models/curier.model';
+import { UserNotificationService } from '../../../core/services/user-notification.service';
+import { CurierResponseDto, TransportType, TransportTypeIcons, TransportTypeLabels, parseCurierStatus } from '../../../core/models/curier.model';
 import { Order, OrderStatus, parseOrderStatus } from '../../../core/models/order.model';
+import { Company } from '../../../core/models/company.model';
 import { CompanyBranch } from '../../../core/models/company-branch.model';
 import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
@@ -29,17 +31,22 @@ export class AdminCuriersComponent implements OnInit, OnDestroy {
   private companyService = inject(CompanyService);
   public authState = inject(AuthStateService);
   private notification = inject(NotificationService);
+  private userNotification = inject(UserNotificationService);
   private route = inject(ActivatedRoute);
 
   OrderStatus = OrderStatus;
   curiers = signal<CurierResponseDto[]>([]);
+  pendingApplications = signal<CurierResponseDto[]>([]);
+  loadingApplications = signal(false);
   allOrders = signal<Order[]>([]);
+  companies = signal<Company[]>([]);
   branches = signal<CompanyBranch[]>([]);
   loadingOrders = signal(false);
   ordersCurier = signal<CurierResponseDto | null>(null);
   ordersModalFilter = signal<'active' | 'assigned' | 'shipped' | 'delivered' | 'all'>('active');
   loading = signal(true);
   actionLoading = signal<number | null>(null);
+  pendingConfirm = signal<{ curier: CurierResponseDto; action: 'approve' | 'reject' } | null>(null);
   pageNumber = signal(1);
   totalPages = signal(1);
   hasPreviousPage = signal(false);
@@ -49,11 +56,38 @@ export class AdminCuriersComponent implements OnInit, OnDestroy {
   selectedCurier = signal<CurierResponseDto | null>(null);
   detailImageBroken = signal(false);
   showMap = signal(false);
+  activeTab = signal<'applications' | 'curiers'>('applications');
+  applicationsOnly = signal(false);
 
   private listMap?: L.Map;
   private detailMap?: L.Map;
 
+  constructor() {
+    effect(() => {
+      const appEventAt = this.userNotification.lastCurierApplicationAt();
+      if (appEventAt > 0 && this.canManageApplications) {
+        this.loadApplications();
+      }
+    });
+  }
+
+  get canManageApplications(): boolean {
+    return this.authState.isSuperAdmin() || this.authState.userRole() === 'BranchManager';
+  }
+
   ngOnInit(): void {
+    const appsOnly = !!this.route.snapshot.data['applicationsOnly'];
+    this.applicationsOnly.set(appsOnly);
+    if (!this.canManageApplications) {
+      this.activeTab.set('curiers');
+    } else {
+      this.activeTab.set(appsOnly ? 'applications' : 'curiers');
+    }
+
+    this.loadReferenceData();
+    if (this.canManageApplications) {
+      this.loadApplications();
+    }
     this.loadCuriers();
     this.loadOrdersOverview();
     const idParam = this.route.snapshot.paramMap.get('id');
@@ -63,6 +97,16 @@ export class AdminCuriersComponent implements OnInit, OnDestroy {
         this.openDetails(id);
       }
     }
+  }
+
+  private loadReferenceData(): void {
+    forkJoin({
+      companies: this.companyService.getAllCompanies().pipe(catchError(() => of([] as Company[]))),
+      branches: this.companyService.getAllBranches().pipe(catchError(() => of([] as CompanyBranch[])))
+    }).subscribe(({ companies, branches }) => {
+      this.companies.set(companies || []);
+      this.branches.set(branches || []);
+    });
   }
 
   get canViewCurierOrders(): boolean {
@@ -115,9 +159,35 @@ export class AdminCuriersComponent implements OnInit, OnDestroy {
     this.destroyDetailMap();
   }
 
+  loadApplications(): void {
+    if (!this.canManageApplications) return;
+    this.loadingApplications.set(true);
+    this.curierService.getPendingApplications(1, 50).subscribe({
+      next: (res) => {
+        const list = (res.items || []).filter(c => parseCurierStatus(c) === 'Pending');
+        this.pendingApplications.set(list);
+        this.loadingApplications.set(false);
+        if (!this.applicationsOnly() && list.length > 0 && this.curiers().filter(c => c.isActive).length === 0) {
+          this.activeTab.set('applications');
+        }
+      },
+      error: (err) => {
+        const msg = err?.error?.message || err?.message || "Arizalar ro'yxati yuklanmadi";
+        if (!err?.status) {
+          this.notification.error(msg);
+        }
+        this.loadingApplications.set(false);
+      }
+    });
+  }
+
   loadCuriers(page: number = this.pageNumber()): void {
     this.loading.set(true);
-    this.curierService.getAll({ pageNumber: page, pageSize: 20 }).subscribe({
+    this.curierService.getAll({
+      pageNumber: page,
+      pageSize: 20,
+      filters: { IsActive: 'true' }
+    }).subscribe({
       next: (res) => {
         this.curiers.set(res.items || []);
         this.pageNumber.set(res.pageNumber || page);
@@ -130,7 +200,10 @@ export class AdminCuriersComponent implements OnInit, OnDestroy {
         }
       },
       error: (err) => {
-        this.notification.error(err?.error?.message || err?.message || 'Kuryerlar yuklanmadi');
+        const msg = err?.error?.message || err?.message || 'Kuryerlar yuklanmadi';
+        if (!err?.status) {
+          this.notification.error(msg);
+        }
         this.loading.set(false);
       }
     });
@@ -248,7 +321,7 @@ export class AdminCuriersComponent implements OnInit, OnDestroy {
   }
 
   get applications(): CurierResponseDto[] {
-    return this.curiers().filter(c => !c.isActive);
+    return this.pendingApplications();
   }
 
   get activeCuriers(): CurierResponseDto[] {
@@ -266,46 +339,75 @@ export class AdminCuriersComponent implements OnInit, OnDestroy {
     return list;
   }
 
-  approve(id: number): void {
+  requestAction(curier: CurierResponseDto, action: 'approve' | 'reject'): void {
     if (this.actionLoading()) return;
-    this.actionLoading.set(id);
+    this.pendingConfirm.set({ curier, action });
+  }
 
-    this.curierService.approve(id).subscribe({
+  cancelConfirm(): void {
+    if (this.actionLoading()) return;
+    this.pendingConfirm.set(null);
+  }
+
+  confirmAction(): void {
+    const pending = this.pendingConfirm();
+    if (!pending || this.actionLoading()) return;
+
+    const { curier, action } = pending;
+    this.actionLoading.set(curier.id);
+
+    const request$ = action === 'approve'
+      ? this.curierService.approve(curier.id)
+      : this.curierService.reject(curier.id);
+
+    request$.subscribe({
       next: () => {
-        this.notification.success('Kuryer tasdiqlandi');
-        this.loadCuriers();
+        if (action === 'approve') {
+          this.notification.success(`${curier.name} kuryer sifatida tasdiqlandi`);
+        } else {
+          this.notification.info(`${curier.name} ning arizasi rad etildi`);
+        }
+        this.pendingConfirm.set(null);
+        if (this.selectedCurier()?.id === curier.id) {
+          this.closeDetails();
+        }
         this.actionLoading.set(null);
+        this.loadApplications();
+        this.loadCuriers();
       },
       error: (err) => {
-        this.notification.error(err?.error?.message || err?.message || 'Xatolik');
+        const fallback = action === 'approve'
+          ? 'Tasdiqlashda xatolik yuz berdi'
+          : 'Rad etishda xatolik yuz berdi';
+        const msg = err?.error?.message || err?.message || fallback;
+        if (!err?.status) {
+          this.notification.error(msg);
+        }
+        this.pendingConfirm.set(null);
         this.actionLoading.set(null);
+        this.loadApplications();
       }
     });
   }
 
-  reject(id: number): void {
-    if (this.actionLoading()) return;
-    this.actionLoading.set(id);
-
-    this.curierService.reject(id).subscribe({
-      next: () => {
-        this.notification.info('Ariza rad etildi');
-        this.loadCuriers();
-        this.actionLoading.set(null);
-      },
-      error: (err) => {
-        this.notification.error(err?.error?.message || err?.message || 'Xatolik');
-        this.actionLoading.set(null);
-      }
-    });
+  getTransportLabel(type: TransportType | string | number): string {
+    return TransportTypeLabels[type] || "Noma'lum";
   }
 
-  getTransportLabel(type: number): string {
-    return TransportTypeLabels[type] || 'Noma\'lum';
-  }
-
-  getTransportIcon(type: number): string {
+  getTransportIcon(type: TransportType | string | number): string {
     return TransportTypeIcons[type] || '🛵';
+  }
+
+  getCompanyBranchLabel(c: CurierResponseDto): string {
+    const companyName = c.companyName ||
+      (c.companyId ? (this.companies().find(comp => Number(comp.id) === Number(c.companyId))?.name || `Kompaniya #${c.companyId}`) : '');
+    const branchName = c.branchName ||
+      (c.companyBranchId ? this.getBranchName(c.companyBranchId) : '');
+
+    if (companyName && branchName) return `${companyName} / ${branchName}`;
+    if (companyName) return companyName;
+    if (branchName) return branchName;
+    return '—';
   }
 
   getCurierOrders(curierId: number): Order[] {

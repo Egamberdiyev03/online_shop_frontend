@@ -12,6 +12,7 @@ import { environment } from '../../../environments/environment';
 import { ResponseModel, unwrapResult } from '../models/response.model';
 import { NotificationDto, NotificationRequest } from '../models/notification.model';
 import { AuthStateService } from './auth-state.service';
+import { CurierService } from './curier.service';
 import { TokenRefreshService } from './token-refresh.service';
 import { NotificationService } from './notification.service';
 
@@ -21,6 +22,7 @@ import { NotificationService } from './notification.service';
 export class UserNotificationService implements OnDestroy {
   private http = inject(HttpClient);
   private authState = inject(AuthStateService);
+  private curierService = inject(CurierService);
   private tokenRefresh = inject(TokenRefreshService);
   private toast = inject(NotificationService);
   private router = inject(Router);
@@ -32,6 +34,7 @@ export class UserNotificationService implements OnDestroy {
   private initialLoaded = false;
   private initializedForUserId: number | null = null;
   private seenNotificationIds = new Set<number>();
+  private curierUpgradeInFlight = false;
 
   // Signals - Reaktiv holat
   public notifications = signal<NotificationDto[]>([]);
@@ -39,7 +42,10 @@ export class UserNotificationService implements OnDestroy {
   public isConnected = signal<boolean>(false);
   public isLoading = signal<boolean>(false);
   public activeCurierPopup = signal<NotificationDto | null>(null);
+  public approvedCurierPopup = signal<NotificationDto | null>(null);
   public lastOrderEventAt = signal<number>(0);
+  public lastCurierApplicationAt = signal<number>(0);
+  public lastCurierRejectedAt = signal<number>(0);
 
   constructor() {
     this.setupAudioUnlock();
@@ -202,6 +208,29 @@ export class UserNotificationService implements OnDestroy {
     }
   }
 
+  /**
+   * Yangi token (masalan, rol Curier ga o'zgarganda) bilan SignalR ulanishini qayta ochish
+   */
+  public async restartSignalR(): Promise<void> {
+    await this.stopSignalR();
+    await this.startSignalR();
+  }
+
+  private isCurierApprovedType(type: any): boolean {
+    const t = String(type ?? '');
+    return t === 'CurierApproved' || t === '23';
+  }
+
+  private isCurierRejectedType(type: any): boolean {
+    const t = String(type ?? '');
+    return t === 'CurierRejected' || t === '24';
+  }
+
+  private isCurierApplicationType(type: any): boolean {
+    const t = String(type ?? '');
+    return t === 'CurierApplication' || t === '22';
+  }
+
   private isCurierAssignmentType(type: any): boolean {
     const t = String(type ?? '');
     return t === 'OrderAssignedToCurier' || t === '18' ||
@@ -233,7 +262,21 @@ export class UserNotificationService implements OnDestroy {
     // O'qilmaganlar sonini oshirish
     this.unreadCount.update(c => c + 1);
 
-    if (this.isCurierAssignmentType(notification.type) || (this.authState.isCurier() && !this.isCurierOrderEventType(notification.type) && String(notification.type) !== '23')) {
+    if (this.isCurierApprovedType(notification.type)) {
+      void this.handleCurierApproved(notification);
+      return;
+    }
+
+    if (this.isCurierRejectedType(notification.type)) {
+      void this.handleCurierRejected(notification);
+      return;
+    }
+
+    if (this.isCurierApplicationType(notification.type)) {
+      this.lastCurierApplicationAt.set(Date.now());
+    }
+
+    if (this.isCurierAssignmentType(notification.type) || (this.authState.isCurier() && !this.isCurierOrderEventType(notification.type) && !this.isCurierApprovedType(notification.type))) {
       this.triggerCurierOrderAlert(notification);
     } else {
       // Oddiy ovozli signal chalish
@@ -245,6 +288,74 @@ export class UserNotificationService implements OnDestroy {
     if (this.isCurierOrderEventType(notification.type)) {
       this.lastOrderEventAt.set(Date.now());
     }
+  }
+
+  /**
+   * Admin kuryerlik arizasini tasdiqlaganda (/auth/refresh orqali yangi rol va SignalR ulanishini yangilash)
+   */
+  private async handleCurierApproved(notification: NotificationDto): Promise<void> {
+    if (this.curierUpgradeInFlight) return;
+    this.curierUpgradeInFlight = true;
+
+    try {
+      const needsTokenRefresh = this.authState.userRole() !== 'Curier' && this.authState.hasRefreshToken();
+      if (needsTokenRefresh) {
+        await this.tokenRefresh.refreshSingleFlight(this.authState.token());
+        this.curierService.clearProfile();
+        this.curierService.getMyProfile(true).subscribe({ error: () => {} });
+        await this.restartSignalR();
+        this.startCurierFallbackPolling();
+      }
+
+      this.playChime();
+      this.toast.success("Siz kuryer bo'ldingiz!", notification.title || 'Ariza tasdiqlandi');
+      this.approvedCurierPopup.set(notification);
+    } catch {
+      // Refresh token bekor qilingan yoki muddati tugagan bo'lsa TokenRefreshService o'zi login sahifasiga yo'naltiradi
+    } finally {
+      this.curierUpgradeInFlight = false;
+    }
+  }
+
+  public dismissApprovedCurierPopup(notification?: NotificationDto | null): void {
+    this.approvedCurierPopup.set(null);
+    if (notification?.id && !notification.isRead) {
+      this.markAsRead(notification.id);
+    }
+  }
+
+  public openCurierCabinetFromApproval(notification?: NotificationDto | null): void {
+    this.approvedCurierPopup.set(null);
+    if (notification?.id && !notification.isRead) {
+      this.markAsRead(notification.id);
+    }
+    this.router.navigate(['/curier/dashboard']);
+  }
+
+  /**
+   * Kuryer arizasi rad etilganda xabar chiqarish va agar rol Curier bo'lgan bo'lsa tokenni yangilash
+   */
+  private async handleCurierRejected(notification: NotificationDto): Promise<void> {
+    this.curierService.clearProfile();
+    this.lastCurierRejectedAt.set(Date.now());
+
+    if (this.authState.userRole() === 'Curier' && this.authState.hasRefreshToken()) {
+      try {
+        await this.tokenRefresh.refreshSingleFlight(this.authState.token());
+        await this.restartSignalR();
+        if (this.router.url.startsWith('/curier')) {
+          this.router.navigate(['/profile']);
+        }
+      } catch {
+        // Refresh muvaffaqiyatsiz bo'lsa TokenRefreshService login ga yo'naltiradi
+      }
+    }
+
+    this.playChime();
+    this.toast.error(
+      notification.body || 'Afsuski, kuryerlik arizangiz rad etildi',
+      notification.title || 'Ariza rad etildi'
+    );
   }
 
   private triggerCurierOrderAlert(notification: NotificationDto): void {
@@ -369,6 +480,12 @@ export class UserNotificationService implements OnDestroy {
           if (!this.initialLoaded) {
             data.forEach(n => { if (n.id) this.seenNotificationIds.add(n.id); });
             this.initialLoaded = true;
+            if (!this.authState.isCurier() && this.authState.hasRefreshToken()) {
+              const pendingApproved = data.find(n => !n.isRead && this.isCurierApprovedType(n.type));
+              if (pendingApproved) {
+                void this.handleCurierApproved(pendingApproved);
+              }
+            }
           } else if (this.authState.isCurier()) {
             for (const n of data) {
               if (n.id && !this.seenNotificationIds.has(n.id)) {
@@ -456,10 +573,33 @@ export class UserNotificationService implements OnDestroy {
       this.markAsRead(item.id);
     }
 
+    if (this.isCurierApprovedType(item.type)) {
+      if (this.authState.isCurier()) {
+        this.router.navigate(['/curier/dashboard']);
+      } else {
+        void this.handleCurierApproved(item);
+      }
+      return;
+    }
+
+    if (this.isCurierRejectedType(item.type)) {
+      this.router.navigate([this.authState.isCustomer() ? '/profile/become-curier' : '/profile']);
+      return;
+    }
+
+    if (this.isCurierApplicationType(item.type)) {
+      if (this.authState.isSuperAdmin() || this.authState.userRole() === 'BranchManager') {
+        this.router.navigate(['/admin/curier-applications']);
+      } else {
+        this.router.navigate(['/admin/curiers']);
+      }
+      return;
+    }
+
     // Link bo'yicha yo'naltirish
     if (item.link) {
       if (item.link === '/curier/profile') {
-        this.router.navigate([this.authState.isCurier() ? '/curier' : '/profile']);
+        this.router.navigate([this.authState.isCurier() ? '/curier/dashboard' : '/profile']);
         return;
       }
       const orderDetailMatch = item.link.match(/^\/orders\/(\d+)$/);
@@ -527,7 +667,10 @@ export class UserNotificationService implements OnDestroy {
     }
     this.initialLoaded = false;
     this.seenNotificationIds.clear();
+    this.curierUpgradeInFlight = false;
     this.activeCurierPopup.set(null);
+    this.approvedCurierPopup.set(null);
+    this.lastCurierRejectedAt.set(0);
     this.notifications.set([]);
     this.unreadCount.set(0);
   }

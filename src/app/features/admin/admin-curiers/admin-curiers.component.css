@@ -966,3 +966,67 @@ tbody tr:hover {
     border-radius: 16px;
   }
 }
+
+.admin-view-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  margin-left: 6px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.applicant-link {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--primary, #4f46e5);
+  cursor: pointer;
+  text-align: left;
+}
+
+.applicant-link:hover {
+  text-decoration: underline;
+}
+
+.pending-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--warning-bg, #fef3c7);
+  color: #b45309;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.confirm-modal {
+  max-width: 440px;
+}
+
+.confirm-text {
+  margin: 0 0 8px;
+  font-size: 0.96rem;
+  color: var(--text-main, #0f172a);
+}
+
+.confirm-subtext {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted, #64748b);
+  line-height: 1.5;
+}

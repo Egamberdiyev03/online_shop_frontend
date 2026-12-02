@@ -192,7 +192,7 @@ import { ImageUrlPipe } from '../../shared/pipes/image-url.pipe';
         </a>
       }
 
-      @if (authState.isCurier()) {
+      @if (authState.isCurier() && curierService.myProfile()?.isActive !== false) {
         <a
           routerLink="/curier/dashboard"
           routerLinkActive="active"
@@ -240,7 +240,10 @@ import { ImageUrlPipe } from '../../shared/pipes/image-url.pipe';
           [class]="isMobile ? 'mobile-nav-link' : 'nav-link'"
           (click)="closeMobileMenu()"
         >
-          🛵 Kuryerlar
+          <span>🛵 Kuryerlar</span>
+          @if ((authState.isSuperAdmin() || authState.userRole() === 'BranchManager') && pendingCurierAppsCount > 0) {
+            <span class="nav-count-badge" title="Kutilayotgan kuryer arizalari">{{ pendingCurierAppsCount }}</span>
+          }
         </a>
       }
 
@@ -825,6 +828,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   mobileMenuOpen = false;
   pendingOrdersCount = 0;
   pendingPaymentsCount = 0;
+  pendingCurierAppsCount = 0;
 
   private sub = new Subscription();
   private lastBadgeFetchAt = 0;
@@ -838,14 +842,16 @@ export class NavbarComponent implements OnInit, OnDestroy {
     effect(() => {
       const isAuth = this.authState.isAuthenticated();
       const role = this.authState.userRole();
-      // Yangi bildirishnoma kelganda ham admin nishonlari yangilansin
+      // Yangi bildirishnoma yoki kuryer arizasi kelganda admin nishonlari yangilansin
       this.userNotification.unreadCount();
+      this.userNotification.lastCurierApplicationAt();
 
       if (isAuth && role && this.authState.isAdminRole()) {
         this.loadAdminBadges();
       } else {
         this.pendingOrdersCount = 0;
         this.pendingPaymentsCount = 0;
+        this.pendingCurierAppsCount = 0;
       }
     });
   }
@@ -951,6 +957,17 @@ export class NavbarComponent implements OnInit, OnDestroy {
       });
     } else {
       this.pendingOrdersCount = 0;
+    }
+
+    // 3. Kutilayotgan kuryer arizalari soni (SuperAdmin va BranchManager uchun)
+    if (role === 'SuperAdmin' || role === 'BranchManager') {
+      this.curierService.getPendingApplications(1, 1).pipe(
+        catchError(() => of({ items: [], totalCount: 0, pageNumber: 1, pageSize: 1, totalPages: 0, hasPreviousPage: false, hasNextPage: false }))
+      ).subscribe(res => {
+        this.pendingCurierAppsCount = res?.totalCount || 0;
+      });
+    } else {
+      this.pendingCurierAppsCount = 0;
     }
   }
 }

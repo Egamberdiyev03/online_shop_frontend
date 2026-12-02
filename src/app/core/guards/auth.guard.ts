@@ -5,6 +5,7 @@ import { map, catchError } from 'rxjs/operators';
 import { AuthStateService } from '../services/auth-state.service';
 import { NotificationService } from '../services/notification.service';
 import { CompanyService } from '../services/company.service';
+import { CurierService } from '../services/curier.service';
 
 /**
  * Faqat tizimga kirgan foydalanuvchilar uchun ruxsat beruvchi guard
@@ -225,10 +226,11 @@ export const branchDetailGuard: CanActivateFn = (route, state) => {
 };
 
 /**
- * Faqat Curier (kuryer) roli uchun ruxsat beruvchi guard
+ * Faqat Curier (kuryer) roli va faol (IsActive = true) profil uchun ruxsat beruvchi guard
  */
 export const curierGuard: CanActivateFn = (route, state) => {
   const authState = inject(AuthStateService);
+  const curierService = inject(CurierService);
   const router = inject(Router);
   const notification = inject(NotificationService);
 
@@ -238,12 +240,45 @@ export const curierGuard: CanActivateFn = (route, state) => {
   }
 
   const role = authState.userRole();
-  if (role === 'Curier') {
+  if (role !== 'Curier') {
+    notification.error("Bu sahifa faqat kuryerlar uchun.");
+    return router.createUrlTree([authState.isAdminRole() ? '/admin' : '/products']);
+  }
+
+  return curierService.getMyProfile(true).pipe(
+    map(profile => {
+      if (profile && profile.isActive) {
+        return true;
+      }
+      notification.warning("Kuryer profilingiz hali faollashtirilmagan yoki vaqtincha bloklangan.");
+      return router.createUrlTree(['/profile']);
+    }),
+    catchError(() => {
+      notification.error("Kuryer profili topilmadi yoki faol emas.");
+      return of(router.createUrlTree(['/profile']));
+    })
+  );
+};
+
+/**
+ * Faqat SuperAdmin va BranchManager uchun kuryer arizalari guardi
+ */
+export const curierApplicationsGuard: CanActivateFn = (route, state) => {
+  const authState = inject(AuthStateService);
+  const router = inject(Router);
+  const notification = inject(NotificationService);
+
+  if (!authState.isAuthenticated()) {
+    notification.warning("Bu sahifani ko'rish uchun avval tizimga kiring.");
+    return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+  }
+
+  if (authState.isSuperAdmin() || authState.userRole() === 'BranchManager') {
     return true;
   }
 
-  notification.error("Bu sahifa faqat kuryerlar uchun.");
-  return router.createUrlTree(['/products']);
+  notification.error("Kuryer arizalarini faqat SuperAdmin va Filial mudiri ko'rishi mumkin.");
+  return router.createUrlTree([authState.isCurier() ? '/curier' : '/admin']);
 };
 
 /**

@@ -1,6 +1,6 @@
 import { AdminDashboardComponent } from './features/admin/admin-dashboard/admin-dashboard.component';
 import { Routes } from '@angular/router';
-import { customerGuard, superAdminGuard, adminGuard, authGuard, branchDetailGuard, analyticsGuard, curierGuard, cashAdminGuard, nonCurierGuard } from './core/guards/auth.guard';
+import { customerGuard, superAdminGuard, adminGuard, authGuard, branchDetailGuard, analyticsGuard, curierGuard, curierApplicationsGuard, cashAdminGuard, nonCurierGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -83,6 +83,11 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'profile/become-curier',
+    loadComponent: () => import('./features/curier/curier-apply/curier-apply.component').then(m => m.CurierApplyComponent),
+    canActivate: [customerGuard]
+  },
+  {
     path: 'notifications',
     loadComponent: () => import('./features/notifications/notifications-list.component').then(m => m.NotificationsListComponent),
     canActivate: [authGuard]
@@ -146,10 +151,16 @@ export const routes: Routes = [
   },
   {
     path: 'become-curier',
-    loadComponent: () => import('./features/curier/curier-apply/curier-apply.component').then(m => m.CurierApplyComponent),
-    canActivate: [customerGuard]
+    redirectTo: 'profile/become-curier',
+    pathMatch: 'full'
   },
   // Admin kuryer sahifalari
+  {
+    path: 'admin/curier-applications',
+    loadComponent: () => import('./features/admin/admin-curiers/admin-curiers.component').then(m => m.AdminCuriersComponent),
+    canActivate: [curierApplicationsGuard],
+    data: { applicationsOnly: true }
+  },
   {
     path: 'admin/curiers',
     loadComponent: () => import('./features/admin/admin-curiers/admin-curiers.component').then(m => m.AdminCuriersComponent),

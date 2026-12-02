@@ -9,71 +9,145 @@
         <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
       </svg>
     </div>
-    <h1>Kuryerlar</h1>
+    <h1>{{ applicationsOnly() ? 'Kuryer arizalari' : 'Kuryerlar' }}</h1>
   </div>
 
-  @if (loading()) {
+  <!-- Tabs: SuperAdmin va BranchManager uchun -->
+  @if (canManageApplications) {
+    <div class="admin-view-tabs">
+      <button
+        type="button"
+        class="tab-btn"
+        [class.active]="activeTab() === 'applications'"
+        (click)="activeTab.set('applications')"
+      >
+        📝 Kuryer arizalari
+        @if (applications.length > 0) {
+          <span class="tab-count">{{ applications.length }}</span>
+        }
+      </button>
+      @if (!applicationsOnly()) {
+        <button
+          type="button"
+          class="tab-btn"
+          [class.active]="activeTab() === 'curiers'"
+          (click)="activeTab.set('curiers')"
+        >
+          🛵 Faol kuryerlar ({{ activeCuriers.length }})
+        </button>
+      } @else {
+        <a routerLink="/admin/curiers" class="tab-btn">
+          🛵 Faol kuryerlar ({{ activeCuriers.length }})
+        </a>
+      }
+    </div>
+  }
+
+  @if (activeTab() === 'applications' && canManageApplications) {
+    <section>
+      <div class="section-header">
+        <div class="section-title">
+          <div class="section-icon warning">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+          </div>
+          <h2>Kuryer arizalari</h2>
+          <span class="count-badge">{{ applications.length }}</span>
+        </div>
+        <button type="button" class="btn btn-detail btn-sm" (click)="loadApplications()" [disabled]="loadingApplications()">
+          {{ loadingApplications() ? 'Yangilanmoqda...' : '↻ Yangilash' }}
+        </button>
+      </div>
+
+      @if (loadingApplications()) {
+        <div class="loading-state">
+          <div class="loading-spinner"></div>
+          <p>Arizalar yuklanmoqda...</p>
+        </div>
+      } @else if (applications.length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon">📝</div>
+          <p>Hozircha tasdiqlashni kutayotgan kuryer arizalari yo'q</p>
+        </div>
+      } @else {
+        <div class="table-container">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ism</th>
+                  <th>Telefon</th>
+                  <th>Transport</th>
+                  <th>Guvohnoma</th>
+                  <th>Kompaniya / Filial</th>
+                  <th>Sana</th>
+                  <th>Holat</th>
+                  <th>Amallar</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (c of applications; track c.id) {
+                  <tr>
+                    <td>
+                      <div class="curier-cell">
+                        <div class="applicant-avatar">{{ (c.name || 'K')[0] }}</div>
+                        <button type="button" class="applicant-link" (click)="openDetails(c.id)">
+                          {{ c.name || ('Foydalanuvchi #' + c.userId) }}
+                        </button>
+                      </div>
+                    </td>
+                    <td>{{ c.phoneNumber || '—' }}</td>
+                    <td>
+                      <span class="transport-badge">
+                        {{ getTransportIcon(c.vehicleType) }} {{ getTransportLabel(c.vehicleType) }}
+                      </span>
+                    </td>
+                    <td>{{ c.license || '—' }}</td>
+                    <td>{{ getCompanyBranchLabel(c) }}</td>
+                    <td>{{ c.createdAt ? (c.createdAt | date:'dd.MM.yyyy HH:mm') : '—' }}</td>
+                    <td>
+                      <span class="pending-badge">Kutilmoqda</span>
+                    </td>
+                    <td>
+                      <div class="application-actions">
+                        <button
+                          type="button"
+                          class="btn btn-success btn-sm"
+                          (click)="requestAction(c, 'approve')"
+                          [disabled]="actionLoading() === c.id"
+                        >
+                          {{ actionLoading() === c.id ? 'Kuting...' : '✓ Tasdiqlash' }}
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-danger btn-sm"
+                          (click)="requestAction(c, 'reject')"
+                          [disabled]="actionLoading() === c.id"
+                        >
+                          ✕ Rad etish
+                        </button>
+                        <button type="button" class="btn btn-detail btn-sm" (click)="openDetails(c.id)">
+                          Ko'rish
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    </section>
+  } @else if (loading()) {
     <div class="loading-state">
       <div class="loading-spinner"></div>
       <p>Yuklanmoqda...</p>
     </div>
   } @else {
-    <!-- Arizalar Section -->
-    @if (applications.length > 0) {
-      <section>
-        <div class="section-header">
-          <div class="section-title">
-            <div class="section-icon warning">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="8" x2="12" y2="12"></line>
-                <line x1="12" y1="16" x2="12.01" y2="16"></line>
-              </svg>
-            </div>
-            <h2>Yangi arizalar</h2>
-            <span class="count-badge">{{ applications.length }}</span>
-          </div>
-        </div>
-
-        <div class="applications-list">
-          @for (c of applications; track c.id) {
-            <div class="application-card">
-              <div class="applicant-info">
-                <div class="applicant-avatar">{{ (c.name || 'K')[0] }}</div>
-                <div class="applicant-details">
-                  <span class="applicant-name">{{ c.name }}</span>
-                  <span class="applicant-phone">{{ c.phoneNumber }}</span>
-                  <span class="transport-badge">
-                    {{ getTransportIcon(c.vehicleType) }} {{ getTransportLabel(c.vehicleType) }}
-                  </span>
-                </div>
-              </div>
-              <div class="application-actions">
-                <button type="button" class="btn btn-detail" (click)="openDetails(c.id)">
-                  Batafsil
-                </button>
-                @if (authState.isSuperAdmin()) {
-                  <button class="btn btn-success" (click)="approve(c.id)" [disabled]="actionLoading() === c.id">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                    Tasdiqlash
-                  </button>
-                  <button class="btn btn-danger" (click)="reject(c.id)" [disabled]="actionLoading() === c.id">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <line x1="18" y1="6" x2="6" y2="18"></line>
-                      <line x1="6" y1="6" x2="18" y2="18"></line>
-                    </svg>
-                    Rad etish
-                  </button>
-                }
-              </div>
-            </div>
-          }
-        </div>
-      </section>
-    }
-
     <!-- Faol kuryerlar Section -->
     <section>
       <div class="section-header">
@@ -360,9 +434,13 @@
               Buyurtmalari ({{ getCurierOrderStats(sc.id).total }})
             </button>
           }
-          @if (!sc.isActive && authState.isSuperAdmin()) {
-            <button class="btn btn-success" (click)="approve(sc.id); closeDetails()">Tasdiqlash</button>
-            <button class="btn btn-danger" (click)="reject(sc.id); closeDetails()">Rad etish</button>
+          @if (!sc.isActive && canManageApplications) {
+            <button type="button" class="btn btn-success" (click)="requestAction(sc, 'approve')" [disabled]="actionLoading() === sc.id">
+              Tasdiqlash
+            </button>
+            <button type="button" class="btn btn-danger" (click)="requestAction(sc, 'reject')" [disabled]="actionLoading() === sc.id">
+              Rad etish
+            </button>
           }
           <button class="btn btn-detail" (click)="closeDetails()">Yopish</button>
         </div>
@@ -477,6 +555,56 @@
             Buyurtmalar sahifasida ochish
           </a>
           <button type="button" class="btn btn-detail" (click)="closeCurierOrders()">Yopish</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Approve / Reject Confirm Dialog -->
+  @if (pendingConfirm(); as pending) {
+    <div class="modal-overlay" (click)="cancelConfirm()">
+      <div class="detail-modal confirm-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>
+            {{ pending.action === 'approve' ? 'Kuryer arizasini tasdiqlash' : 'Kuryer arizasini rad etish' }}
+          </h3>
+          <button type="button" class="modal-close" (click)="cancelConfirm()" [disabled]="actionLoading() === pending.curier.id">✕</button>
+        </div>
+        <div class="modal-body">
+          @if (pending.action === 'approve') {
+            <p class="confirm-text">
+              <strong>{{ pending.curier.name }}</strong> ({{ pending.curier.phoneNumber }}) ning kuryerlik arizasini tasdiqlaysizmi?
+            </p>
+            <p class="confirm-subtext">
+              Tasdiqlangach foydalanuvchi roli <strong>Curier</strong> ga o'zgaradi va u buyurtmalarni yetkazib berishi mumkin bo'ladi.
+            </p>
+          } @else {
+            <p class="confirm-text">
+              <strong>{{ pending.curier.name }}</strong> ({{ pending.curier.phoneNumber }}) ning kuryerlik arizasini rad etasizmi?
+            </p>
+            <p class="confirm-subtext">
+              Rad etilgach ariza faol emas holatda qoladi va foydalanuvchiga rad etilgani haqida bildirishnoma yuboriladi.
+            </p>
+          }
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-detail" (click)="cancelConfirm()" [disabled]="actionLoading() === pending.curier.id">
+            Bekor qilish
+          </button>
+          <button
+            type="button"
+            class="btn"
+            [class.btn-success]="pending.action === 'approve'"
+            [class.btn-danger]="pending.action === 'reject'"
+            (click)="confirmAction()"
+            [disabled]="actionLoading() === pending.curier.id"
+          >
+            @if (actionLoading() === pending.curier.id) {
+              {{ pending.action === 'approve' ? 'Tasdiqlanmoqda...' : 'Rad etilmoqda...' }}
+            } @else {
+              {{ pending.action === 'approve' ? 'Ha, tasdiqlash' : 'Ha, rad etish' }}
+            }
+          </button>
         </div>
       </div>
     </div>

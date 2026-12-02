@@ -1,5 +1,16 @@
-import { Component, inject, signal, HostListener, ElementRef, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  ElementRef,
+  HostListener,
+  NgZone,
+  OnDestroy,
+  OnInit,
+  PLATFORM_ID,
+  ViewChild,
+  inject,
+  signal
+} from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { UserNotificationService } from '../../../core/services/user-notification.service';
 import {
@@ -7,6 +18,14 @@ import {
   getNotificationIcon,
   formatNotificationTime
 } from '../../../core/models/notification.model';
+
+interface PanelPositionStyle {
+  top: number | null;
+  bottom: number | null;
+  left: number;
+  width: number;
+  maxHeight: number;
+}
 
 @Component({
   selector: 'app-notification-bell',
@@ -16,6 +35,7 @@ import {
     <div class="notification-container">
       <!-- Qo'ng'iroqcha tugmasi -->
       <button
+        #bellBtn
         type="button"
         class="bell-btn"
         [class.has-unread]="unreadCount() > 0"
@@ -31,7 +51,18 @@ import {
       </button>
 
       <!-- Dropdown oynasi -->
-      <div *ngIf="isOpen()" class="dropdown-panel" (click)="$event.stopPropagation()">
+      <div
+        #dropdownPanel
+        *ngIf="isOpen()"
+        [attr.popover]="supportsPopover ? 'manual' : null"
+        class="dropdown-panel"
+        [style.top.px]="panelStyle().top"
+        [style.bottom.px]="panelStyle().bottom"
+        [style.left.px]="panelStyle().left"
+        [style.width.px]="panelStyle().width"
+        [style.max-height.px]="panelStyle().maxHeight"
+        (click)="$event.stopPropagation()"
+      >
         <!-- Panel sarlavhasi -->
         <div class="panel-header">
           <div class="header-left">
@@ -178,18 +209,23 @@ import {
       to { transform: scale(1); }
     }
 
-    /* Dropdown paneli */
+    /* Dropdown paneli (viewport chegara va zoom ga mos) */
     .dropdown-panel {
-      position: absolute;
-      top: calc(100% + 8px);
-      right: 0;
+      position: fixed;
+      inset: auto;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
       width: 380px;
-      max-width: 90vw;
+      max-width: calc(100dvw - 16px);
       background: var(--bg-card, #ffffff);
+      color: var(--text-main, #0f172a);
       border: 1px solid var(--border, #e2e8f0);
       border-radius: var(--radius-lg, 14px);
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
-      z-index: 1050;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.05);
+      box-sizing: border-box;
+      z-index: 1200;
       overflow: hidden;
       animation: panelSlide 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
@@ -210,6 +246,9 @@ import {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      flex-shrink: 0;
       padding: 0.875rem 1rem;
       border-bottom: 1px solid var(--border, #e2e8f0);
       background: var(--bg-subtle, #f8fafc);
@@ -219,6 +258,8 @@ import {
       display: flex;
       align-items: center;
       gap: 0.5rem;
+      min-width: 0;
+      flex: 1;
     }
 
     .panel-title {
@@ -226,6 +267,10 @@ import {
       font-weight: 700;
       color: var(--text-main, #0f172a);
       margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
 
     .unread-pill {
@@ -235,6 +280,7 @@ import {
       background: var(--primary, #4f46e5);
       padding: 0.15rem 0.45rem;
       border-radius: 10px;
+      flex-shrink: 0;
     }
 
     .mark-all-btn {
@@ -246,6 +292,7 @@ import {
       cursor: pointer;
       padding: 0.25rem 0.5rem;
       border-radius: 4px;
+      flex-shrink: 0;
       transition: background 0.15s;
     }
 
@@ -255,8 +302,10 @@ import {
 
     /* Body */
     .panel-body {
-      max-height: 380px;
+      flex: 1 1 auto;
+      min-height: 0;
       overflow-y: auto;
+      scrollbar-gutter: stable;
       overscroll-behavior: contain;
     }
 
@@ -348,6 +397,7 @@ import {
     .item-content {
       flex: 1;
       min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     .item-header-row {
@@ -356,9 +406,12 @@ import {
       justify-content: space-between;
       gap: 0.5rem;
       margin-bottom: 0.2rem;
+      min-width: 0;
     }
 
     .item-title {
+      flex: 1;
+      min-width: 0;
       font-size: 0.85rem;
       font-weight: 700;
       color: var(--text-main, #0f172a);
@@ -398,6 +451,7 @@ import {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-shrink: 0;
       padding: 0.5rem 1rem;
       border-top: 1px solid var(--border, #e2e8f0);
       background: var(--bg-subtle, #f8fafc);
@@ -475,61 +529,21 @@ import {
       background: #1e293b;
     }
 
-    /* ===== MOBIL UCHUN TUZATISH (max-width: 768px) ===== */
-    @media (max-width: 768px) {
-      .dropdown-panel {
-        position: fixed;
-        top: 60px; /* Header balandligi + 4px */
-        left: 12px;
-        right: 12px;
-        width: auto;
-        max-width: calc(100vw - 24px);
-        min-width: 0;
-        max-height: calc(100dvh - 80px);
-        box-sizing: border-box;
-        z-index: 1100;
-      }
-
-      .panel-body {
-        max-height: calc(100dvh - 200px);
-        overflow-y: auto;
-      }
-
+    @media (max-width: 640px) {
       .panel-header {
-        flex-wrap: wrap;
-        gap: 0.5rem;
         padding: 0.75rem;
       }
 
-      .header-left {
-        min-width: 0;
-        flex: 1;
+      .notification-item {
+        padding: 0.75rem;
       }
+    }
 
-      .panel-title {
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        min-width: 0;
-      }
-
-      .mark-all-btn {
-        flex-shrink: 0;
-      }
-
-      .item-header-row {
-        flex-wrap: nowrap;
-        min-width: 0;
-      }
-
-      .item-title {
-        flex: 1;
-        min-width: 0;
-      }
-
-      .item-content {
-        min-width: 0;
-        overflow-wrap: anywhere;
+    @media (prefers-reduced-motion: reduce) {
+      .dropdown-panel,
+      .bell-btn.has-unread .bell-icon,
+      .badge {
+        animation: none;
       }
     }
   `]
@@ -537,8 +551,36 @@ import {
 export class NotificationBellComponent implements OnInit, OnDestroy {
   private userNotificationService = inject(UserNotificationService);
   private elementRef = inject(ElementRef);
+  private ngZone = inject(NgZone);
+  private platformId = inject(PLATFORM_ID);
+  private isBrowser = isPlatformBrowser(this.platformId);
+
+  readonly supportsPopover =
+    this.isBrowser &&
+    typeof HTMLElement !== 'undefined' &&
+    Object.hasOwn(HTMLElement.prototype, 'popover');
+
+  @ViewChild('bellBtn') private bellBtnRef?: ElementRef<HTMLButtonElement>;
+
+  private panelElement: HTMLElement | null = null;
+  @ViewChild('dropdownPanel')
+  set dropdownPanelRef(ref: ElementRef<HTMLElement> | undefined) {
+    this.panelElement = ref?.nativeElement ?? null;
+    if (this.panelElement && this.supportsPopover) {
+      try {
+        (this.panelElement as any).showPopover?.();
+      } catch {}
+    }
+  }
 
   isOpen = signal<boolean>(false);
+  panelStyle = signal<PanelPositionStyle>({
+    top: 60,
+    bottom: null,
+    left: 12,
+    width: 356,
+    maxHeight: 420
+  });
   // Vaqtni har 30 soniyada yangilab turish uchun reaktiv tick
   timeTick = signal<number>(Date.now());
   private timerId: any = null;
@@ -549,32 +591,132 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   isConnected = this.userNotificationService.isConnected;
   isLoading = this.userNotificationService.isLoading;
 
+  private readonly onViewportChange = (): void => {
+    if (!this.isOpen()) return;
+    this.ngZone.run(() => this.updatePanelPosition());
+  };
+
   ngOnInit(): void {
     this.timerId = setInterval(() => {
       this.timeTick.set(Date.now());
     }, 30000);
+
+    if (this.isBrowser) {
+      window.addEventListener('resize', this.onViewportChange, { passive: true });
+      window.addEventListener('scroll', this.onViewportChange, { passive: true });
+      window.visualViewport?.addEventListener('resize', this.onViewportChange, { passive: true });
+      window.visualViewport?.addEventListener('scroll', this.onViewportChange, { passive: true });
+    }
   }
 
   ngOnDestroy(): void {
     if (this.timerId) {
       clearInterval(this.timerId);
     }
+    if (this.isBrowser) {
+      window.removeEventListener('resize', this.onViewportChange);
+      window.removeEventListener('scroll', this.onViewportChange);
+      window.visualViewport?.removeEventListener('resize', this.onViewportChange);
+      window.visualViewport?.removeEventListener('scroll', this.onViewportChange);
+    }
+  }
+
+  private getViewportBounds(): { left: number; top: number; width: number; height: number } {
+    const docEl = typeof document !== 'undefined' ? document.documentElement : null;
+    const layoutWidth = docEl?.clientWidth || window.innerWidth || 360;
+    const layoutHeight = docEl?.clientHeight || window.innerHeight || 640;
+    const vv = window.visualViewport;
+    if (vv) {
+      return {
+        left: vv.offsetLeft,
+        top: vv.offsetTop,
+        width: Math.min(vv.width, layoutWidth),
+        height: Math.min(vv.height, layoutHeight)
+      };
+    }
+    return { left: 0, top: 0, width: layoutWidth, height: layoutHeight };
+  }
+
+  private updatePanelPosition(): void {
+    if (!this.isBrowser) return;
+
+    const vp = this.getViewportBounds();
+    const edgeMargin = vp.width <= 480 ? 8 : 12;
+    const gap = 8;
+
+    const availableWidth = Math.max(240, vp.width - edgeMargin * 2);
+    const panelWidth = vp.width <= 640
+      ? availableWidth
+      : Math.min(380, availableWidth);
+
+    const rect = this.bellBtnRef?.nativeElement?.getBoundingClientRect();
+    if (!rect) {
+      this.panelStyle.set({
+        top: Math.round(vp.top + 60),
+        bottom: null,
+        left: Math.round(vp.left + edgeMargin),
+        width: Math.round(panelWidth),
+        maxHeight: Math.max(220, Math.round(vp.height - 80))
+      });
+      return;
+    }
+
+    const preferredLeft = rect.right - panelWidth;
+    const minLeft = vp.left + edgeMargin;
+    const maxLeft = Math.max(minLeft, vp.left + vp.width - panelWidth - edgeMargin);
+    const left = Math.round(Math.min(Math.max(preferredLeft, minLeft), maxLeft));
+
+    const spaceBelow = vp.top + vp.height - rect.bottom - gap - edgeMargin;
+    const spaceAbove = rect.top - vp.top - gap - edgeMargin;
+
+    if (spaceBelow < 220 && spaceAbove > spaceBelow) {
+      const layoutHeight = document.documentElement?.clientHeight || window.innerHeight || vp.height;
+      const maxHeight = Math.max(180, Math.min(480, Math.floor(spaceAbove)));
+      const bottom = Math.round(Math.max(edgeMargin, layoutHeight - rect.top + gap));
+      this.panelStyle.set({
+        top: null,
+        bottom,
+        left,
+        width: Math.round(panelWidth),
+        maxHeight
+      });
+      return;
+    }
+
+    const top = Math.round(Math.max(vp.top + edgeMargin, rect.bottom + gap));
+    const maxHeight = Math.max(180, Math.min(480, Math.floor(vp.top + vp.height - top - edgeMargin)));
+    this.panelStyle.set({
+      top,
+      bottom: null,
+      left,
+      width: Math.round(panelWidth),
+      maxHeight
+    });
   }
 
   toggleDropdown(event: Event): void {
     event.stopPropagation();
     const nextState = !this.isOpen();
-    this.isOpen.set(nextState);
+    if (!nextState) {
+      this.closeDropdown();
+      return;
+    }
+
+    this.updatePanelPosition();
+    this.isOpen.set(true);
 
     // Agar ochilsa, eng so'nggi ma'lumotlarni yangilab olamiz
-    if (nextState) {
-      this.timeTick.set(Date.now());
-      this.userNotificationService.loadNotifications(1, 15);
-      this.userNotificationService.loadUnreadCount();
-    }
+    this.timeTick.set(Date.now());
+    this.userNotificationService.loadNotifications(1, 15);
+    this.userNotificationService.loadUnreadCount();
   }
 
   closeDropdown(): void {
+    if (this.panelElement && this.supportsPopover) {
+      try {
+        (this.panelElement as any).hidePopover?.();
+      } catch {}
+    }
     this.isOpen.set(false);
   }
 

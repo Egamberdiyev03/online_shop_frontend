@@ -32,8 +32,12 @@ export const TransportTypeIcons: Record<any, string> = {
 export interface CreateCurierDto {
   vehicleType: TransportType;
   license?: string;
-  profilePictureUrl?: string;
+  profilePictureUrl: string;
+  companyId: number;
+  companyBranchId: number;
 }
+
+export type CurierStatus = 'Pending' | 'Approved' | 'Rejected';
 
 export interface CurierResponseDto {
   id: number;
@@ -48,6 +52,29 @@ export interface CurierResponseDto {
   longitude?: number;
   isActive: boolean;
   isOnline: boolean;
+  companyId?: number;
+  companyBranchId?: number;
+  companyName?: string;
+  branchName?: string;
+  createdAt?: string;
+  status?: CurierStatus | string | number;
+}
+
+export function parseCurierStatus(curier?: Partial<CurierResponseDto> | null): CurierStatus {
+  if (!curier) return 'Pending';
+  const raw = curier.status;
+  if (raw !== undefined && raw !== null) {
+    if (typeof raw === 'number') {
+      if (raw === 1) return 'Approved';
+      if (raw === 2) return 'Rejected';
+      return 'Pending';
+    }
+    const normalized = String(raw).trim().toLowerCase();
+    if (normalized === 'approved' || normalized === '1') return 'Approved';
+    if (normalized === 'rejected' || normalized === '2') return 'Rejected';
+    if (normalized === 'pending' || normalized === '0') return 'Pending';
+  }
+  return curier.isActive ? 'Approved' : 'Pending';
 }
 
 export interface CurierShortDto {

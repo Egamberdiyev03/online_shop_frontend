@@ -33,6 +33,33 @@ import { UserNotificationService } from '../../../core/services/user-notificatio
       </div>
     }
 
+    <!-- Kuryerlik arizasi tasdiqlanganda qalqib chiqadigan xabar -->
+    @if (approvedPopup(); as ap) {
+      <div class="curier-popup-backdrop" (click)="dismissApprovedPopup(ap)">
+        <div class="curier-popup-card approved-card" (click)="$event.stopPropagation()">
+          <div class="curier-popup-header">
+            <span class="curier-popup-icon approved-icon">🎉</span>
+            <div class="curier-popup-title-wrap">
+              <span class="curier-popup-badge">TASDIQLANDI</span>
+              <h3>Siz kuryer bo'ldingiz!</h3>
+            </div>
+            <button type="button" class="curier-popup-close" (click)="dismissApprovedPopup(ap)">✕</button>
+          </div>
+          <p class="curier-popup-body">
+            {{ ap.body || "Arizangiz tasdiqlandi. Endi kuryer kabinetiga o'tib ishlashingiz mumkin." }}
+          </p>
+          <div class="curier-popup-actions">
+            <button type="button" class="curier-btn-primary" (click)="goToCurierCabinet(ap)">
+              🛵 Kuryer kabinetiga o'tish
+            </button>
+            <button type="button" class="curier-btn-secondary" (click)="dismissApprovedPopup(ap)">
+              Keyinroq
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
     <div class="toast-container" *ngIf="notifications().length > 0">
       <div 
         *ngFor="let toast of notifications()" 
@@ -161,6 +188,13 @@ import { UserNotificationService } from '../../../core/services/user-notificatio
       font-weight: 500;
       cursor: pointer;
     }
+    .approved-card {
+      border-color: var(--success, #10b981);
+      box-shadow: 0 20px 45px rgba(16, 185, 129, 0.28);
+    }
+    .approved-icon {
+      background: var(--success-bg, #d1fae5);
+    }
 
     .toast-container {
       position: fixed;
@@ -243,6 +277,7 @@ export class ToastComponent {
 
   notifications = this.notificationService.toasts;
   curierPopup = this.userNotificationService.activeCurierPopup;
+  approvedPopup = this.userNotificationService.approvedCurierPopup;
 
   close(id: string): void {
     this.notificationService.remove(id);
@@ -254,5 +289,13 @@ export class ToastComponent {
 
   openCurierOrder(popup: any): void {
     this.userNotificationService.openCurierPopupOrder(popup);
+  }
+
+  dismissApprovedPopup(popup: any): void {
+    this.userNotificationService.dismissApprovedCurierPopup(popup);
+  }
+
+  goToCurierCabinet(popup: any): void {
+    this.userNotificationService.openCurierCabinetFromApproval(popup);
   }
 }

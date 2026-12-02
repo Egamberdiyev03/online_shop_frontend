@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, effect, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
@@ -11,7 +11,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { TelegramService } from '../../core/services/telegram.service';
 import { Customer } from '../../core/models/customer.model';
-import { CurierResponseDto } from '../../core/models/curier.model';
+import { CurierResponseDto, parseCurierStatus } from '../../core/models/curier.model';
 import { ImageUrlPipe } from '../../shared/pipes/image-url.pipe';
 import { environment } from '../../../environments/environment';
 
@@ -83,6 +83,7 @@ import { environment } from '../../../environments/environment';
         <div class="menu-card menu-card-primary">
           <ng-container *ngIf="authState.isCurier()">
             <a
+              *ngIf="!curierProfile || curierProfile.isActive; else inactiveCurierRow"
               routerLink="/curier"
               class="menu-item curier-cabinet-item"
               (click)="onMenuClick()"
@@ -113,6 +114,20 @@ import { environment } from '../../../environments/environment';
                 </svg>
               </span>
             </a>
+            <ng-template #inactiveCurierRow>
+              <div class="menu-item curier-cabinet-item" style="opacity: 0.7; cursor: not-allowed;">
+                <span class="menu-icon-box icon-curier" aria-hidden="true">🛵</span>
+                <span class="menu-text curier-cabinet-text">
+                  <span class="curier-cabinet-title">Kuryer kabineti</span>
+                  <span class="curier-cabinet-meta">
+                    <span class="curier-status-badge offline">
+                      <span class="curier-status-dot"></span>
+                      Profil faol emas (kabinet yopiq)
+                    </span>
+                  </span>
+                </span>
+              </div>
+            </ng-template>
           </ng-container>
 
           <ng-container *ngIf="authState.isCustomer()">
@@ -226,6 +241,22 @@ import { environment } from '../../../environments/environment';
             </a>
 
             <a
+              *ngIf="authState.isSuperAdmin() || authState.userRole() === 'BranchManager'"
+              routerLink="/admin/curier-applications"
+              class="menu-item"
+              (click)="onMenuClick()"
+            >
+              <span class="menu-icon-box icon-curier" aria-hidden="true">📝</span>
+              <span class="menu-text">Kuryer arizalari</span>
+              <span class="menu-value">Tasdiqlash</span>
+              <span class="menu-arrow" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </span>
+            </a>
+
+            <a
               routerLink="/admin/curiers"
               class="menu-item"
               (click)="onMenuClick()"
@@ -297,13 +328,18 @@ import { environment } from '../../../environments/environment';
 
           <ng-container *ngIf="authState.isCustomer()">
             <a
-              routerLink="/become-curier"
+              routerLink="/profile/become-curier"
               class="menu-item"
               (click)="onMenuClick()"
             >
               <span class="menu-icon-box" style="background: #ede9fe; color: #7c3aed;" aria-hidden="true">🛵</span>
               <span class="menu-text">Kuryer bo'lish</span>
-              <span class="menu-value">Ariza topshirish</span>
+              <ng-container [ngSwitch]="customerApplicationStatus">
+                <span *ngSwitchCase="'Pending'" class="curier-app-badge pending">Kutilmoqda</span>
+                <span *ngSwitchCase="'Rejected'" class="curier-app-badge rejected">Rad etildi</span>
+                <span *ngSwitchCase="'Approved'" class="curier-app-badge approved">Tasdiqlandi</span>
+                <span *ngSwitchDefault class="menu-value">Ariza topshirish</span>
+              </ng-container>
               <span class="menu-arrow" aria-hidden="true">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="9 18 15 12 9 6"/>
@@ -748,6 +784,30 @@ import { environment } from '../../../environments/environment';
       color: #b45309;
     }
 
+    .curier-app-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .curier-app-badge.pending {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .curier-app-badge.rejected {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .curier-app-badge.approved {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
     .icon-payments {
       background: linear-gradient(135deg, #10b981 0%, #059669 100%);
       color: #ffffff;
@@ -935,6 +995,24 @@ import { environment } from '../../../environments/environment';
       color: #fbbf24;
     }
 
+    :host-context(body.dark-theme) .curier-app-badge.pending,
+    :host-context(.dark-theme) .curier-app-badge.pending {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+    }
+
+    :host-context(body.dark-theme) .curier-app-badge.rejected,
+    :host-context(.dark-theme) .curier-app-badge.rejected {
+      background: rgba(239, 68, 68, 0.2);
+      color: #f87171;
+    }
+
+    :host-context(body.dark-theme) .curier-app-badge.approved,
+    :host-context(.dark-theme) .curier-app-badge.approved {
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+    }
+
     :host-context(body.dark-theme) .curier-cabinet-item,
     :host-context(.dark-theme) .curier-cabinet-item {
       background: linear-gradient(135deg, rgba(34, 197, 94, 0.15) 0%, rgba(16, 185, 129, 0.06) 100%);
@@ -1088,6 +1166,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
   currentCustomer: Customer | null = null;
   curierProfile: CurierResponseDto | null = null;
+  customerApplication: CurierResponseDto | null = null;
   curierDebt: number | null = null;
   isLoading = true;
   hasError = false;
@@ -1102,6 +1181,17 @@ export class ProfileComponent implements OnInit, OnDestroy {
   currentTheme: 'auto' | 'light' | 'dark' = 'auto';
 
   private backButtonCallback?: () => void;
+  private lastLoadedRole: string | null = null;
+
+  constructor() {
+    effect(() => {
+      const role = this.authState.userRole();
+      if (role && this.lastLoadedRole && role !== this.lastLoadedRole) {
+        this.loadProfile();
+      }
+      this.lastLoadedRole = role;
+    });
+  }
 
   ngOnInit(): void {
     this.loadProfile();
@@ -1169,6 +1259,26 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
     this.curierProfile = null;
     this.curierDebt = null;
+    this.customerApplication = null;
+
+    if (this.authState.isCustomer()) {
+      forkJoin({
+        customer: this.customerService.getById(userId),
+        application: this.curierService.getMyProfile(true).pipe(catchError(() => of(null)))
+      }).subscribe({
+        next: ({ customer, application }) => {
+          this.currentCustomer = customer;
+          this.customerApplication = application;
+          this.isLoading = false;
+        },
+        error: () => {
+          this.isLoading = false;
+          this.hasError = true;
+        }
+      });
+      return;
+    }
+
     this.customerService.getById(userId).subscribe({
       next: (customer) => {
         this.currentCustomer = customer;
@@ -1179,6 +1289,11 @@ export class ProfileComponent implements OnInit, OnDestroy {
         this.hasError = true;
       }
     });
+  }
+
+  get customerApplicationStatus(): 'Pending' | 'Approved' | 'Rejected' | null {
+    if (!this.customerApplication) return null;
+    return parseCurierStatus(this.customerApplication);
   }
 
   get avatarUrl(): string {

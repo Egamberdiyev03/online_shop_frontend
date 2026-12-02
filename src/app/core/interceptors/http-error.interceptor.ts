@@ -41,7 +41,10 @@ export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
 
       // 403 Forbidden - ruxsat yo'q
       if (error.status === 403) {
-        errorMessage = 'Sizda bu amalni bajarish uchun ruxsat yo\'q.';
+        const backendMsg = typeof error.error === 'string'
+          ? error.error
+          : error.error?.message;
+        errorMessage = backendMsg || 'Sizda bu amalni bajarish uchun ruxsat yo\'q.';
         errorTitle = 'Ruxsat rad etildi';
         notificationService.warning(errorMessage, errorTitle);
         return throwError(() => error);

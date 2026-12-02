@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { CartService } from '../../core/services/cart.service';
 import { AuthStateService } from '../../core/services/auth-state.service';
+import { CurierService } from '../../core/services/curier.service';
 import { TelegramService } from '../../core/services/telegram.service';
 
 @Component({
@@ -26,12 +27,12 @@ import { TelegramService } from '../../core/services/telegram.service';
         <span class="nav-label">Buyurtmalar</span>
       </a>
 
-      <a *ngIf="authState.isCurier()" routerLink="/curier/dashboard" routerLinkActive="active" class="nav-item" (click)="onNavClick()">
+      <a *ngIf="authState.isCurier() && curierService.myProfile()?.isActive !== false" routerLink="/curier/dashboard" routerLinkActive="active" class="nav-item" (click)="onNavClick()">
         <span class="nav-icon">🛵</span>
         <span class="nav-label">Kabinet</span>
       </a>
 
-      <a *ngIf="authState.isCurier()" routerLink="/curier/deliveries" routerLinkActive="active" class="nav-item" (click)="onNavClick()">
+      <a *ngIf="authState.isCurier() && curierService.myProfile()?.isActive !== false" routerLink="/curier/deliveries" routerLinkActive="active" class="nav-item" (click)="onNavClick()">
         <span class="nav-icon">📦</span>
         <span class="nav-label">Yetkazmalar</span>
       </a>
@@ -120,8 +121,8 @@ import { TelegramService } from '../../core/services/telegram.service';
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 8px 12px;
-      min-width: 64px;
+      padding: 8px 6px;
+      min-width: 56px;
       height: 60px;
       text-decoration: none;
       color: var(--tg-hint, #64748b);
@@ -199,6 +200,7 @@ import { TelegramService } from '../../core/services/telegram.service';
 export class BottomNavComponent {
   cartService = inject(CartService);
   authState = inject(AuthStateService);
+  curierService = inject(CurierService);
   private tg = inject(TelegramService);
   private router = inject(Router);
 

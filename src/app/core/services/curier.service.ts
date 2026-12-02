@@ -47,7 +47,9 @@ export class CurierService {
     const payload: CreateCurierDto = {
       vehicleType: Number(dto.vehicleType),
       license: dto.license?.trim() || undefined,
-      profilePictureUrl: dto.profilePictureUrl?.trim() || ''
+      profilePictureUrl: dto.profilePictureUrl?.trim() || '',
+      companyId: Number(dto.companyId),
+      companyBranchId: Number(dto.companyBranchId)
     };
     return this.http.post<ResponseModel<number>>(`${this.apiUrl}/apply`, payload).pipe(
       map(res => this.handleBody(res, 'Kuryerlikka ariza yuborishda xatolik')),
@@ -113,6 +115,17 @@ export class CurierService {
       map(res => this.handleBody(res, 'Kuryerlarni yuklashda xatolik')),
       catchError(err => this.handleError(err))
     );
+  }
+
+  /**
+   * Kutilayotgan kuryer arizalarini olish (GET /Curier orqali Status=Pending filtri bilan)
+   */
+  getPendingApplications(pageNumber = 1, pageSize = 50): Observable<PagedResult<CurierResponseDto>> {
+    return this.getAll({
+      pageNumber,
+      pageSize,
+      filters: { IsActive: 'false', Status: 'Pending' }
+    });
   }
 
   getById(id: number): Observable<CurierResponseDto> {

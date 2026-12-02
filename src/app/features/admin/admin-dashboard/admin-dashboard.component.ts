@@ -290,6 +290,16 @@ export interface TopProductItem {
               <span class="item-arrow">&rarr;</span>
             </a>
 
+            <!-- Kuryer arizalari (SuperAdmin / BranchManager) -->
+            <a *ngIf="authState.isSuperAdmin() || authState.userRole() === 'BranchManager'" routerLink="/admin/curier-applications" class="action-item">
+              <span class="item-icon">📝</span>
+              <div class="item-text">
+                <span class="item-head">Kuryer Arizalari</span>
+                <span class="item-sub">Yangi arizalarni ko'rib chiqish</span>
+              </div>
+              <span class="item-arrow">&rarr;</span>
+            </a>
+
             <!-- Filial sharhlari -->
             <a routerLink="/admin/comments" class="action-item">
               <span class="item-icon">💬</span>

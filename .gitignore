@@ -41,3 +41,10 @@ testem.log
 .DS_Store
 Thumbs.db
 CURIER_FRONTEND_PLAN.md
+.agents/AGENTS.md
+.agents/agents/frontend-dev.md
+.agents/agents/frontend-dev/agent.md
+.agents/agents/team-lead.md
+.agents/agents/team-lead/agent.md
+.agents/agents/tester.md
+.agents/agents/tester/agent.md

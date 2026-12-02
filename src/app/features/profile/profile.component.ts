@@ -10,6 +10,7 @@ import { AuthStateService } from '../../core/services/auth-state.service';
 import { AuthService } from '../../core/services/auth.service';
 import { NotificationService } from '../../core/services/notification.service';
 import { TelegramService } from '../../core/services/telegram.service';
+import { ThemeService } from '../../core/services/theme.service';
 import { Customer } from '../../core/models/customer.model';
 import { CurierResponseDto, parseCurierStatus } from '../../core/models/curier.model';
 import { ImageUrlPipe } from '../../shared/pipes/image-url.pipe';
@@ -1162,6 +1163,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   private authService = inject(AuthService);
   private notification = inject(NotificationService);
   private tg = inject(TelegramService);
+  public themeService = inject(ThemeService);
   private router = inject(Router);
 
   currentCustomer: Customer | null = null;
@@ -1213,15 +1215,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   }
 
   private checkThemeSupport(): void {
-    // Telegram Mini App'da theme avtomatik boshqariladi
-    // Agar brauzerda bo'lsa, foydalanuvchi o'zgartira olmaydi
-    this.hasThemeSupport = this.tg.isMiniApp();
-
-    if (document.body.classList.contains('dark-theme')) {
-      this.currentTheme = 'dark';
-    } else {
-      this.currentTheme = 'light';
-    }
+    this.hasThemeSupport = true;
   }
 
   loadProfile(): void {
@@ -1338,9 +1332,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   }
 
   get currentThemeLabel(): string {
-    if (this.currentTheme === 'auto') return 'Avto';
-    if (this.currentTheme === 'dark') return 'Tun';
-    return 'Kun';
+    return this.themeService.isDarkMode() ? 'Tungi' : 'Kunduzgi';
   }
 
   get roleLabel(): string {
@@ -1388,15 +1380,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
   toggleTheme(): void {
     this.tg.hapticImpact('light');
-
-    // Theme toggle qilish
-    if (this.currentTheme === 'light') {
-      this.currentTheme = 'dark';
-      document.body.classList.add('dark-theme');
-    } else {
-      this.currentTheme = 'light';
-      document.body.classList.remove('dark-theme');
-    }
+    this.themeService.toggleTheme();
   }
 
   openHelp(): void {

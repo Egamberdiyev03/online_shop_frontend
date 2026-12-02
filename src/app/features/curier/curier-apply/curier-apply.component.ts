@@ -379,8 +379,4 @@ export class CurierApplyComponent implements OnInit {
   goHome(): void {
     this.router.navigate([this.authState.isCurier() ? '/curier/dashboard' : '/products']);
   }
-
-  goBackToProfile(): void {
-    this.router.navigate(['/profile']);
-  }
 }

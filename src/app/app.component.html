@@ -1,12 +1,16 @@
-<!-- Telegram Mini App'da compact navbar, oddiy brauzerlarda to'liq navbar -->
-<app-navbar *ngIf="!tg.isMiniApp()"></app-navbar>
+<div class="app-shell">
+  <app-navbar *ngIf="!tg.isMiniApp()"></app-navbar>
 
-<main class="main-content" [class.tg-main]="tg.isMiniApp()">
-  <router-outlet></router-outlet>
-</main>
+  <main
+    class="main-content"
+    [class.tg-main]="tg.isMiniApp()"
+    [class.with-bottom-nav]="!backButton.hideBottomNav()"
+  >
+    <router-outlet></router-outlet>
+  </main>
 
-<!-- Telegram Mini App'da footer yashirin, bottom nav ko'rsatiladi -->
-<app-footer *ngIf="!tg.isMiniApp()"></app-footer>
-<app-bottom-nav *ngIf="tg.isMiniApp()"></app-bottom-nav>
+  <app-bottom-nav *ngIf="!backButton.hideBottomNav()"></app-bottom-nav>
+</div>
+
 <app-toast></app-toast>
 <app-pwa-install-prompt></app-pwa-install-prompt>

@@ -2,22 +2,23 @@ import { Component, OnInit, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { NavbarComponent } from './layout/navbar/navbar.component';
-import { FooterComponent } from './layout/footer/footer.component';
 import { ToastComponent } from './shared/components/toast/toast.component';
 import { BottomNavComponent } from './layout/bottom-nav/bottom-nav.component';
 import { PwaInstallPromptComponent } from './shared/components/pwa-install-prompt/pwa-install-prompt.component';
 import { AuthService } from './core/services/auth.service';
 import { AuthStateService } from './core/services/auth-state.service';
+import { CartService } from './core/services/cart.service';
 import { TelegramService } from './core/services/telegram.service';
 import { BackButtonService } from './core/services/back-button.service';
 import { UserNotificationService } from './core/services/user-notification.service';
 import { CurierLocationService } from './core/services/curier-location.service';
 import { PwaService } from './core/services/pwa.service';
+import { ThemeService } from './core/services/theme.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, NavbarComponent, FooterComponent, ToastComponent, BottomNavComponent, PwaInstallPromptComponent],
+  imports: [CommonModule, RouterOutlet, NavbarComponent, ToastComponent, BottomNavComponent, PwaInstallPromptComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
@@ -26,11 +27,13 @@ export class AppComponent implements OnInit {
 
   private authService = inject(AuthService);
   private authState = inject(AuthStateService);
+  private cartService = inject(CartService); // Global savat sinxronizatsiyasi (F5, login, Mini App)
   tg = inject(TelegramService);
-  private backButton = inject(BackButtonService); // Telegram BackButton boshqaruvi
+  backButton = inject(BackButtonService); // Telegram va ichki sahifalar navigatsiya boshqaruvi
   private userNotification = inject(UserNotificationService); // Global SignalR va kuryer ovozli xabarlari
   private curierLocation = inject(CurierLocationService); // Kuryer Online bo'lganda barcha sahifalarda GPS yuborish
   private pwa = inject(PwaService); // PWA install prompt va update boshqaruvi
+  private themeService = inject(ThemeService); // Saqlangan dark/light temani ilova ochilishida qo'llash
 
   ngOnInit(): void {
     try {

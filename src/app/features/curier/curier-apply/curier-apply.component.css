@@ -4,31 +4,6 @@
   background: var(--bg-main, #f8fafc);
 }
 
-.apply-top-nav {
-  max-width: 560px;
-  margin: 0 auto 16px;
-}
-
-.back-profile-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--border, #e2e8f0);
-  background: var(--bg-card, #ffffff);
-  color: var(--text-main, #1e293b);
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.back-profile-btn:hover {
-  border-color: var(--primary, #4f46e5);
-  color: var(--primary, #4f46e5);
-}
-
 /* Apply Container */
 .apply-container {
   max-width: 560px;

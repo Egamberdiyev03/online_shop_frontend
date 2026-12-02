@@ -198,22 +198,16 @@ import { UserNotificationService } from '../../../core/services/user-notificatio
 
     .toast-container {
       position: fixed;
-      bottom: 1.5rem;
-      right: 1.5rem;
+      bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 9999;
       display: flex;
       flex-direction: column;
       gap: 0.75rem;
-      max-width: 420px;
-      width: calc(100% - 3rem);
+      max-width: 448px;
+      width: calc(100% - 2rem);
       pointer-events: none;
-    }
-    @media (max-width: 768px) {
-      .toast-container {
-        bottom: 5rem;
-        right: 1rem;
-        width: calc(100% - 2rem);
-      }
     }
     .toast-item {
       pointer-events: auto;

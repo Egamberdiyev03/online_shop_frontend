@@ -6,6 +6,7 @@ import { CustomerService } from '../../../core/services/customer.service';
 import { AuthStateService } from '../../../core/services/auth-state.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { TelegramService } from '../../../core/services/telegram.service';
+import { ThemeService } from '../../../core/services/theme.service';
 import { Customer, UpdateCustomerDto } from '../../../core/models/customer.model';
 
 @Component({
@@ -14,11 +15,38 @@ import { Customer, UpdateCustomerDto } from '../../../core/models/customer.model
   imports: [CommonModule, RouterModule, ReactiveFormsModule],
   template: `
     <div class="settings-page">
-      <!-- Header -->
-      <header class="page-header">
-        <a routerLink="/profile" class="back-link">&larr; Profilga qaytish</a>
-        <h1 class="page-title">Sozlamalar</h1>
-      </header>
+      <!-- Ko'rinish / Mavzu -->
+      <section class="theme-card" aria-label="Ilova mavzusi">
+        <div class="theme-card-info">
+          <span class="theme-card-title">Ilova mavzusi</span>
+          <span class="theme-card-desc">Kunduzgi yoki tungi ko'rinishni tanlang</span>
+        </div>
+        <div class="theme-segmented" role="group" aria-label="Mavzu tanlash">
+          <button
+            type="button"
+            class="theme-option-btn"
+            [class.active]="!themeService.isDarkMode()"
+            (click)="setTheme('light')"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="5"/>
+              <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+            </svg>
+            <span>Kunduzgi</span>
+          </button>
+          <button
+            type="button"
+            class="theme-option-btn"
+            [class.active]="themeService.isDarkMode()"
+            (click)="setTheme('dark')"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+            </svg>
+            <span>Tungi</span>
+          </button>
+        </div>
+      </section>
 
       <!-- Loading Skeleton -->
       <div class="skeleton-form" *ngIf="isLoading">
@@ -118,33 +146,86 @@ import { Customer, UpdateCustomerDto } from '../../../core/models/customer.model
       padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
     }
 
-    /* Header */
-    .page-header {
-      margin-bottom: 24px;
+    .theme-card {
+      background: var(--bg-card, #ffffff);
+      border: 1px solid var(--border, #e2e8f0);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 20px;
       display: flex;
       flex-direction: column;
+      gap: 12px;
+    }
+
+    .theme-card-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .theme-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main, #0f172a);
+    }
+
+    .theme-card-desc {
+      font-size: 13px;
+      color: var(--text-muted, #64748b);
+    }
+
+    .theme-segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
 
-    .back-link {
+    .theme-option-btn {
+      min-height: 44px;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border, #e2e8f0);
+      background: var(--bg-subtle, #f1f5f9);
+      color: var(--text-muted, #475569);
       font-size: 14px;
       font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .theme-option-btn.active {
+      background: var(--primary-light, #e0e7ff);
+      border-color: var(--primary, #4f46e5);
       color: var(--primary, #4f46e5);
-      text-decoration: none;
-      align-self: flex-start;
     }
 
-    .back-link:hover {
-      text-decoration: underline;
+    :host-context(body.dark-theme) .theme-card {
+      background: var(--bg-card, #151e32);
+      border-color: var(--border, #22304d);
     }
 
-    .page-title {
-      font-size: 24px;
-      font-weight: 700;
-      color: var(--text-main, #0f172a);
-      margin: 0;
+    :host-context(body.dark-theme) .theme-card-title {
+      color: #f8fafc;
+    }
+
+    :host-context(body.dark-theme) .theme-card-desc {
+      color: #94a3b8;
+    }
+
+    :host-context(body.dark-theme) .theme-option-btn {
+      background: #0f172a;
+      border-color: #334155;
+      color: #cbd5e1;
+    }
+
+    :host-context(body.dark-theme) .theme-option-btn.active {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: #6366f1;
+      color: #a5b4fc;
     }
 
     /* Skeleton */
@@ -336,12 +417,18 @@ export class ProfileSettingsComponent implements OnInit {
   private authState = inject(AuthStateService);
   private notification = inject(NotificationService);
   private tg = inject(TelegramService);
+  public themeService = inject(ThemeService);
 
   form!: FormGroup;
   currentCustomer: Customer | null = null;
   isLoading = true;
   hasError = false;
   isSaving = false;
+
+  setTheme(mode: 'light' | 'dark'): void {
+    this.tg.hapticImpact('light');
+    this.themeService.setTheme(mode);
+  }
 
   ngOnInit(): void {
     this.initForm();

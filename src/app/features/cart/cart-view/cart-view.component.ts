@@ -40,24 +40,7 @@ interface EnrichedCartItem extends CartItem {
   ],
   template: `
     <div class="container">
-      <!-- Page Header (Matching UI Spec: 🛒 Savat X, # Sizning savatingiz, Mijoz #... uchun saqlangan mahsulotlar) -->
-      <div class="page-header">
-        <div class="header-content">
-          <div class="cart-title-row">
-            <span class="cart-pill-tag">
-              🛒 Savat {{ totalItemsCount }}
-            </span>
-          </div>
-          <h1 class="page-title">Sizning savatingiz</h1>
-          <p class="page-subtitle">
-            <span class="customer-badge">
-              <span class="badge-icon">👤</span>
-              <span class="badge-id">{{ authState.currentCustomerId() || 5 }}</span>
-            </span>
-            uchun saqlangan mahsulotlar
-          </p>
-        </div>
-      </div>
+      <h1 class="page-title">Savat</h1>
 
       <!-- Admin Notice if Admin visits Cart -->
       <div *ngIf="!authState.canUseCart()" class="card admin-notice-card">
@@ -160,7 +143,9 @@ interface EnrichedCartItem extends CartItem {
 
               <div class="action-cell">
                 <button 
+                  type="button"
                   class="remove-btn" 
+                  [disabled]="removingProductId === item.productId"
                   (click)="removeItem(item)"
                   title="Savatdan o'chirish"
                 >
@@ -436,58 +421,23 @@ interface EnrichedCartItem extends CartItem {
   `,
   styles: [`
     .container {
-      max-width: 1200px;
+      width: 100%;
+      max-width: 480px;
       margin: 0 auto;
-      padding: 2rem 1.25rem;
+      padding: 1rem;
     }
-    .page-header {
-      margin-bottom: 2rem;
-    }
-    .cart-title-row {
-      margin-bottom: 0.5rem;
-    }
-    .cart-pill-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      background: #e0e7ff;
-      color: #4338ca;
-      font-size: 0.85rem;
-      font-weight: 700;
-      padding: 0.3rem 0.85rem;
-      border-radius: 9999px;
-    }
+
     .page-title {
       font-size: 1.85rem;
       font-weight: 800;
-      color: #0f172a;
+      color: var(--text-main, #0f172a);
       letter-spacing: -0.02em;
+      margin: 0 0 1rem;
     }
-    .page-subtitle {
-      color: #64748b;
-      font-size: 0.9rem;
-      margin-top: 0.25rem;
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      flex-wrap: wrap;
-    }
-    .customer-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.25rem;
-      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-      color: #ffffff;
-      padding: 0.2rem 0.6rem;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-    .badge-icon {
-      font-size: 0.75rem;
-    }
-    .badge-id {
-      font-family: 'SF Mono', 'Monaco', monospace;
+
+    :host-context(body.dark-theme) .page-title,
+    :host-context(.dark-theme) .page-title {
+      color: #f8fafc;
     }
 
     .admin-notice-card {
@@ -518,51 +468,9 @@ interface EnrichedCartItem extends CartItem {
 
     .cart-layout {
       display: grid;
-      grid-template-columns: 2fr 1fr;
-      gap: 2rem;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
       align-items: start;
-    }
-    @media (max-width: 900px) {
-      .cart-layout {
-        grid-template-columns: 1fr;
-      }
-    }
-    @media (max-width: 600px) {
-      .table-header {
-        display: none;
-      }
-      .cart-item-row {
-        flex-wrap: wrap;
-        gap: 0.75rem;
-        padding: 1rem;
-      }
-      .product-cell {
-        flex: 1 1 100%;
-      }
-      .price-cell, .total-cell {
-        flex: 1;
-        flex-direction: row;
-        align-items: center;
-        gap: 0.25rem;
-      }
-      .price-amount, .total-amount {
-        font-size: 0.9rem;
-      }
-      .price-currency, .total-currency {
-        font-size: 0.7rem;
-      }
-      .qty-cell {
-        flex: 0 0 auto;
-      }
-      .action-cell {
-        flex: 0 0 auto;
-      }
-      .sum-amount {
-        font-size: 1.2rem;
-      }
-      .sum-currency {
-        font-size: 0.75rem;
-      }
     }
     .cart-items-card {
       overflow: hidden;
@@ -573,16 +481,7 @@ interface EnrichedCartItem extends CartItem {
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
     }
     .table-header {
-      display: flex;
-      align-items: center;
-      padding: 1rem 1.25rem;
-      background: #f8fafc;
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #475569;
-      border-bottom: 1px solid #e2e8f0;
+      display: none;
     }
     .col-product { flex: 3; }
     .col-price { flex: 1; text-align: right; }
@@ -592,8 +491,10 @@ interface EnrichedCartItem extends CartItem {
 
     .cart-item-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      padding: 1.25rem;
+      gap: 0.75rem;
+      padding: 1rem;
       border-bottom: 1px solid #f1f5f9;
       transition: background 0.15s ease;
     }
@@ -604,10 +505,10 @@ interface EnrichedCartItem extends CartItem {
       background: #fafafa;
     }
     .product-cell {
-      flex: 3;
+      flex: 1 1 100%;
       display: flex;
       align-items: center;
-      gap: 1rem;
+      gap: 0.85rem;
     }
     .item-img-wrap {
       width: 56px;
@@ -675,22 +576,23 @@ interface EnrichedCartItem extends CartItem {
       color: #64748b;
       font-weight: 600;
       display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 0;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.25rem;
     }
     .price-amount {
       font-weight: 700;
       color: #475569;
       line-height: 1.2;
+      font-size: 0.9rem;
     }
     .price-currency {
-      font-size: 0.65rem;
+      font-size: 0.7rem;
       color: #94a3b8;
       font-weight: 500;
     }
     .qty-cell {
-      flex: 1.5;
+      flex: 0 0 auto;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -745,26 +647,27 @@ interface EnrichedCartItem extends CartItem {
       color: #0f172a;
     }
     .total-cell {
-      flex: 1.2;
+      flex: 1;
       text-align: right;
       display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 0;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.25rem;
     }
     .total-amount {
       font-weight: 800;
       color: #0f172a;
-      font-size: 1rem;
+      font-size: 0.95rem;
       line-height: 1.2;
     }
     .total-currency {
-      font-size: 0.65rem;
+      font-size: 0.7rem;
       color: #64748b;
       font-weight: 500;
     }
     .action-cell {
-      width: 40px;
+      flex: 0 0 auto;
       text-align: right;
     }
     .remove-btn {
@@ -784,13 +687,11 @@ interface EnrichedCartItem extends CartItem {
 
     /* Summary Card */
     .summary-card {
-      padding: 1.75rem;
+      padding: 1.25rem;
       background: #ffffff;
       border-radius: 16px;
       border: 1px solid #e2e8f0;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-      position: sticky;
-      top: 5rem;
     }
     .summary-title {
       font-size: 1.25rem;
@@ -1432,6 +1333,7 @@ export class CartViewComponent implements OnInit, OnDestroy {
 
   isLoading = true;
   updatingProductId: number | null = null;
+  removingProductId: number | null = null;
   isPlacingOrder = false;
   showSuccessModal = false;
 
@@ -1751,15 +1653,20 @@ export class CartViewComponent implements OnInit, OnDestroy {
   }
 
   removeItem(item: EnrichedCartItem): void {
+    if (this.removingProductId === item.productId) return;
+
+    this.removingProductId = item.productId;
     const customerId = this.authState.currentCustomerId();
     const previousItems = [...this.enrichedItems];
     this.enrichedItems = this.enrichedItems.filter(i => i.productId !== item.productId);
 
     this.cartService.removeItem(customerId, item.productId).subscribe({
       next: () => {
+        this.removingProductId = null;
         this.notification.success("Mahsulot savatdan olib tashlandi.");
       },
       error: () => {
+        this.removingProductId = null;
         this.enrichedItems = previousItems;
       }
     });

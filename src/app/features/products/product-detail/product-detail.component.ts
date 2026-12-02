@@ -28,13 +28,6 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
   ],
   template: `
     <div class="container">
-      <!-- Breadcrumb -->
-      <nav class="breadcrumb">
-        <a routerLink="/products">Mahsulotlar</a>
-        <span>/</span>
-        <span class="current">{{ product?.name || 'Yuklanmoqda...' }}</span>
-      </nav>
-
       <app-loading-spinner *ngIf="isLoading" message="Mahsulot ma'lumotlari yuklanmoqda..."></app-loading-spinner>
 
       <div *ngIf="!isLoading && product" class="detail-layout">
@@ -188,21 +181,6 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
     </div>
   `,
   styles: [`
-    .breadcrumb {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.875rem;
-      color: var(--text-muted);
-      margin-bottom: 1.5rem;
-    }
-    .breadcrumb a {
-      color: var(--primary);
-    }
-    .breadcrumb .current {
-      color: var(--text-main);
-      font-weight: 600;
-    }
     .detail-layout {
       display: flex;
       flex-direction: column;

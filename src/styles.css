@@ -1499,14 +1499,6 @@ h1, h2, h3, h4, h5, h6, p, span, a, label {
   }
 
   /* 11. Toast Notifications */
-  .toast-container {
-    bottom: calc(1rem + env(safe-area-inset-bottom, 0px)) !important;
-    right: 0.75rem !important;
-    left: 0.75rem !important;
-    width: auto !important;
-    max-width: none !important;
-  }
-
   .toast-item {
     padding: 0.75rem 0.875rem !important;
   }
@@ -1817,13 +1809,6 @@ body.telegram-mini-app .loading-spinner {
 }
 
 /* Telegram Mini App - Toast notification */
-body.telegram-mini-app .toast-container {
-  bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important;
-  left: 0.5rem !important;
-  right: 0.5rem !important;
-  max-width: none !important;
-}
-
 body.telegram-mini-app .toast-item {
   border-radius: 12px !important;
   padding: 0.75rem 1rem !important;

@@ -24,13 +24,13 @@
 }
 
 @media (min-width: 481px) {
-  .app-shell {
+  .app-shell:not(.admin-desktop-shell) {
     border-left: 1px solid var(--border, #e2e8f0);
     border-right: 1px solid var(--border, #e2e8f0);
     box-shadow: 0 0 36px rgba(15, 23, 42, 0.08);
   }
 
-  :host-context(body.dark-theme) .app-shell {
+  :host-context(body.dark-theme) .app-shell:not(.admin-desktop-shell) {
     border-left-color: #1e293b;
     border-right-color: #1e293b;
     box-shadow: 0 0 40px rgba(0, 0, 0, 0.45);
@@ -51,4 +51,22 @@
 
 .main-content.tg-main {
   min-height: var(--tg-viewport-height, 100dvh);
+}
+
+/* Admin rollar kompyuterda keng desktop ko'rinishida ishlaydi */
+@media (min-width: 769px) {
+  .app-shell.admin-desktop-shell {
+    max-width: none;
+    width: 100%;
+    border: none;
+    box-shadow: none;
+  }
+
+  .main-content.admin-main.with-bottom-nav {
+    padding-bottom: 1.5rem;
+  }
+
+  .admin-mobile-only-nav {
+    display: none;
+  }
 }

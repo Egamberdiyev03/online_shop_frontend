@@ -1,15 +1,19 @@
-<div class="app-shell">
+<div class="app-shell" [class.admin-desktop-shell]="authState.isAdminRole()">
   <app-navbar *ngIf="!tg.isMiniApp()"></app-navbar>
 
   <main
     class="main-content"
     [class.tg-main]="tg.isMiniApp()"
     [class.with-bottom-nav]="!backButton.hideBottomNav()"
+    [class.admin-main]="authState.isAdminRole()"
   >
     <router-outlet></router-outlet>
   </main>
 
-  <app-bottom-nav *ngIf="!backButton.hideBottomNav()"></app-bottom-nav>
+  <app-bottom-nav
+    *ngIf="!backButton.hideBottomNav()"
+    [class.admin-mobile-only-nav]="authState.isAdminRole()"
+  ></app-bottom-nav>
 </div>
 
 <app-toast></app-toast>

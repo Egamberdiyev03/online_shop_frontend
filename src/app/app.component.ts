@@ -26,7 +26,7 @@ export class AppComponent implements OnInit {
   title = 'OnlineShop-Frontend';
 
   private authService = inject(AuthService);
-  private authState = inject(AuthStateService);
+  public authState = inject(AuthStateService);
   private cartService = inject(CartService); // Global savat sinxronizatsiyasi (F5, login, Mini App)
   tg = inject(TelegramService);
   backButton = inject(BackButtonService); // Telegram va ichki sahifalar navigatsiya boshqaruvi

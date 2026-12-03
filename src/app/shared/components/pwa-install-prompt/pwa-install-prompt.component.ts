@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PwaService } from '../../../core/services/pwa.service';
+import { AuthStateService } from '../../../core/services/auth-state.service';
 
 @Component({
   selector: 'app-pwa-install-prompt',
@@ -11,6 +12,7 @@ import { PwaService } from '../../../core/services/pwa.service';
 })
 export class PwaInstallPromptComponent {
   public pwa = inject(PwaService);
+  private authState = inject(AuthStateService);
   public dismissed = signal<boolean>(false);
   public showIosGuide = signal<boolean>(false);
 
@@ -23,6 +25,7 @@ export class PwaInstallPromptComponent {
   }
 
   get shouldShow(): boolean {
+    if (this.authState.isAdminRole()) return false;
     if (this.dismissed()) return false;
     if (this.pwa.isInstalled() || this.pwa.isStandalone()) return false;
     return this.pwa.canInstall() || this.pwa.shouldShowIosInstallGuide();

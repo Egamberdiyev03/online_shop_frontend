@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NotificationService } from '../../../core/services/notification.service';
 import { UserNotificationService } from '../../../core/services/user-notification.service';
+import { AuthStateService } from '../../../core/services/auth-state.service';
 
 @Component({
   selector: 'app-toast',
@@ -60,7 +61,11 @@ import { UserNotificationService } from '../../../core/services/user-notificatio
       </div>
     }
 
-    <div class="toast-container" *ngIf="notifications().length > 0">
+    <div
+      class="toast-container"
+      [class.admin-desktop-toast]="authState.isAdminRole()"
+      *ngIf="notifications().length > 0"
+    >
       <div 
         *ngFor="let toast of notifications()" 
         class="toast-item" 
@@ -210,6 +215,15 @@ import { UserNotificationService } from '../../../core/services/user-notificatio
       width: calc(100% - 1.5rem);
       pointer-events: none;
     }
+    @media (min-width: 769px) {
+      .toast-container.admin-desktop-toast {
+        bottom: 1.5rem;
+        right: 1.5rem;
+        left: auto;
+        margin-inline: 0;
+        max-width: 400px;
+      }
+    }
     .toast-item {
       pointer-events: auto;
       display: flex;
@@ -269,6 +283,7 @@ import { UserNotificationService } from '../../../core/services/user-notificatio
 export class ToastComponent {
   private notificationService = inject(NotificationService);
   private userNotificationService = inject(UserNotificationService);
+  public authState = inject(AuthStateService);
 
   notifications = this.notificationService.toasts;
   curierPopup = this.userNotificationService.activeCurierPopup;

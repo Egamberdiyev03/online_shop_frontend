@@ -3,10 +3,9 @@ export interface CompanyBranch {
   name: string;
   phoneNumber: string;
   address: string;
-  location: string;
   companyId: number;
-  latitude?: number;
-  longitude?: number;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export interface CreateCompanyBranchDto {
@@ -14,9 +13,8 @@ export interface CreateCompanyBranchDto {
   phoneNumber: string;
   address: string;
   companyId: number;
-  location: string;
-  latitude?: number;
-  longitude?: number;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export interface UpdateCompanyBranchDto {
@@ -24,8 +22,7 @@ export interface UpdateCompanyBranchDto {
   name: string;
   phoneNumber: string;
   address: string;
-  location: string;
   companyId: number;
-  latitude?: number;
-  longitude?: number;
+  latitude: number | null;
+  longitude: number | null;
 }

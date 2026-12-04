@@ -73,6 +73,9 @@ export interface Order {
   branchName?: string;
   createdAt: string;
   totalPrice: number;
+  deliveryFee: number;
+  distanceKm: number;
+  grandTotal: number;
   status: OrderStatus;
   curierProfileId?: number | null;
   curier?: CurierShortDto | null;

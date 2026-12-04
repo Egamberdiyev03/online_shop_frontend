@@ -244,14 +244,24 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
                       <tr *ngFor="let item of payment.order.orderItems">
                         <td class="item-name">{{ item.productName }}</td>
                         <td class="text-center">{{ item.quantity }} dona</td>
-                        <td class="text-end">{{ item.unitPrice | number:'1.0-0' }} so‘m</td>
-                        <td class="text-end fw-bold">{{ (item.quantity * item.unitPrice) | number:'1.0-0' }} so‘m</td>
+                        <td class="text-end">{{ item.unitPrice | number:'1.0-0' }} so'm</td>
+                        <td class="text-end fw-bold">{{ (item.quantity * item.unitPrice) | number:'1.0-0' }} so'm</td>
                       </tr>
                     </tbody>
                     <tfoot>
                       <tr>
-                        <td colspan="3" class="text-end total-cell-label">Buyurtma umumiy summasi:</td>
-                        <td class="text-end total-cell-val">{{ payment.order.totalPrice | number:'1.0-0' }} so‘m</td>
+                        <td colspan="3" class="text-end total-cell-label">Mahsulotlar summasi:</td>
+                        <td class="text-end">{{ payment.order.totalPrice | number:'1.0-0' }} so'm</td>
+                      </tr>
+                      <tr>
+                        <td colspan="3" class="text-end total-cell-label">Yetkazish ({{ payment.order.distanceKm | number:'1.1-1' }} km):</td>
+                        <td class="text-end" [class.free-delivery-text]="payment.order.deliveryFee === 0">
+                          {{ payment.order.deliveryFee === 0 ? 'Bepul' : (payment.order.deliveryFee | number:'1.0-0') + ' so\'m' }}
+                        </td>
+                      </tr>
+                      <tr class="grand-total-row">
+                        <td colspan="3" class="text-end total-cell-label">Jami to'lov:</td>
+                        <td class="text-end total-cell-val">{{ payment.order.grandTotal | number:'1.0-0' }} so'm</td>
                       </tr>
                     </tfoot>
                   </table>
@@ -838,6 +848,11 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
     }
     .total-cell-label { color: #475569; }
     .total-cell-val { color: #4f46e5; font-size: 0.95rem; }
+    .free-delivery-text { color: #16a34a; font-weight: 700; }
+    .grand-total-row td {
+      border-top: 2px solid #e2e8f0;
+      padding-top: 0.5rem;
+    }
 
     /* Side Column Cards: Customer & Branch info */
     .profile-details-list {

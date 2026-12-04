@@ -148,7 +148,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
                 </div>
                 <div class="b-address">📍 {{ branch.address }}</div>
                 <div class="b-phone" *ngIf="branch.phoneNumber">📞 {{ branch.phoneNumber }}</div>
-                <div class="b-loc" *ngIf="branch.location">🌐 {{ branch.location }}</div>
+                <div class="b-loc" *ngIf="branch.latitude && branch.longitude">🌐 {{ branch.latitude | number:'1.2-2' }}, {{ branch.longitude | number:'1.2-2' }}</div>
               </div>
             </div>
           </div>
@@ -208,7 +208,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
                 </div>
                 <div class="b-address" style="margin-top: 0.75rem;">📍 {{ branch.address }}</div>
                 <div class="b-phone" *ngIf="branch.phoneNumber">📞 {{ branch.phoneNumber }}</div>
-                <div class="b-loc" *ngIf="branch.location">🌐 {{ branch.location }}</div>
+                <div class="b-loc" *ngIf="branch.latitude && branch.longitude">🌐 {{ branch.latitude | number:'1.2-2' }}, {{ branch.longitude | number:'1.2-2' }}</div>
            </div>
         </div>
       </div>
@@ -326,15 +326,9 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
               </div>
             </div>
 
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label">Telefon Raqami *</label>
-                <input type="text" class="form-control" id="phoneNumber" name="phoneNumber" formControlName="phoneNumber" placeholder="+998 90 987 65 43" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Joylashuv (Koordinata / Mo'ljal)</label>
-                <input type="text" class="form-control" id="location" name="location" formControlName="location" placeholder="Masalan: Metro yonida" />
-              </div>
+            <div class="form-group">
+              <label class="form-label">Telefon Raqami *</label>
+              <input type="text" class="form-control" id="phoneNumber" name="phoneNumber" formControlName="phoneNumber" placeholder="+998 90 987 65 43" />
             </div>
 
             <div class="form-group">
@@ -342,6 +336,19 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
               <input type="text" class="form-control" id="address" name="address" formControlName="address" placeholder="Toshkent sh., Chilonzor 9" />
               <div class="form-error" *ngIf="branchForm.get('address')?.touched && branchForm.get('address')?.invalid">
                 Manzil kiritilishi shart.
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Kenglik (Latitude)</label>
+                <input type="number" step="any" class="form-control" formControlName="latitude" placeholder="41.311081" />
+                <div class="form-hint">Toshkent uchun ~41.30</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Uzunlik (Longitude)</label>
+                <input type="number" step="any" class="form-control" formControlName="longitude" placeholder="69.279737" />
+                <div class="form-hint">Toshkent uchun ~69.24</div>
               </div>
             </div>
 
@@ -920,7 +927,8 @@ export class CompanyListComponent implements OnInit {
       name: ['', [Validators.required, Validators.minLength(2)]],
       phoneNumber: ['', Validators.required],
       address: ['', Validators.required],
-      location: ['']
+      latitude: [null as number | null],
+      longitude: [null as number | null]
     });
   }
 
@@ -1108,7 +1116,8 @@ export class CompanyListComponent implements OnInit {
       name: val.name,
       phoneNumber: val.phoneNumber,
       address: val.address,
-      location: val.location || ''
+      latitude: val.latitude != null ? Number(val.latitude) : null,
+      longitude: val.longitude != null ? Number(val.longitude) : null
     };
 
     this.companyService.createBranch(dto).subscribe({

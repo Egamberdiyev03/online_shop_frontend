@@ -473,6 +473,9 @@ export class PaymentService {
                     id: order.id,
                     status: order.status,
                     totalPrice: order.totalPrice,
+                    deliveryFee: order.deliveryFee,
+                    distanceKm: order.distanceKm,
+                    grandTotal: order.grandTotal,
                     createdAt: order.createdAt,
                     orderItems: (order.orderItems || []).map(oi => ({
                       id: oi.id,

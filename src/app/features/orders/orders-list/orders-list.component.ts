@@ -308,8 +308,22 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
               <!-- Order Footer & Actions -->
               <div class="order-footer">
                 <div class="total-wrap">
-                  <span class="total-label">Jami to'lov:</span>
-                  <span class="total-amount">{{ order.totalPrice | number:'1.0-0' }} so'm</span>
+                  <div class="order-summary-breakdown">
+                    <div class="summary-row">
+                      <span class="summary-label">Mahsulotlar:</span>
+                      <span class="summary-value">{{ order.totalPrice | number:'1.0-0' }} so'm</span>
+                    </div>
+                    <div class="summary-row">
+                      <span class="summary-label">Yetkazish ({{ order.distanceKm | number:'1.1-1' }} km):</span>
+                      <span class="summary-value" [class.free-delivery]="order.deliveryFee === 0">
+                        {{ order.deliveryFee === 0 ? 'Bepul' : (order.deliveryFee | number:'1.0-0') + ' so\'m' }}
+                      </span>
+                    </div>
+                    <div class="summary-row summary-total">
+                      <span class="total-label">Jami to'lov:</span>
+                      <span class="total-amount">{{ order.grandTotal | number:'1.0-0' }} so'm</span>
+                    </div>
+                  </div>
                   <div class="payment-badge-wrap">
                     <span
                       class="payment-pill"
@@ -436,7 +450,7 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
                   <span class="past-order-items">{{ order.orderItems?.length || 0 }} ta mahsulot</span>
                 </div>
                 <div class="past-order-end">
-                  <span class="past-order-total">{{ order.totalPrice | number:'1.0-0' }} so'm</span>
+                  <span class="past-order-total">{{ order.grandTotal | number:'1.0-0' }} so'm</span>
                   <app-status-badge [status]="order.status"></app-status-badge>
                   <button type="button" class="expand-btn" [attr.aria-expanded]="expandedOrderIds.has(order.id)">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
@@ -608,14 +622,28 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
             </div>
 
             <div class="total-wrap">
-              <span class="total-label">Jami to'lov:</span>
-              <span class="total-amount">{{ order.totalPrice | number:'1.0-0' }} so'm</span>
+              <div class="order-summary-breakdown">
+                <div class="summary-row">
+                  <span class="summary-label">Mahsulotlar:</span>
+                  <span class="summary-value">{{ order.totalPrice | number:'1.0-0' }} so'm</span>
+                </div>
+                <div class="summary-row">
+                  <span class="summary-label">Yetkazish ({{ order.distanceKm | number:'1.1-1' }} km):</span>
+                  <span class="summary-value" [class.free-delivery]="order.deliveryFee === 0">
+                    {{ order.deliveryFee === 0 ? 'Bepul' : (order.deliveryFee | number:'1.0-0') + ' so\'m' }}
+                  </span>
+                </div>
+                <div class="summary-row summary-total">
+                  <span class="total-label">Jami to'lov:</span>
+                  <span class="total-amount">{{ order.grandTotal | number:'1.0-0' }} so'm</span>
+                </div>
+              </div>
 
               <!-- To'lov statusi ko'rinishi -->
               <div class="payment-badge-wrap">
-                <span 
-                  class="payment-pill" 
-                  [style.color]="getOrderPaymentBadge(order).color" 
+                <span
+                  class="payment-pill"
+                  [style.color]="getOrderPaymentBadge(order).color"
                   [style.background]="getOrderPaymentBadge(order).bg"
                 >
                   💳 {{ getOrderPaymentBadge(order).label }}
@@ -627,8 +655,8 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
                 >
                   ⚠️ Nomuvofiqlik
                 </span>
-                <span 
-                  class="rejection-note" 
+                <span
+                  class="rejection-note"
                   *ngIf="isPaymentFailed(orderPayments.get(order.id)) && orderPayments.get(order.id)?.rejectionReason"
                 >
                   Sabab: {{ orderPayments.get(order.id)?.rejectionReason }}
@@ -1473,7 +1501,7 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
             <div class="cancel-order-summary" *ngIf="orderToCancel">
               <div class="summary-row">
                 <span>Jami summa:</span>
-                <strong>{{ orderToCancel.totalPrice | number:'1.0-0' }} so'm</strong>
+                <strong>{{ orderToCancel.grandTotal | number:'1.0-0' }} so'm</strong>
               </div>
               <div class="summary-row">
                 <span>Sana:</span>
@@ -2046,8 +2074,42 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
     }
     .total-wrap {
       display: flex;
-      align-items: baseline;
+      flex-direction: column;
       gap: 0.5rem;
+    }
+    .order-summary-breakdown {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      padding: 0.75rem;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      min-width: 200px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.85rem;
+    }
+    .summary-label {
+      color: #64748b;
+      font-weight: 500;
+    }
+    .summary-value {
+      color: #334155;
+      font-weight: 600;
+    }
+    .summary-value.free-delivery {
+      color: #16a34a;
+      font-weight: 700;
+    }
+    .summary-row.summary-total {
+      margin-top: 0.25rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid #e2e8f0;
     }
     .total-label {
       font-size: 0.9rem;
@@ -2055,7 +2117,7 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
       font-weight: 600;
     }
     .total-amount {
-      font-size: 1.35rem;
+      font-size: 1.15rem;
       font-weight: 800;
       color: #4f46e5;
     }
@@ -3036,6 +3098,27 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
     :host-context(body.dark-theme) .total-highlight,
     :host-context(.dark-theme) .total-highlight {
       color: #c7d2fe !important;
+    }
+    :host-context(body.dark-theme) .order-summary-breakdown,
+    :host-context(.dark-theme) .order-summary-breakdown {
+      background: #1e293b;
+      border-color: #334155;
+    }
+    :host-context(body.dark-theme) .summary-label,
+    :host-context(.dark-theme) .summary-label {
+      color: #94a3b8;
+    }
+    :host-context(body.dark-theme) .summary-value,
+    :host-context(.dark-theme) .summary-value {
+      color: #cbd5e1;
+    }
+    :host-context(body.dark-theme) .summary-value.free-delivery,
+    :host-context(.dark-theme) .summary-value.free-delivery {
+      color: #4ade80;
+    }
+    :host-context(body.dark-theme) .summary-row.summary-total,
+    :host-context(.dark-theme) .summary-row.summary-total {
+      border-color: #475569;
     }
 
     /* Order Delivery Strip & Live Track Modal */
@@ -4872,16 +4955,9 @@ export class OrdersListComponent implements OnInit, OnDestroy {
   private getOrderBranchCoords(order?: Order | null): MapLocation | null {
     if (!order?.companyBranchId) return null;
     const branch = this.branches.find(b => b.id === order.companyBranchId);
-    if (!branch) return null;
-    let lat = branch.latitude != null ? Number(branch.latitude) : NaN;
-    let lng = branch.longitude != null ? Number(branch.longitude) : NaN;
-    if ((isNaN(lat) || isNaN(lng)) && branch.location) {
-      const match = branch.location.match(/(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)/);
-      if (match) {
-        lat = parseFloat(match[1]);
-        lng = parseFloat(match[2]);
-      }
-    }
+    if (!branch || branch.latitude == null || branch.longitude == null) return null;
+    const lat = Number(branch.latitude);
+    const lng = Number(branch.longitude);
     return this.isValidCoord(lat, lng) ? { latitude: lat, longitude: lng, address: branch.address } : null;
   }
 
@@ -5158,17 +5234,10 @@ export class OrdersListComponent implements OnInit, OnDestroy {
 
   hasBranchCoords(branchId: number): boolean {
     const branch = this.branches.find(b => b.id === branchId);
-    if (!branch) return false;
-    let lat = branch.latitude != null ? Number(branch.latitude) : undefined;
-    let lng = branch.longitude != null ? Number(branch.longitude) : undefined;
-    if ((lat == null || isNaN(lat) || lng == null || isNaN(lng)) && branch.location) {
-      const match = branch.location.match(/(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)/);
-      if (match) {
-        lat = parseFloat(match[1]);
-        lng = parseFloat(match[2]);
-      }
-    }
-    return lat != null && lng != null && !isNaN(lat) && !isNaN(lng);
+    if (!branch || branch.latitude == null || branch.longitude == null) return false;
+    const lat = Number(branch.latitude);
+    const lng = Number(branch.longitude);
+    return !isNaN(lat) && !isNaN(lng);
   }
 
   openCancelModal(order: Order): void {

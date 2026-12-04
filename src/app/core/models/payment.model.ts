@@ -84,6 +84,9 @@ export interface PaymentDetails extends Payment {
     id: number;
     status: number;
     totalPrice: number;
+    deliveryFee: number;
+    distanceKm: number;
+    grandTotal: number;
     createdAt: string;
     orderItems: {
       id: number;

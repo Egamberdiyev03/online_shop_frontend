@@ -1712,16 +1712,10 @@ export class BranchesMapComponent implements OnInit, OnDestroy {
    */
   getValidCoords(branch: CompanyBranch | null | undefined): { lat: number; lng: number } | null {
     if (!branch) return null;
+    if (branch.latitude == null || branch.longitude == null) return null;
+
     let lat = Number(branch.latitude);
     let lng = Number(branch.longitude);
-
-    if ((isNaN(lat) || isNaN(lng) || (lat === 0 && lng === 0)) && branch.location) {
-      const match = branch.location.match(/(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)/);
-      if (match) {
-        lat = parseFloat(match[1]);
-        lng = parseFloat(match[2]);
-      }
-    }
 
     if (isNaN(lat) || isNaN(lng) || (lat === 0 && lng === 0)) {
       return null;
@@ -1750,8 +1744,8 @@ export class BranchesMapComponent implements OnInit, OnDestroy {
     const coords = this.getValidCoords(b);
     return {
       ...b,
-      latitude: coords ? coords.lat : undefined,
-      longitude: coords ? coords.lng : undefined
+      latitude: coords ? coords.lat : null,
+      longitude: coords ? coords.lng : null
     };
   }
 

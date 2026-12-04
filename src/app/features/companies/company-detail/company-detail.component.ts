@@ -141,13 +141,9 @@ import { LocationPickerComponent, SelectedLocation } from '../../../shared/compo
                   <span class="b-icon">📞</span>
                   <span class="b-val">{{ branch.phoneNumber }}</span>
                 </div>
-                <div class="branch-detail-item" *ngIf="branch.location">
-                  <span class="b-icon">🌐</span>
-                  <span class="b-val">{{ branch.location }}</span>
-                </div>
                 <div class="branch-detail-item coords-item" *ngIf="branch.latitude && branch.longitude">
                   <span class="b-icon">🗺️</span>
-                  <span class="b-val coords-val">Xaritada belgilangan</span>
+                  <span class="b-val coords-val">Xaritada belgilangan ({{ branch.latitude | number:'1.2-2' }}, {{ branch.longitude | number:'1.2-2' }})</span>
                 </div>
               </div>
 
@@ -213,25 +209,14 @@ import { LocationPickerComponent, SelectedLocation } from '../../../shared/compo
               </div>
             </div>
 
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label">Telefon Raqami</label>
-                <input 
-                  type="text" 
-                  class="form-control" 
-                  formControlName="phoneNumber" 
-                  placeholder="+998 90 123 45 67" 
-                />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Moʻljal / Joylashuv</label>
-                <input 
-                  type="text" 
-                  class="form-control" 
-                  formControlName="location" 
-                  placeholder="Masalan: Chilonzor metro yonida" 
-                />
-              </div>
+            <div class="form-group">
+              <label class="form-label">Telefon Raqami</label>
+              <input
+                type="text"
+                class="form-control"
+                formControlName="phoneNumber"
+                placeholder="+998 90 123 45 67"
+              />
             </div>
 
             <div class="form-group">
@@ -1059,7 +1044,6 @@ export class CompanyDetailComponent implements OnInit {
     return this.branches.filter(b => 
       b.name.toLowerCase().includes(q) ||
       (b.address && b.address.toLowerCase().includes(q)) ||
-      (b.location && b.location.toLowerCase().includes(q)) ||
       (b.phoneNumber && b.phoneNumber.toLowerCase().includes(q))
     );
   }
@@ -1080,8 +1064,7 @@ export class CompanyDetailComponent implements OnInit {
     this.branchForm = this.fb.group({
       name: ['', [Validators.required, Validators.minLength(2)]],
       phoneNumber: [''],
-      address: ['', Validators.required],
-      location: ['']
+      address: ['', Validators.required]
     });
 
     this.assignForm = this.fb.group({
@@ -1135,19 +1118,11 @@ export class CompanyDetailComponent implements OnInit {
     this.branchForm.patchValue({
       name: branch.name,
       phoneNumber: branch.phoneNumber,
-      address: branch.address,
-      location: branch.location
+      address: branch.address
     });
     // Mavjud koordinatalarni yuklash
-    let lat = branch.latitude;
-    let lng = branch.longitude;
-    if ((lat == null || lng == null) && branch.location) {
-      const match = branch.location.match(/(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)/);
-      if (match) {
-        lat = parseFloat(match[1]);
-        lng = parseFloat(match[2]);
-      }
-    }
+    const lat = branch.latitude;
+    const lng = branch.longitude;
 
     if (lat != null && lng != null && !isNaN(Number(lat)) && !isNaN(Number(lng))) {
       this.branchLocation = {
@@ -1187,9 +1162,6 @@ export class CompanyDetailComponent implements OnInit {
 
     this.isSubmittingBranch = true;
     const val = this.branchForm.value;
-    const branchLocationStr = this.branchLocation
-      ? `${this.branchLocation.latitude.toFixed(6)}, ${this.branchLocation.longitude.toFixed(6)}`
-      : (val.location || '');
 
     if (this.editingBranch) {
       const updateDto: UpdateCompanyBranchDto = {
@@ -1197,11 +1169,9 @@ export class CompanyDetailComponent implements OnInit {
         name: val.name,
         phoneNumber: val.phoneNumber || '',
         address: val.address,
-        location: branchLocationStr,
         companyId: this.companyId,
-        // Xarita koordinatalari
-        latitude: this.branchLocation?.latitude,
-        longitude: this.branchLocation?.longitude
+        latitude: this.branchLocation?.latitude ?? null,
+        longitude: this.branchLocation?.longitude ?? null
       };
 
       this.companyService.updateBranch(updateDto).subscribe({
@@ -1221,11 +1191,9 @@ export class CompanyDetailComponent implements OnInit {
         name: val.name,
         phoneNumber: val.phoneNumber || '',
         address: val.address,
-        location: branchLocationStr,
         companyId: this.companyId,
-        // Xarita koordinatalari
-        latitude: this.branchLocation?.latitude,
-        longitude: this.branchLocation?.longitude
+        latitude: this.branchLocation?.latitude ?? null,
+        longitude: this.branchLocation?.longitude ?? null
       };
 
       console.log('[CreateBranch] Yuborilayotgan DTO:', createDto);

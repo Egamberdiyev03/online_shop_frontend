@@ -55,7 +55,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
               <div class="branch-title-line">
                 <h1 class="branch-title">{{ branch.name }}</h1>
                 <span class="branch-id-badge">#{{ branch.id }}</span>
-                <span class="loc-badge" *ngIf="branch.location">🌐 {{ branch.location }}</span>
+                <span class="loc-badge" *ngIf="branch.latitude && branch.longitude">🌐 {{ branch.latitude | number:'1.4-4' }}, {{ branch.longitude | number:'1.4-4' }}</span>
               </div>
               <div class="branch-chips-line">
                 <span class="info-chip" title="Filial manzili">
@@ -564,17 +564,13 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
                   <span class="info-row-lbl">Manzil:</span>
                   <span class="info-row-val">{{ branch.address }}</span>
                 </div>
-                <div class="info-row" *ngIf="branch.location">
-                  <span class="info-row-lbl">Mo'ljal:</span>
-                  <span class="info-row-val">{{ branch.location }}</span>
-                </div>
                 <div class="info-row" *ngIf="branch.phoneNumber">
                   <span class="info-row-lbl">Telefon:</span>
                   <span class="info-row-val">{{ branch.phoneNumber }}</span>
                 </div>
                 <div class="info-row" *ngIf="branch.latitude && branch.longitude">
                   <span class="info-row-lbl">Koordinatalar:</span>
-                  <span class="info-row-val font-mono">{{ branch.latitude }}, {{ branch.longitude }}</span>
+                  <span class="info-row-val font-mono">{{ branch.latitude | number:'1.4-4' }}, {{ branch.longitude | number:'1.4-4' }}</span>
                 </div>
               </div>
 
@@ -622,15 +618,9 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
               </div>
             </div>
 
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label">Telefon Raqami</label>
-                <input type="text" class="form-control" formControlName="phoneNumber" placeholder="+998 90 123 45 67" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Moʻljal / Joylashuv</label>
-                <input type="text" class="form-control" formControlName="location" placeholder="Masalan: Metro bekati yonida" />
-              </div>
+            <div class="form-group">
+              <label class="form-label">Telefon Raqami</label>
+              <input type="text" class="form-control" formControlName="phoneNumber" placeholder="+998 90 123 45 67" />
             </div>
 
             <div class="form-group">
@@ -638,6 +628,25 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
               <input type="text" class="form-control" formControlName="address" placeholder="Toshkent sh., Chilonzor tumani" />
               <div class="form-error" *ngIf="editForm.get('address')?.touched && editForm.get('address')?.invalid">
                 Manzil kiritilishi shart.
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Kenglik (Latitude)</label>
+                <input type="number" step="any" class="form-control" formControlName="latitude" placeholder="41.311081" />
+                <div class="form-hint">Toshkent uchun ~41.30</div>
+                <div class="form-error" *ngIf="editForm.get('latitude')?.touched && editForm.get('latitude')?.invalid">
+                  Kenglik -90 dan 90 gacha bo'lishi kerak.
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Uzunlik (Longitude)</label>
+                <input type="number" step="any" class="form-control" formControlName="longitude" placeholder="69.279737" />
+                <div class="form-hint">Toshkent uchun ~69.24</div>
+                <div class="form-error" *ngIf="editForm.get('longitude')?.touched && editForm.get('longitude')?.invalid">
+                  Uzunlik -180 dan 180 gacha bo'lishi kerak.
+                </div>
               </div>
             </div>
 
@@ -1509,6 +1518,11 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
       font-size: 0.75rem;
       margin-top: 0.35rem;
     }
+    .form-hint {
+      color: #64748b;
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+    }
 
     /* ========================================================
        DARK THEME STYLES (TUNGI REJIM)
@@ -2144,7 +2158,8 @@ export class BranchDetailComponent implements OnInit {
       name: ['', [Validators.required, Validators.minLength(2)]],
       phoneNumber: [''],
       address: ['', Validators.required],
-      location: ['']
+      latitude: [null as number | null, [Validators.min(-90), Validators.max(90)]],
+      longitude: [null as number | null, [Validators.min(-180), Validators.max(180)]]
     });
   }
 
@@ -2309,7 +2324,8 @@ export class BranchDetailComponent implements OnInit {
       name: this.branch.name,
       phoneNumber: this.branch.phoneNumber,
       address: this.branch.address,
-      location: this.branch.location
+      latitude: this.branch.latitude,
+      longitude: this.branch.longitude
     });
     this.showEditModal = true;
   }
@@ -2329,8 +2345,9 @@ export class BranchDetailComponent implements OnInit {
       name: val.name,
       phoneNumber: val.phoneNumber || '',
       address: val.address,
-      location: val.location || '',
-      companyId: this.branch.companyId
+      companyId: this.branch.companyId,
+      latitude: val.latitude != null && val.latitude !== '' ? Number(val.latitude) : null,
+      longitude: val.longitude != null && val.longitude !== '' ? Number(val.longitude) : null
     };
 
     this.companyService.updateBranch(updateDto).subscribe({

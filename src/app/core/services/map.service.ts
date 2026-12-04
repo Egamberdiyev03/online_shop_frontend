@@ -334,17 +334,11 @@ export class MapService {
     return !isNaN(nLat) && !isNaN(nLng) && !(nLat === 0 && nLng === 0);
   }
 
-  extractBranchLocation(branch?: { latitude?: number; longitude?: number; location?: string; address?: string } | null): MapLocation | null {
+  extractBranchLocation(branch?: { latitude?: number | null; longitude?: number | null; address?: string } | null): MapLocation | null {
     if (!branch) return null;
-    let lat = branch.latitude != null ? Number(branch.latitude) : NaN;
-    let lng = branch.longitude != null ? Number(branch.longitude) : NaN;
-    if ((isNaN(lat) || isNaN(lng)) && branch.location) {
-      const match = branch.location.match(/(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)/);
-      if (match) {
-        lat = parseFloat(match[1]);
-        lng = parseFloat(match[2]);
-      }
-    }
+    if (branch.latitude == null || branch.longitude == null) return null;
+    const lat = Number(branch.latitude);
+    const lng = Number(branch.longitude);
     return this.isValidCoord(lat, lng) ? { latitude: lat, longitude: lng, address: branch.address } : null;
   }
 

@@ -258,7 +258,7 @@ export class CurierDeliveriesComponent implements OnInit, OnDestroy {
 
     this.paymentService.collectCash(order.id).subscribe({
       next: () => {
-        this.notification.success(`Buyurtma yetkazildi va ${this.formatMoney(order.totalPrice)} yig'ildi`);
+        this.notification.success(`Buyurtma yetkazildi va ${this.formatMoney(order.grandTotal)} yig'ildi`);
         this.confirmCashOrder.set(null);
         this.loadDeliveries();
         this.loadCashSummary();

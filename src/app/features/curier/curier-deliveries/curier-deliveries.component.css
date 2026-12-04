@@ -293,14 +293,38 @@
 .price-row {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.price-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .price-amount {
   font-size: 1.35rem;
   font-weight: 700;
   color: var(--text-main, #1e293b);
+}
+
+.price-details {
+  font-size: 0.75rem;
+  color: var(--text-muted, #64748b);
+}
+
+.distance-badge {
+  display: inline-block;
+  background: #e0e7ff;
+  color: #4338ca;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  margin-left: 4px;
 }
 
 .payment-badge {
@@ -668,9 +692,10 @@
 
 .cash-amount-box {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 6px;
   padding: 20px;
   background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
   border-radius: 14px;
@@ -681,6 +706,12 @@
   font-size: 1.75rem;
   font-weight: 700;
   color: #92400e;
+}
+
+.cash-breakdown {
+  font-size: 0.8rem;
+  color: #a16207;
+  font-weight: 500;
 }
 
 .cash-modal-info {

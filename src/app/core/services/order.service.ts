@@ -31,11 +31,19 @@ export class OrderService {
 
   private normalizeOrder(o: any): Order {
     if (!o) return o;
+    const totalPrice = o.totalPrice || 0;
+    const deliveryFee = o.deliveryFee ?? 0;
+    const distanceKm = o.distanceKm ?? 0;
+    const grandTotal = o.grandTotal ?? (totalPrice + deliveryFee);
     return {
       ...o,
       status: parseOrderStatus(o.status),
       customerId: o.customerId || o.userId || 0,
-      userId: o.userId || o.customerId || 0
+      userId: o.userId || o.customerId || 0,
+      totalPrice,
+      deliveryFee,
+      distanceKm,
+      grandTotal
     };
   }
 
@@ -431,5 +439,44 @@ export class OrderService {
       })
     );
   }
+
+  // ==================== DELIVERY FEE ====================
+
+  /**
+   * Yetkazish haqini hisoblash
+   * GET /api/Order/delivery-fee?lat={lat}&lon={lon}
+   */
+  getDeliveryFee(lat: number, lon: number): Observable<DeliveryFeeResult> {
+    const params = new HttpParams()
+      .set('lat', lat.toString())
+      .set('lon', lon.toString());
+
+    return this.http.get<ResponseModel<DeliveryFeeResult>>(`${this.apiUrl}/delivery-fee`, { params }).pipe(
+      map(res => {
+        if (isErrorResponse(res)) {
+          throw new Error((res as any)?.message || 'Yetkazish haqini hisoblashda xatolik');
+        }
+        const data = unwrapResult(res);
+        return {
+          isAvailable: data?.isAvailable ?? false,
+          error: data?.error ?? null,
+          itemsTotal: data?.itemsTotal ?? 0,
+          deliveryFee: data?.deliveryFee ?? 0,
+          distanceKm: data?.distanceKm ?? 0,
+          grandTotal: data?.grandTotal ?? 0
+        };
+      })
+    );
+  }
+}
+
+// Delivery fee response interface
+export interface DeliveryFeeResult {
+  isAvailable: boolean;
+  error: string | null;
+  itemsTotal: number;
+  deliveryFee: number;
+  distanceKm: number;
+  grandTotal: number;
 }
 

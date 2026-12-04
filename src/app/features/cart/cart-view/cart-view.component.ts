@@ -2,14 +2,14 @@ import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { switchMap, of, forkJoin, catchError } from 'rxjs';
+import { switchMap, of, forkJoin, catchError, Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { Cart, CartItem } from '../../../core/models/cart.model';
 import { Product } from '../../../core/models/product.model';
 import { CompanyBranch } from '../../../core/models/company-branch.model';
 import { CreateOrderDto } from '../../../core/models/order.model';
 import { CartService } from '../../../core/services/cart.service';
 import { ProductService } from '../../../core/services/product.service';
-import { OrderService } from '../../../core/services/order.service';
+import { OrderService, DeliveryFeeResult } from '../../../core/services/order.service';
 import { PaymentService } from '../../../core/services/payment.service';
 import { CompanyService } from '../../../core/services/company.service';
 import { AuthStateService } from '../../../core/services/auth-state.service';
@@ -165,8 +165,34 @@ interface EnrichedCartItem extends CartItem {
             </div>
 
             <div class="summary-line">
+              <span>Mahsulotlar:</span>
+              <span class="line-val">{{ totalPrice | number:'1.0-0' }} so'm</span>
+            </div>
+
+            <div class="summary-line">
               <span>Yetkazib berish:</span>
-              <span class="free-shipping-badge">Bepul</span>
+              <!-- Pickup mode: Bepul -->
+              <span *ngIf="checkoutMode === 'pickup'" class="free-shipping-badge">Bepul</span>
+              <!-- Card mode: branch dan olish - Bepul -->
+              <span *ngIf="checkoutMode === 'card'" class="free-shipping-badge">Bepul</span>
+              <!-- Cash delivery mode: dynamic -->
+              <ng-container *ngIf="checkoutMode === 'cash_delivery'">
+                <span *ngIf="!deliveryLocation" class="select-address-hint">Manzilni tanlang</span>
+                <span *ngIf="deliveryLocation && isCalculatingDelivery" class="calculating-hint">Hisoblanmoqda...</span>
+                <span *ngIf="deliveryLocation && !isCalculatingDelivery && deliveryFeeError" class="delivery-error-hint">Xatolik</span>
+                <ng-container *ngIf="deliveryLocation && !isCalculatingDelivery && !deliveryFeeError && deliveryFeeResult">
+                  <span *ngIf="deliveryFeeResult.deliveryFee === 0" class="free-shipping-badge">Bepul</span>
+                  <span *ngIf="deliveryFeeResult.deliveryFee > 0" class="delivery-fee-value">
+                    {{ deliveryFeeResult.deliveryFee | number:'1.0-0' }} so'm
+                    <small class="distance-hint">({{ deliveryFeeResult.distanceKm | number:'1.1-1' }} km)</small>
+                  </span>
+                </ng-container>
+              </ng-container>
+            </div>
+
+            <!-- Delivery error message -->
+            <div *ngIf="checkoutMode === 'cash_delivery' && deliveryFeeError" class="delivery-error-box">
+              {{ deliveryFeeError }}
             </div>
 
             <div class="summary-divider"></div>
@@ -174,7 +200,7 @@ interface EnrichedCartItem extends CartItem {
             <div class="summary-line total-line">
               <span>Umumiy summa:</span>
               <span class="total-val">
-                <span class="sum-amount">{{ totalPrice | number:'1.0-0' }}</span>
+                <span class="sum-amount">{{ displayGrandTotal | number:'1.0-0' }}</span>
                 <span class="sum-currency">so'm</span>
               </span>
             </div>
@@ -334,9 +360,9 @@ interface EnrichedCartItem extends CartItem {
               />
             </div>
 
-            <button 
-              class="btn btn-primary btn-lg checkout-btn" 
-              [disabled]="isPlacingOrder || (checkoutMode === 'card' && !selectedReceiptFile)"
+            <button
+              class="btn btn-primary btn-lg checkout-btn"
+              [disabled]="isPlacingOrder || isCheckoutDisabled"
               (click)="checkout()"
             >
               <span>🛍️</span>
@@ -718,6 +744,81 @@ interface EnrichedCartItem extends CartItem {
       font-weight: 700;
       padding: 0.2rem 0.6rem;
       border-radius: 9999px;
+    }
+    .select-address-hint {
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+    }
+    .calculating-hint {
+      background: #e0e7ff;
+      color: #4338ca;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .delivery-error-hint {
+      background: #fee2e2;
+      color: #dc2626;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+    }
+    .delivery-fee-value {
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 0.85rem;
+    }
+    .distance-hint {
+      font-size: 0.7rem;
+      color: #64748b;
+      font-weight: 500;
+      margin-left: 0.25rem;
+    }
+    .delivery-error-box {
+      background: #fee2e2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+      font-size: 0.8rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      margin-top: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+    :host-context(body.dark-theme) .select-address-hint,
+    :host-context(.dark-theme) .select-address-hint {
+      background: rgba(254, 243, 199, 0.15);
+      color: #fcd34d;
+    }
+    :host-context(body.dark-theme) .calculating-hint,
+    :host-context(.dark-theme) .calculating-hint {
+      background: rgba(99, 102, 241, 0.2);
+      color: #a5b4fc;
+    }
+    :host-context(body.dark-theme) .delivery-error-hint,
+    :host-context(.dark-theme) .delivery-error-hint {
+      background: rgba(220, 38, 38, 0.2);
+      color: #f87171;
+    }
+    :host-context(body.dark-theme) .delivery-fee-value,
+    :host-context(.dark-theme) .delivery-fee-value {
+      color: #f1f5f9;
+    }
+    :host-context(body.dark-theme) .delivery-error-box,
+    :host-context(.dark-theme) .delivery-error-box {
+      background: rgba(220, 38, 38, 0.15);
+      border-color: rgba(220, 38, 38, 0.3);
+      color: #f87171;
     }
     .summary-divider {
       height: 1px;
@@ -1338,7 +1439,24 @@ export class CartViewComponent implements OnInit, OnDestroy {
   showSuccessModal = false;
 
   // Checkout to'lov va qabul qilish usuli
-  checkoutMode: 'cash_delivery' | 'card' | 'pickup' = 'cash_delivery';
+  private _checkoutMode: 'cash_delivery' | 'card' | 'pickup' = 'cash_delivery';
+
+  get checkoutMode(): 'cash_delivery' | 'card' | 'pickup' {
+    return this._checkoutMode;
+  }
+
+  set checkoutMode(value: 'cash_delivery' | 'card' | 'pickup') {
+    const prevMode = this._checkoutMode;
+    this._checkoutMode = value;
+    // Clear delivery fee state when switching modes
+    if (prevMode !== value) {
+      this.clearDeliveryFeeState();
+      // Recalculate if switching to cash_delivery with existing location
+      if (value === 'cash_delivery' && this.deliveryLocation) {
+        this.triggerDeliveryFeeCalculation();
+      }
+    }
+  }
   createdCheckoutMode: 'cash_delivery' | 'card' | 'pickup' = 'cash_delivery';
   selectedReceiptFile: File | null = null;
   selectedReceiptPreview: string | null = null;
@@ -1352,6 +1470,12 @@ export class CartViewComponent implements OnInit, OnDestroy {
   showLocationPicker = false;
   deliveryLocation: SelectedLocation | null = null;
 
+  // Delivery fee calculation state
+  deliveryFeeResult: DeliveryFeeResult | null = null;
+  isCalculatingDelivery = false;
+  deliveryFeeError: string | null = null;
+  private calculateDeliveryFee$ = new Subject<{ lat: number; lon: number }>();
+
   // Branch map modal state
   showBranchMapModal = false;
   viewingBranch: CompanyBranch | null = null;
@@ -1360,6 +1484,51 @@ export class CartViewComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadCart();
+    this.setupDeliveryFeeCalculation();
+  }
+
+  private setupDeliveryFeeCalculation(): void {
+    this.calculateDeliveryFee$.pipe(
+      debounceTime(300),
+      distinctUntilChanged((prev, curr) => prev.lat === curr.lat && prev.lon === curr.lon)
+    ).subscribe(({ lat, lon }) => {
+      this.fetchDeliveryFee(lat, lon);
+    });
+  }
+
+  private fetchDeliveryFee(lat: number, lon: number): void {
+    this.isCalculatingDelivery = true;
+    this.deliveryFeeError = null;
+
+    this.orderService.getDeliveryFee(lat, lon).subscribe({
+      next: (result) => {
+        this.isCalculatingDelivery = false;
+        this.deliveryFeeResult = result;
+        if (!result.isAvailable) {
+          this.deliveryFeeError = result.error || 'Ushbu manzilga yetkazib berish mavjud emas';
+        }
+      },
+      error: (err) => {
+        this.isCalculatingDelivery = false;
+        this.deliveryFeeError = err?.message || 'Yetkazish haqini hisoblashda xatolik';
+        this.deliveryFeeResult = null;
+      }
+    });
+  }
+
+  triggerDeliveryFeeCalculation(): void {
+    if (this.checkoutMode === 'cash_delivery' && this.deliveryLocation) {
+      this.calculateDeliveryFee$.next({
+        lat: this.deliveryLocation.latitude,
+        lon: this.deliveryLocation.longitude
+      });
+    }
+  }
+
+  private clearDeliveryFeeState(): void {
+    this.deliveryFeeResult = null;
+    this.deliveryFeeError = null;
+    this.isCalculatingDelivery = false;
   }
 
   ngOnDestroy(): void {
@@ -1367,6 +1536,7 @@ export class CartViewComponent implements OnInit, OnDestroy {
       this.branchMap.remove();
       this.branchMap = undefined;
     }
+    this.calculateDeliveryFee$.complete();
   }
 
   loadCart(): void {
@@ -1590,6 +1760,34 @@ export class CartViewComponent implements OnInit, OnDestroy {
     }, 0);
   }
 
+  get displayGrandTotal(): number {
+    // Pickup or Card mode: only items total (no delivery)
+    if (this.checkoutMode === 'pickup' || this.checkoutMode === 'card') {
+      return this.totalPrice;
+    }
+    // Cash delivery mode: use API result if available
+    if (this.checkoutMode === 'cash_delivery' && this.deliveryFeeResult?.isAvailable) {
+      return this.deliveryFeeResult.grandTotal;
+    }
+    // Fallback to items total
+    return this.totalPrice;
+  }
+
+  get isCheckoutDisabled(): boolean {
+    // Card mode: requires receipt file
+    if (this.checkoutMode === 'card' && !this.selectedReceiptFile) {
+      return true;
+    }
+    // Cash delivery mode: requires valid delivery location and available delivery
+    if (this.checkoutMode === 'cash_delivery') {
+      if (!this.deliveryLocation) return true;
+      if (this.isCalculatingDelivery) return true;
+      if (this.deliveryFeeError) return true;
+      if (!this.deliveryFeeResult?.isAvailable) return true;
+    }
+    return false;
+  }
+
   getAvailableStock(item: EnrichedCartItem): number | null {
     const stock = item.availableQuantity ?? item.product?.quantity;
     return typeof stock === 'number' && stock >= 0 ? stock : null;
@@ -1643,6 +1841,8 @@ export class CartViewComponent implements OnInit, OnDestroy {
     this.cartService.updateQuantity(customerId, item.productId, targetQuantity).subscribe({
       next: () => {
         this.updatingProductId = null;
+        // Recalculate delivery fee when cart changes
+        this.triggerDeliveryFeeCalculation();
       },
       error: (err) => {
         item.quantity = previousQuantity;
@@ -1664,6 +1864,8 @@ export class CartViewComponent implements OnInit, OnDestroy {
       next: () => {
         this.removingProductId = null;
         this.notification.success("Mahsulot savatdan olib tashlandi.");
+        // Recalculate delivery fee when cart changes
+        this.triggerDeliveryFeeCalculation();
       },
       error: () => {
         this.removingProductId = null;
@@ -1724,10 +1926,16 @@ export class CartViewComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (mode === 'cash_delivery' && !this.deliveryLocation) {
-      this.notification.warning("Iltimos, xaritadan yetkazib berish manzilini tanlang!");
-      this.openLocationPicker();
-      return;
+    if (mode === 'cash_delivery') {
+      if (!this.deliveryLocation) {
+        this.notification.warning("Iltimos, xaritadan yetkazib berish manzilini tanlang!");
+        this.openLocationPicker();
+        return;
+      }
+      if (!this.deliveryFeeResult?.isAvailable) {
+        this.notification.error(this.deliveryFeeError || "Ushbu manzilga yetkazib berish mavjud emas!");
+        return;
+      }
     }
 
     this.isPlacingOrder = true;
@@ -1830,5 +2038,7 @@ export class CartViewComponent implements OnInit, OnDestroy {
     this.deliveryLocation = location;
     this.showLocationPicker = false;
     this.notification.success('Yetkazib berish manzili saqlandi!');
+    // Trigger delivery fee calculation
+    this.triggerDeliveryFeeCalculation();
   }
 }

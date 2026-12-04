@@ -83,7 +83,15 @@
           <div class="card-body">
             <!-- Price Row -->
             <div class="price-row">
-              <span class="price-amount">{{ formatMoney(order.totalPrice) }}</span>
+              <div class="price-breakdown">
+                <span class="price-amount">{{ formatMoney(order.grandTotal) }}</span>
+                <span class="price-details">
+                  Mahsulotlar: {{ formatMoney(order.totalPrice) }} + Yetkazish: {{ order.deliveryFee === 0 ? 'Bepul' : formatMoney(order.deliveryFee) }}
+                  @if (order.distanceKm > 0) {
+                    <span class="distance-badge">{{ order.distanceKm | number:'1.1-1' }} km</span>
+                  }
+                </span>
+              </div>
 
               @if (order.payment) {
                 @if (isCashPayment(order)) {
@@ -186,7 +194,7 @@
                     <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
                     <line x1="1" y1="10" x2="23" y2="10"></line>
                   </svg>
-                  {{ formatMoney(order.totalPrice) }} oldim — Yetkazildi
+                  {{ formatMoney(order.grandTotal) }} oldim — Yetkazildi
                 </button>
               } @else {
                 <button class="btn btn-success" (click)="markDelivered(order)" [disabled]="actionLoading() === order.id">
@@ -259,11 +267,14 @@
 
       <div class="cash-modal-body">
         <div class="cash-amount-box">
-          <span class="cash-amount">{{ formatMoney(o.totalPrice) }}</span>
+          <span class="cash-amount">{{ formatMoney(o.grandTotal) }}</span>
+          <span class="cash-breakdown">
+            Mahsulotlar: {{ formatMoney(o.totalPrice) }} + Yetkazish: {{ o.deliveryFee === 0 ? 'Bepul' : formatMoney(o.deliveryFee) }}
+          </span>
         </div>
 
         <p class="cash-modal-info">
-          <strong>#{{ o.id }}</strong>-buyurtma uchun mijozdan yuqoridagi summani naqd pul oldingizmi?
+          <strong>#{{ o.id }}</strong>-buyurtma uchun mijozdan yuqoridagi summani (mahsulotlar + yetkazish) naqd pul oldingizmi?
         </p>
 
         <div class="cash-modal-note">
@@ -272,7 +283,7 @@
             <line x1="12" y1="16" x2="12" y2="12"></line>
             <line x1="12" y1="8" x2="12.01" y2="8"></line>
           </svg>
-          <span>Tasdiqlasangiz buyurtma "Yetkazildi" deb yopiladi va bu summa sizning kuryer hisobingizga qarz sifatida yoziladi.</span>
+          <span>Tasdiqlasangiz buyurtma "Yetkazildi" deb yopiladi va bu summa (yetkazish haqi bilan birga) sizning kuryer hisobingizga qarz sifatida yoziladi.</span>
         </div>
       </div>
 

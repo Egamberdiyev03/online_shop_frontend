@@ -48,25 +48,13 @@ export class CompanyService {
 
   private normalizeBranch(branch: CompanyBranch): CompanyBranch {
     if (!branch) return branch;
-    let lat = branch.latitude != null ? Number(branch.latitude) : undefined;
-    let lng = branch.longitude != null ? Number(branch.longitude) : undefined;
-
-    if ((lat == null || isNaN(lat) || lng == null || isNaN(lng)) && branch.location) {
-      const match = branch.location.match(/(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)/);
-      if (match) {
-        const parsedLat = parseFloat(match[1]);
-        const parsedLng = parseFloat(match[2]);
-        if (!isNaN(parsedLat) && !isNaN(parsedLng)) {
-          lat = parsedLat;
-          lng = parsedLng;
-        }
-      }
-    }
+    const lat = branch.latitude != null ? Number(branch.latitude) : null;
+    const lng = branch.longitude != null ? Number(branch.longitude) : null;
 
     return {
       ...branch,
-      latitude: lat != null && !isNaN(lat) ? lat : undefined,
-      longitude: lng != null && !isNaN(lng) ? lng : undefined
+      latitude: lat != null && !isNaN(lat) ? lat : null,
+      longitude: lng != null && !isNaN(lng) ? lng : null
     };
   }
 
@@ -99,11 +87,7 @@ export class CompanyService {
   }
 
   createBranch(dto: CreateCompanyBranchDto): Observable<CompanyBranch> {
-    const payload: CreateCompanyBranchDto = { ...dto };
-    if ((!payload.location || !payload.location.includes(',')) && payload.latitude != null && payload.longitude != null) {
-      payload.location = `${payload.latitude}, ${payload.longitude}`;
-    }
-    return this.http.post<CompanyBranch | ResponseModel<CompanyBranch>>(`${this.branchApiUrl}/Create`, payload).pipe(
+    return this.http.post<CompanyBranch | ResponseModel<CompanyBranch>>(`${this.branchApiUrl}/Create`, dto).pipe(
       map(res => {
         const b = unwrapResult(res);
         return b ? this.normalizeBranch(b) : b;
@@ -112,11 +96,7 @@ export class CompanyService {
   }
 
   updateBranch(dto: UpdateCompanyBranchDto): Observable<CompanyBranch> {
-    const payload: UpdateCompanyBranchDto = { ...dto };
-    if ((!payload.location || !payload.location.includes(',')) && payload.latitude != null && payload.longitude != null) {
-      payload.location = `${payload.latitude}, ${payload.longitude}`;
-    }
-    return this.http.put<ResponseModel<CompanyBranch> | CompanyBranch>(`${this.branchApiUrl}/Update`, payload).pipe(
+    return this.http.put<ResponseModel<CompanyBranch> | CompanyBranch>(`${this.branchApiUrl}/Update`, dto).pipe(
       map(res => {
         const b = unwrapResult(res);
         return b ? this.normalizeBranch(b) : b;

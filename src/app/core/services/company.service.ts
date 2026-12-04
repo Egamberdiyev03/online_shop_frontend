@@ -48,8 +48,14 @@ export class CompanyService {
 
   private normalizeBranch(branch: CompanyBranch): CompanyBranch {
     if (!branch) return branch;
-    const lat = branch.latitude != null ? Number(branch.latitude) : null;
-    const lng = branch.longitude != null ? Number(branch.longitude) : null;
+    const anyBranch = branch as any;
+
+    // Backend PascalCase (Latitude, Longitude) yoki camelCase (latitude, longitude) qaytarishi mumkin
+    const rawLat = branch.latitude ?? anyBranch.Latitude;
+    const rawLng = branch.longitude ?? anyBranch.Longitude;
+
+    const lat = rawLat != null ? Number(rawLat) : null;
+    const lng = rawLng != null ? Number(rawLng) : null;
 
     return {
       ...branch,

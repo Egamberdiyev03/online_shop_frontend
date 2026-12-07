@@ -1007,21 +1007,20 @@ export class AdminDashboardComponent implements OnInit {
       }
     });
 
-    this.productService.getAll().subscribe({
-      next: (products) => {
-        const branchProducts = products?.filter(p => p.companyBranchId === branchId) || [];
-        this.cacheProducts(branchProducts);
-        this.totalProducts = branchProducts.length;
-        this.extractLowStockProducts(branchProducts);
+    this.companyService.getBranchProducts(branchId).subscribe({
+      next: (branchProducts) => {
+        const list = branchProducts || [];
+        this.cacheProducts(list);
+        this.totalProducts = list.length;
+        this.extractLowStockProducts(list);
         if (this.allOrders.length > 0) this.calculateTopProducts(this.allOrders);
       },
       error: () => {}
     });
 
-    this.orderService.getAll().subscribe({
-      next: (orders) => {
-        const branchOrders = (orders || []).filter(o => o.companyBranchId === branchId);
-        this.processOrders(branchOrders);
+    this.orderService.getOrdersByBranchId(branchId).subscribe({
+      next: (branchOrders) => {
+        this.processOrders(branchOrders || []);
       },
       error: () => {}
     });

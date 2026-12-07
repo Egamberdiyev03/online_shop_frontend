@@ -5,6 +5,7 @@ import { environment } from '../../../environments/environment';
 import { Comment, CreateCommentDto, UpdateCommentDto, PagedCommentResult } from '../models/comment.model';
 import { ResponseModel, unwrapResult, unwrapOrThrow, isErrorResponse } from '../models/response.model';
 import { PagedResult, PagedQuery } from '../models/payment.model';
+import { appendPagedParams, emptyPagedResult } from '../utils/pagination.utils';
 
 @Injectable({
   providedIn: 'root'
@@ -37,7 +38,7 @@ export class CommentService {
    * @deprecated Eski metod - getAllPaged() dan foydalaning
    */
   getAll(): Observable<Comment[]> {
-    return this.getAllPaged({ pageNumber: 1, pageSize: 500 }).pipe(
+    return this.getAllPaged({ pageNumber: 1, pageSize: 12 }).pipe(
       map(res => res.items || [])
     );
   }
@@ -47,27 +48,11 @@ export class CommentService {
    * Backend: GET /api/Comment/GetAll?PageNumber=1&PageSize=12&SortBy=&IsDescending=false
    */
   getAllPaged(query: PagedQuery = {}): Observable<PagedResult<Comment>> {
-    const params = this.buildPagedParams(query);
+    const params = appendPagedParams(new HttpParams(), query);
 
     return this.http.get<ResponseModel<PagedResult<Comment>>>(`${this.apiUrl}/GetAll`, { params }).pipe(
       map(res => this.handlePagedResponse(res, query))
     );
-  }
-
-  private buildPagedParams(query: PagedQuery, initial?: HttpParams): HttpParams {
-    let params = initial || new HttpParams();
-    if (query.pageNumber) params = params.set('PageNumber', query.pageNumber.toString());
-    if (query.pageSize) params = params.set('PageSize', query.pageSize.toString());
-    if (query.sortBy) params = params.set('SortBy', query.sortBy);
-    if (query.isDescending !== undefined) params = params.set('IsDescending', query.isDescending.toString());
-    if (query.filters) {
-      Object.entries(query.filters).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-          params = params.set(`Filters[${key}]`, String(value));
-        }
-      });
-    }
-    return params;
   }
 
   private handlePagedResponse(res: any, query: PagedQuery = {}): PagedResult<Comment> {
@@ -78,15 +63,7 @@ export class CommentService {
         totalPages: data.totalPages || Math.ceil((data.totalCount || 0) / (data.pageSize || query.pageSize || 12)) || 1
       };
     }
-    return {
-      items: [],
-      totalCount: 0,
-      pageNumber: query.pageNumber || 1,
-      pageSize: query.pageSize || 12,
-      totalPages: 0,
-      hasPreviousPage: false,
-      hasNextPage: false
-    };
+    return emptyPagedResult(query, 12);
   }
 
   /**
@@ -98,7 +75,7 @@ export class CommentService {
     if (branchId !== undefined && branchId !== null && branchId > 0) {
       initial = initial.set('branchId', branchId.toString());
     }
-    const params = this.buildPagedParams(query, initial);
+    const params = appendPagedParams(initial, query);
 
     return this.http.get<ResponseModel<PagedResult<Comment>>>(`${this.apiUrl}/GetByBranch`, { params }).pipe(
       map(res => {
@@ -175,7 +152,7 @@ export class CommentService {
    */
   getByProductIdPaged(productId: number, query: PagedQuery = {}): Observable<PagedResult<Comment>> {
     const initial = new HttpParams().set('productId', productId.toString());
-    const params = this.buildPagedParams(query, initial);
+    const params = appendPagedParams(initial, query);
 
     return this.http.get<ResponseModel<PagedResult<Comment>>>(`${this.apiUrl}/GetByProductId`, { params }).pipe(
       map(res => this.handlePagedResponse(res, query))
@@ -187,7 +164,7 @@ export class CommentService {
    */
   getByCustomerId(_customerId: number): Observable<Comment[]> {
     // Eski metod - getMy() ga yo'naltirish
-    return this.getMy(1, 100).pipe(
+    return this.getMy(1, 50).pipe(
       map(res => res.items || [])
     );
   }
@@ -224,7 +201,7 @@ export class CommentService {
    * Backend: GET /api/Comment/GetByUserId?PageNumber=1&PageSize=12&SortBy=&IsDescending=false
    */
   getMyPaged(query: PagedQuery = {}): Observable<PagedResult<Comment>> {
-    const params = this.buildPagedParams(query);
+    const params = appendPagedParams(new HttpParams(), query);
 
     return this.http.get<ResponseModel<PagedResult<Comment>>>(`${this.apiUrl}/GetByUserId`, { params }).pipe(
       map(res => this.handlePagedResponse(res, query))

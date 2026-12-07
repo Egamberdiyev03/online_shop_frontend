@@ -1,11 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { Observable, forkJoin, of, map } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { Order, CreateOrderDto, OrderStatus, OrderFilter, OrderStatusCounts, parseOrderStatus } from '../models/order.model';
 import { PagedResult, PagedQuery } from '../models/payment.model';
 import { ResponseModel, unwrapResult, unwrapOrThrow, isErrorResponse } from '../models/response.model';
 import { AssignCurierDto } from '../models/curier.model';
+import { appendPagedParams, emptyPagedResult, fetchAllPages, MAX_SERVER_PAGE_SIZE } from '../utils/pagination.utils';
 
 @Injectable({
   providedIn: 'root'
@@ -62,8 +64,9 @@ export class OrderService {
    * @deprecated Eski metod - getAllPaged() dan foydalaning
    */
   getAll(): Observable<Order[]> {
-    return this.getAllPaged({ pageNumber: 1, pageSize: 500 }).pipe(
-      map(res => res.items || [])
+    return fetchAllPages(
+      (pageNumber, pageSize) => this.getAllPaged({ pageNumber, pageSize }),
+      MAX_SERVER_PAGE_SIZE
     );
   }
 
@@ -72,7 +75,7 @@ export class OrderService {
    * Backend: GET /api/Order/GetAll?PageNumber=1&PageSize=12&SortBy=&IsDescending=false
    */
   getAllPaged(query: PagedQuery = {}): Observable<PagedResult<Order>> {
-    let params = this.appendPagedParams(new HttpParams(), query);
+    const params = appendPagedParams(new HttpParams(), query);
 
     return this.http.get<ResponseModel<PagedResult<Order>>>(`${this.apiUrl}/GetAll`, { params }).pipe(
       map(res => {
@@ -80,43 +83,56 @@ export class OrderService {
         if (data && data.items) {
           return { ...data, items: this.normalizeOrders(data.items) };
         }
-        return this.emptyPagedResult(query);
+        return emptyPagedResult(query);
       })
     );
   }
 
-  private emptyPagedResult(query: PagedQuery = {}): PagedResult<Order> {
-    return {
-      items: [],
-      totalCount: 0,
-      pageNumber: query.pageNumber || 1,
-      pageSize: query.pageSize || 12,
-      totalPages: 0,
-      hasPreviousPage: false,
-      hasNextPage: false
-    };
-  }
+  getStatusCountsServer(
+    baseFilters: Record<string, string> = {},
+    scope: { mode: 'all' | 'branch' | 'my'; branchId?: number } = { mode: 'all' }
+  ): Observable<OrderStatusCounts> {
+    const cleanBase: Record<string, string> = { ...baseFilters };
+    delete cleanBase['status'];
 
-  private appendPagedParams(params: HttpParams, query: PagedQuery): HttpParams {
-    if (query.pageNumber) params = params.set('PageNumber', query.pageNumber.toString());
-    if (query.pageSize) params = params.set('PageSize', query.pageSize.toString());
-    if (query.sortBy) params = params.set('SortBy', query.sortBy);
-    if (query.isDescending !== undefined) params = params.set('IsDescending', query.isDescending.toString());
-    if (query.filters) {
-      Object.entries(query.filters).forEach(([key, value]) => {
-        params = params.set(`Filters[${key}]`, value);
-      });
-    }
-    return params;
+    const countStatus = (statusName: string) => {
+      const q: PagedQuery = {
+        pageNumber: 1,
+        pageSize: 1,
+        filters: { ...cleanBase, status: statusName }
+      };
+      const req$ = scope.mode === 'my'
+        ? this.getMyOrdersPaged(1, 1, q)
+        : (scope.mode === 'branch' && scope.branchId)
+        ? this.getOrdersByBranchIdPaged(scope.branchId, q)
+        : this.getAllPaged(q);
+
+      return req$.pipe(
+        map(res => res?.totalCount || 0),
+        catchError(() => of(0))
+      );
+    };
+
+    return forkJoin({
+      pending: countStatus('Pending'),
+      confirmed: countStatus('Confirmed'),
+      assigned: countStatus('AssignedToCourier'),
+      shipped: countStatus('Shipped'),
+      delivered: countStatus('Delivered'),
+      cancelled: countStatus('Cancelled'),
+      failed: countStatus('DeliveryFailed')
+    }).pipe(
+      map(c => ({
+        all: c.pending + c.confirmed + c.assigned + c.shipped + c.delivered + c.cancelled + c.failed,
+        ...c
+      }))
+    );
   }
 
   getMyOrders(): Observable<Order[]> {
-    // Barcha buyurtmalarni olish uchun katta pageSize ishlatamiz
-    return this.http.get<ResponseModel<PagedResult<Order>>>(`${this.apiUrl}/GetOrderByUserId?pageNumber=1&pageSize=500`).pipe(
-      map(res => {
-        const data = unwrapResult(res);
-        return this.normalizeOrders(data?.items || []);
-      })
+    return fetchAllPages(
+      (pageNumber, pageSize) => this.getMyOrdersPaged(pageNumber, pageSize),
+      MAX_SERVER_PAGE_SIZE
     );
   }
 
@@ -124,11 +140,9 @@ export class OrderService {
    * Pagination bilan foydalanuvchi buyurtmalarini olish
    * Backend: GET /api/Order/GetOrderByUserId?PageNumber=1&PageSize=10
    */
-  getMyOrdersPaged(pageNumber: number = 1, pageSize: number = 10): Observable<PagedResult<Order>> {
-    const query: PagedQuery = { pageNumber, pageSize };
-    let params = new HttpParams()
-      .set('PageNumber', pageNumber.toString())
-      .set('PageSize', pageSize.toString());
+  getMyOrdersPaged(pageNumber: number = 1, pageSize: number = 10, extraQuery: Omit<PagedQuery, 'pageNumber' | 'pageSize'> = {}): Observable<PagedResult<Order>> {
+    const query: PagedQuery = { ...extraQuery, pageNumber, pageSize };
+    const params = appendPagedParams(new HttpParams(), query, 10);
 
     return this.http.get<ResponseModel<PagedResult<Order>>>(`${this.apiUrl}/GetOrderByUserId`, { params }).pipe(
       map(res => {
@@ -139,17 +153,14 @@ export class OrderService {
             items: this.normalizeOrders(data.items)
           };
         }
-        return this.emptyPagedResult(query);
+        return emptyPagedResult(query, 10);
       })
     );
   }
 
   // Eskirgan chaqiruvlar uchun moslik (orqaga moslashuv)
   getByCustomerId(_customerId?: number): Observable<Order[]> {
-    // To'lovlar sahifasi uchun 50 ta buyurtma yetarli
-    return this.getMyOrdersPaged(1, 50).pipe(
-      map(res => res.items || [])
-    );
+    return this.getMyOrders();
   }
 
   updateStatus(orderId: number, status: OrderStatus): Observable<boolean> {
@@ -174,8 +185,9 @@ export class OrderService {
    * @deprecated Eski metod - getOrdersByBranchIdPaged() dan foydalaning
    */
   getOrdersByBranchId(branchId: number): Observable<Order[]> {
-    return this.getOrdersByBranchIdPaged(branchId, { pageNumber: 1, pageSize: 500 }).pipe(
-      map(res => res.items || [])
+    return fetchAllPages(
+      (pageNumber, pageSize) => this.getOrdersByBranchIdPaged(branchId, { pageNumber, pageSize }),
+      MAX_SERVER_PAGE_SIZE
     );
   }
 
@@ -185,7 +197,7 @@ export class OrderService {
    */
   getOrdersByBranchIdPaged(branchId: number, query: PagedQuery = {}): Observable<PagedResult<Order>> {
     let params = new HttpParams().set('branchId', branchId.toString());
-    params = this.appendPagedParams(params, query);
+    params = appendPagedParams(params, query);
 
     return this.http.get<ResponseModel<PagedResult<Order>>>(`${this.apiUrl}/GetOrdersByBranchId`, { params }).pipe(
       map(res => {
@@ -193,7 +205,7 @@ export class OrderService {
         if (data && data.items) {
           return { ...data, items: this.normalizeOrders(data.items) };
         }
-        return this.emptyPagedResult(query);
+        return emptyPagedResult(query);
       })
     );
   }
@@ -206,7 +218,7 @@ export class OrderService {
     let params = new HttpParams()
       .set('from', from)
       .set('to', to);
-    params = this.appendPagedParams(params, query);
+    params = appendPagedParams(params, query);
 
     return this.http.get<ResponseModel<PagedResult<Order>>>(`${this.apiUrl}/GetOrdersByDateRange`, { params }).pipe(
       map(res => {
@@ -214,8 +226,15 @@ export class OrderService {
         if (data && data.items) {
           return { ...data, items: this.normalizeOrders(data.items) };
         }
-        return this.emptyPagedResult(query);
+        return emptyPagedResult(query);
       })
+    );
+  }
+
+  fetchAllByDateRange(from: string, to: string): Observable<Order[]> {
+    return fetchAllPages(
+      (pageNumber, pageSize) => this.getOrdersByDateRange(from, to, { pageNumber, pageSize }),
+      MAX_SERVER_PAGE_SIZE
     );
   }
 
@@ -399,7 +418,7 @@ export class OrderService {
   }
 
   getMyDeliveries(query: PagedQuery = {}): Observable<PagedResult<Order>> {
-    let params = this.appendPagedParams(new HttpParams(), query);
+    const params = appendPagedParams(new HttpParams(), query);
     return this.http.get<ResponseModel<PagedResult<Order>>>(`${this.apiUrl}/my-deliveries`, { params }).pipe(
       map(res => {
         if (isErrorResponse(res)) {
@@ -409,7 +428,7 @@ export class OrderService {
         if (data && data.items) {
           return { ...data, items: this.normalizeOrders(data.items) };
         }
-        return this.emptyPagedResult(query);
+        return emptyPagedResult(query);
       })
     );
   }

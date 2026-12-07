@@ -17,7 +17,7 @@
     @if (authState.isSuperAdmin() && branches().length > 0) {
       <div class="branch-filter">
         <label>Filial:</label>
-        <select [(ngModel)]="selectedBranchFilter" (ngModelChange)="loadData()">
+        <select [(ngModel)]="selectedBranchFilter" (ngModelChange)="onBranchFilterChange()">
           <option [value]="0">Barcha filiallar</option>
           @for (b of branches(); track b.id) {
             <option [value]="b.id">{{ b.name }}</option>
@@ -68,10 +68,22 @@
         </div>
         <div class="summary-content">
           <span class="summary-label">Kuryerlar soni</span>
-          <span class="summary-value">{{ curiers().length }}</span>
+          <span class="summary-value">{{ totalCount() || curiers().length }}</span>
         </div>
       </div>
     </div>
+
+    @if (totalPages() > 1) {
+      <div class="pagination-bar">
+        <button type="button" class="btn-page" (click)="prevPage()" [disabled]="!hasPreviousPage() || loading()">
+          ← Oldingi
+        </button>
+        <span class="page-info">Sahifa <strong>{{ pageNumber() }}</strong> / <strong>{{ totalPages() }}</strong> (Jami {{ totalCount() }})</span>
+        <button type="button" class="btn-page" (click)="nextPage()" [disabled]="!hasNextPage() || loading()">
+          Keyingi →
+        </button>
+      </div>
+    }
   }
 
   <!-- Loading State -->
@@ -80,6 +92,18 @@
       <div class="loading-spinner"></div>
       <p>Yuklanmoqda...</p>
     </div>
+
+    @if (totalPages() > 1) {
+      <div class="pagination-bar">
+        <button type="button" class="btn-page" (click)="prevPage()" [disabled]="!hasPreviousPage() || loading()">
+          ← Oldingi
+        </button>
+        <span class="page-info">Sahifa <strong>{{ pageNumber() }}</strong> / <strong>{{ totalPages() }}</strong> (Jami {{ totalCount() }})</span>
+        <button type="button" class="btn-page" (click)="nextPage()" [disabled]="!hasNextPage() || loading()">
+          Keyingi →
+        </button>
+      </div>
+    }
   } @else if (curiers().length === 0) {
     <div class="empty-state">
       <div class="empty-icon">
@@ -92,6 +116,18 @@
       <h3>Faol kuryerlar yo'q</h3>
       <p>Hozircha faol kuryerlar mavjud emas</p>
     </div>
+
+    @if (totalPages() > 1) {
+      <div class="pagination-bar">
+        <button type="button" class="btn-page" (click)="prevPage()" [disabled]="!hasPreviousPage() || loading()">
+          ← Oldingi
+        </button>
+        <span class="page-info">Sahifa <strong>{{ pageNumber() }}</strong> / <strong>{{ totalPages() }}</strong> (Jami {{ totalCount() }})</span>
+        <button type="button" class="btn-page" (click)="nextPage()" [disabled]="!hasNextPage() || loading()">
+          Keyingi →
+        </button>
+      </div>
+    }
   } @else {
     <!-- Curiers List -->
     <div class="curiers-grid">
@@ -169,6 +205,18 @@
         </div>
       }
     </div>
+
+    @if (totalPages() > 1) {
+      <div class="pagination-bar">
+        <button type="button" class="btn-page" (click)="prevPage()" [disabled]="!hasPreviousPage() || loading()">
+          ← Oldingi
+        </button>
+        <span class="page-info">Sahifa <strong>{{ pageNumber() }}</strong> / <strong>{{ totalPages() }}</strong> (Jami {{ totalCount() }})</span>
+        <button type="button" class="btn-page" (click)="nextPage()" [disabled]="!hasNextPage() || loading()">
+          Keyingi →
+        </button>
+      </div>
+    }
   }
 </div>
 

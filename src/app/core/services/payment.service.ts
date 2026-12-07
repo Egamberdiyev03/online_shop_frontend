@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map, forkJoin, of, switchMap, catchError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
@@ -12,8 +12,10 @@ import {
   PaymentDetails,
   PaymentSummary,
   PaymentFilter,
-  PagedResult
+  PagedResult,
+  PagedQuery
 } from '../models/payment.model';
+import { appendPagedParams } from '../utils/pagination.utils';
 import { CurierCashSummaryDto, HandOverCashDto } from '../models/curier.model';
 import { ResponseModel, unwrapResult, unwrapOrThrow } from '../models/response.model';
 import { AuthStateService } from './auth-state.service';
@@ -84,17 +86,30 @@ export class PaymentService {
   }
 
   // 3.1. Foydalanuvchi to'lovlarini olish (pagination bilan) - N+1 muammosini hal qiladi
-  getPaymentsByUserId(pageNumber: number = 1, pageSize: number = 10): Observable<PagedResult<Payment>> {
+  getPaymentsByUserId(
+    pageNumber: number = 1,
+    pageSize: number = 10,
+    extraQuery: Omit<PagedQuery, 'pageNumber' | 'pageSize'> = {}
+  ): Observable<PagedResult<Payment>> {
+    const params = appendPagedParams(new HttpParams(), {
+      ...extraQuery,
+      pageNumber,
+      pageSize
+    }, 10);
+
     return this.http.get<ResponseModel<PagedResult<Payment>>>(
-      `${this.apiUrl}/get-by-user?pageNumber=${pageNumber}&pageSize=${pageSize}`
+      `${this.apiUrl}/get-by-user`,
+      { params }
     ).pipe(
       map(res => {
         const data = unwrapResult(res);
         if (data && data.items) {
+          const safeSize = data.pageSize || pageSize;
+          const total = data.totalCount ?? data.items.length;
           return {
             ...data,
             items: this.normalizePayments(data.items),
-            totalPages: data.totalPages || Math.ceil((data.totalCount || 0) / pageSize)
+            totalPages: data.totalPages || Math.ceil(total / safeSize) || 1
           };
         }
         return { items: [], totalCount: 0, pageNumber, pageSize, totalPages: 0, hasPreviousPage: false, hasNextPage: false };
@@ -227,7 +242,7 @@ export class PaymentService {
           payments: this.getAllPayments(),
           orders: this.orderService.getAll().pipe(catchError(() => of([] as Order[]))),
           customers: isSuperOrCompanyAdmin
-            ? this.customerService.getAll().pipe(catchError(() => of([] as Customer[])))
+            ? this.customerService.fetchAllBatched().pipe(catchError(() => of([] as Customer[])))
             : of([] as Customer[])
         });
 
@@ -424,17 +439,21 @@ export class PaymentService {
       switchMap(payment => {
         if (!payment) return of(null);
 
+        const confirmedUser$ = payment.confirmedByUserId
+          ? this.customerService.getById(payment.confirmedByUserId).pipe(catchError(() => of(null)))
+          : of(null);
+
         return forkJoin({
           order: this.orderService.getById(payment.orderId).pipe(catchError(() => of(null))),
-          customers: isSuperOrCompanyAdmin
-            ? this.customerService.getAll().pipe(catchError(() => of([] as Customer[])))
-            : of([] as Customer[]),
+          confirmedUser: confirmedUser$,
           branches: this.companyService.getAllBranches().pipe(catchError(() => of([] as CompanyBranch[]))),
           companies: this.companyService.getAllCompanies().pipe(catchError(() => of([] as Company[])))
         }).pipe(
-          switchMap(({ order, customers, branches, companies }) => {
+          switchMap(({ order, confirmedUser, branches, companies }) => {
             const customerMap = new Map<number, Customer>();
-            customers.forEach(c => customerMap.set(c.id, c));
+            if (confirmedUser) {
+              customerMap.set(confirmedUser.id, confirmedUser);
+            }
 
             const branchMap = new Map<number, CompanyBranch>();
             branches.forEach(b => branchMap.set(b.id, b));
@@ -453,7 +472,7 @@ export class PaymentService {
                   customerMap.set(singleCustomer.id, singleCustomer);
                 }
 
-                const customer = order 
+                const customer = order
                   ? (customerMap.get(order.customerId) || (this.authState.currentUser() ? {
                       id: order.customerId,
                       name: this.authState.userName(),
@@ -465,7 +484,9 @@ export class PaymentService {
                   : undefined;
                 const branch = order ? branchMap.get(order.companyBranchId) : undefined;
                 const company = branch?.companyId ? companyMap.get(branch.companyId) : undefined;
-                const confirmedUser = payment.confirmedByUserId ? customerMap.get(payment.confirmedByUserId) : undefined;
+                const resolvedConfirmer = payment.confirmedByUserId
+                  ? (customerMap.get(payment.confirmedByUserId) || confirmedUser || undefined)
+                  : undefined;
 
                 const details: PaymentDetails = {
                   ...payment,
@@ -503,7 +524,7 @@ export class PaymentService {
                     companyId: branch.companyId,
                     companyName: company?.name
                   } : undefined,
-                  confirmedByName: confirmedUser?.name
+                  confirmedByName: resolvedConfirmer?.name
                 };
 
                 return details;

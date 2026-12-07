@@ -175,7 +175,7 @@
           <select
             class="select-input"
             [ngModel]="onlineFilter()"
-            (ngModelChange)="onlineFilter.set($event)"
+            (ngModelChange)="onOnlineFilterChange($event)"
           >
             <option value="all">Barchasi</option>
             <option value="online">Faqat Online</option>

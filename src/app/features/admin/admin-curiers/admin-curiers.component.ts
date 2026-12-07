@@ -183,10 +183,22 @@ export class AdminCuriersComponent implements OnInit, OnDestroy {
 
   loadCuriers(page: number = this.pageNumber()): void {
     this.loading.set(true);
+    const filters: Record<string, string> = { IsActive: 'true' };
+    if (this.onlineFilter() === 'online') {
+      filters['IsOnline'] = 'true';
+    } else if (this.onlineFilter() === 'offline') {
+      filters['IsOnline'] = 'false';
+    }
+    if (this.authState.isBranchManager() && this.authState.userBranchId()) {
+      filters['CompanyBranchId'] = String(this.authState.userBranchId());
+    } else if (this.authState.isCompanyAdmin() && this.authState.userCompanyId()) {
+      filters['CompanyId'] = String(this.authState.userCompanyId());
+    }
+
     this.curierService.getAll({
       pageNumber: page,
       pageSize: 20,
-      filters: { IsActive: 'true' }
+      filters
     }).subscribe({
       next: (res) => {
         this.curiers.set(res.items || []);
@@ -207,6 +219,11 @@ export class AdminCuriersComponent implements OnInit, OnDestroy {
         this.loading.set(false);
       }
     });
+  }
+
+  onOnlineFilterChange(val: 'all' | 'online' | 'offline'): void {
+    this.onlineFilter.set(val);
+    this.loadCuriers(1);
   }
 
   toggleMap(): void {

@@ -32,6 +32,12 @@ export class AdminCashComponent implements OnInit {
   branches = signal<CompanyBranch[]>([]);
   selectedBranchFilter: number = 0;
   loading = signal(true);
+  pageNumber = signal(1);
+  pageSize = 12;
+  totalCount = signal(0);
+  totalPages = signal(1);
+  hasPreviousPage = signal(false);
+  hasNextPage = signal(false);
 
   // Modal
   modalOpen = signal(false);
@@ -41,11 +47,6 @@ export class AdminCashComponent implements OnInit {
     if (this.authState.isBranchManager() && this.authState.userBranchId()) {
       this.selectedBranchFilter = this.authState.userBranchId()!;
     }
-    this.loadData();
-  }
-
-  loadData(): void {
-    this.loading.set(true);
     this.companyService.getAllBranches().subscribe(b => {
       if (this.authState.isBranchManager() && this.authState.userBranchId()) {
         this.branches.set(b.filter(br => br.id === this.authState.userBranchId()));
@@ -53,10 +54,46 @@ export class AdminCashComponent implements OnInit {
         this.branches.set(b);
       }
     });
+    this.loadData(1);
+  }
 
-    this.curierService.getAll({ pageNumber: 1, pageSize: 100 }).subscribe({
+  onBranchFilterChange(): void {
+    this.loadData(1);
+  }
+
+  prevPage(): void {
+    if (this.hasPreviousPage() && !this.loading()) {
+      this.loadData(this.pageNumber() - 1);
+    }
+  }
+
+  nextPage(): void {
+    if (this.hasNextPage() && !this.loading()) {
+      this.loadData(this.pageNumber() + 1);
+    }
+  }
+
+  loadData(page: number = this.pageNumber()): void {
+    this.loading.set(true);
+    const branchId = Number(this.selectedBranchFilter) > 0
+      ? Number(this.selectedBranchFilter)
+      : (this.authState.isBranchManager() ? this.authState.userBranchId() : null);
+
+    const filters: Record<string, string> = { IsActive: 'true' };
+    if (branchId) {
+      filters['CompanyBranchId'] = String(branchId);
+    } else if (this.authState.isCompanyAdmin() && this.authState.userCompanyId()) {
+      filters['CompanyId'] = String(this.authState.userCompanyId());
+    }
+
+    this.curierService.getAll({ pageNumber: page, pageSize: this.pageSize, filters }).subscribe({
       next: (res) => {
         const activeCuriers = (res.items || []).filter(c => c.isActive);
+        this.pageNumber.set(res.pageNumber || page);
+        this.totalCount.set(res.totalCount || activeCuriers.length);
+        this.totalPages.set(res.totalPages || Math.ceil((res.totalCount || 0) / this.pageSize) || 1);
+        this.hasPreviousPage.set(res.hasPreviousPage ?? (res.pageNumber || page) > 1);
+        this.hasNextPage.set(res.hasNextPage ?? (res.pageNumber || page) < this.totalPages());
         this.loadCashSummaries(activeCuriers);
       },
       error: (err) => {

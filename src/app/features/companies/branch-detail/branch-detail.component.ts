@@ -149,7 +149,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
           <app-stat-card
             label="Faol Xodimlar"
             icon="👥"
-            [value]="branchUsers.length"
+            [value]="branchUsersTotal || branchUsers.length"
             unit="nafar"
             [growth]="0"
             timeframe="biriktirilgan"
@@ -178,7 +178,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
           >
             <span class="tab-icon">👥</span>
             <span>Xodimlar</span>
-            <span class="tab-badge">{{ branchUsers.length }}</span>
+            <span class="tab-badge">{{ branchUsersTotal || branchUsers.length }}</span>
           </button>
 
           <button 
@@ -417,6 +417,12 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
                 </tr>
               </tbody>
             </table>
+
+            <div class="users-pagination" *ngIf="usersTotalPages > 1" style="display:flex;justify-content:center;align-items:center;gap:12px;margin-top:1rem;">
+              <button type="button" class="btn btn-secondary btn-sm" [disabled]="usersPage <= 1 || isUsersLoading" (click)="goToUsersPage(usersPage - 1)">← Oldingi</button>
+              <span style="font-size:0.875rem;color:#64748b;">Sahifa <strong>{{ usersPage }}</strong> / <strong>{{ usersTotalPages }}</strong></span>
+              <button type="button" class="btn btn-secondary btn-sm" [disabled]="usersPage >= usersTotalPages || isUsersLoading" (click)="goToUsersPage(usersPage + 1)">Keyingi →</button>
+            </div>
           </div>
 
           <div *ngIf="!isUsersLoading && branchUsers.length === 0" class="empty-tab-state">
@@ -1902,6 +1908,9 @@ export class BranchDetailComponent implements OnInit {
   hasLoadedProducts = false;
 
   branchUsers: Customer[] = [];
+  branchUsersTotal = 0;
+  usersPage = 1;
+  usersTotalPages = 1;
   isUsersLoading = false;
   hasLoadedUsers = false;
 
@@ -2290,9 +2299,12 @@ export class BranchDetailComponent implements OnInit {
     if (!background) {
       this.isUsersLoading = true;
     }
-    this.customerService.getUsersByBranchId(this.branchId).subscribe({
-      next: (users) => {
-        this.branchUsers = users || [];
+    this.customerService.getUsersByBranchIdPaged(this.branchId, { pageNumber: this.usersPage, pageSize: 10 }).subscribe({
+      next: (res) => {
+        this.branchUsers = res?.items || [];
+        this.branchUsersTotal = res?.totalCount ?? this.branchUsers.length;
+        this.usersPage = res?.pageNumber || this.usersPage;
+        this.usersTotalPages = res?.totalPages || Math.ceil(this.branchUsersTotal / 10) || 1;
         this.hasLoadedUsers = true;
         this.isUsersLoading = false;
       },
@@ -2300,6 +2312,12 @@ export class BranchDetailComponent implements OnInit {
         this.isUsersLoading = false;
       }
     });
+  }
+
+  goToUsersPage(page: number): void {
+    if (page < 1 || page > this.usersTotalPages || this.isUsersLoading) return;
+    this.usersPage = page;
+    this.loadUsers();
   }
 
   loadOrdersCount(): void {
@@ -2388,7 +2406,7 @@ export class BranchDetailComponent implements OnInit {
   openAssignModal(): void {
     this.assignForm.reset();
     this.showAssignModal = true;
-    this.customerService.getAll().subscribe({
+    this.customerService.fetchAllBatched().subscribe({
       next: (list) => {
         this.allCustomers = list;
       }

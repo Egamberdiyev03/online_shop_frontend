@@ -1,6 +1,8 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
+import { forkJoin, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 import { PaymentService } from '../../../core/services/payment.service';
 import { AuthStateService } from '../../../core/services/auth-state.service';
 import { PaymentListItem, PaymentStatus, PaymentFilter, isValidDisplayDate } from '../../../core/models/payment.model';
@@ -39,7 +41,7 @@ import { PaymentStatusBadgeComponent } from '../../../shared/components/payment-
           [class.active]="selectedStatus === null"
           (click)="setStatusFilter(null)"
         >
-          Barchasi ({{ allPayments.length }})
+          Barchasi ({{ statusCounts.all }})
         </button>
 
         <button 
@@ -48,7 +50,7 @@ import { PaymentStatusBadgeComponent } from '../../../shared/components/payment-
           [class.active]="selectedStatus === PaymentStatus.Pending"
           (click)="setStatusFilter(PaymentStatus.Pending)"
         >
-          ⏳ Kutilmoqda ({{ getCountByStatus(PaymentStatus.Pending) }})
+          ⏳ Kutilmoqda ({{ statusCounts.pending }})
         </button>
 
         <button 
@@ -57,7 +59,7 @@ import { PaymentStatusBadgeComponent } from '../../../shared/components/payment-
           [class.active]="selectedStatus === PaymentStatus.Completed"
           (click)="setStatusFilter(PaymentStatus.Completed)"
         >
-          ✅ Tasdiqlangan ({{ getCountByStatus(PaymentStatus.Completed) }})
+          ✅ Tasdiqlangan ({{ statusCounts.completed }})
         </button>
 
         <button 
@@ -66,7 +68,7 @@ import { PaymentStatusBadgeComponent } from '../../../shared/components/payment-
           [class.active]="selectedStatus === PaymentStatus.Failed"
           (click)="setStatusFilter(PaymentStatus.Failed)"
         >
-          ❌ Rad etilgan ({{ getCountByStatus(PaymentStatus.Failed) }})
+          ❌ Rad etilgan ({{ statusCounts.failed }})
         </button>
       </div>
 
@@ -579,16 +581,39 @@ export class CustomerPaymentsListComponent implements OnInit {
   totalPages = 1;
   hasPreviousPage = false;
   hasNextPage = false;
+  statusCounts = { all: 0, pending: 0, completed: 0, failed: 0 };
 
   ngOnInit(): void {
+    this.loadStatusCounts();
     this.loadPayments();
+  }
+
+  private loadStatusCounts(): void {
+    const countFor = (st?: PaymentStatus) =>
+      this.paymentService.getPaymentsByUserId(1, 1, st !== undefined ? { filters: { status: PaymentStatus[st] } } : {}).pipe(
+        map(r => r?.totalCount || 0),
+        catchError(() => of(0))
+      );
+
+    forkJoin({
+      all: countFor(undefined),
+      pending: countFor(PaymentStatus.Pending),
+      completed: countFor(PaymentStatus.Completed),
+      failed: countFor(PaymentStatus.Failed)
+    }).subscribe(counts => {
+      this.statusCounts = counts;
+    });
   }
 
   loadPayments(page: number = this.currentPage): void {
     this.isLoading = true;
     this.hasError = false;
 
-    this.paymentService.getPaymentsByUserId(page, this.pageSize).subscribe({
+    const extra = this.selectedStatus !== null
+      ? { filters: { status: PaymentStatus[this.selectedStatus] } }
+      : {};
+
+    this.paymentService.getPaymentsByUserId(page, this.pageSize, extra).subscribe({
       next: (res) => {
         this.allPayments = (res.items || []).map(p => ({
           id: p.id,
@@ -609,7 +634,8 @@ export class CustomerPaymentsListComponent implements OnInit {
         this.totalPages = res.totalPages || 1;
         this.hasPreviousPage = res.hasPreviousPage ?? this.currentPage > 1;
         this.hasNextPage = res.hasNextPage ?? this.currentPage < this.totalPages;
-        this.applyFilter();
+        this.filteredPayments = [...this.allPayments];
+        this.paginatedPayments = this.filteredPayments;
         this.isLoading = false;
       },
       error: () => {
@@ -621,15 +647,12 @@ export class CustomerPaymentsListComponent implements OnInit {
 
   setStatusFilter(status: PaymentStatus | null): void {
     this.selectedStatus = status;
-    this.applyFilter();
+    this.currentPage = 1;
+    this.loadPayments(1);
   }
 
   applyFilter(): void {
-    if (this.selectedStatus === null) {
-      this.filteredPayments = [...this.allPayments];
-    } else {
-      this.filteredPayments = this.allPayments.filter(p => p.status === this.selectedStatus);
-    }
+    this.filteredPayments = [...this.allPayments];
     this.paginatedPayments = this.filteredPayments;
   }
 
@@ -639,7 +662,10 @@ export class CustomerPaymentsListComponent implements OnInit {
   }
 
   getCountByStatus(status: PaymentStatus): number {
-    return this.allPayments.filter(p => p.status === status).length;
+    if (status === PaymentStatus.Pending) return this.statusCounts.pending;
+    if (status === PaymentStatus.Completed) return this.statusCounts.completed;
+    if (status === PaymentStatus.Failed) return this.statusCounts.failed;
+    return this.statusCounts.all;
   }
 
   viewDetails(paymentId: number): void {

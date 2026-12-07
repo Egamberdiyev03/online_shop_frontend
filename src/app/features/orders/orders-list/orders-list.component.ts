@@ -2,6 +2,8 @@ import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import * as L from 'leaflet';
 import { Order, OrderItem, OrderStatus, OrderFilter, OrderStatusCounts, OrderPaymentFilter, parseOrderStatus } from '../../../core/models/order.model';
 import { CompanyBranch } from '../../../core/models/company-branch.model';
@@ -26,6 +28,7 @@ import { StatusChipsComponent } from '../../../shared/components/status-chips/st
 import { OrderFiltersComponent } from '../../../shared/components/order-filters/order-filters.component';
 import { OrderStepperComponent } from '../../../shared/components/dashboard/order-stepper/order-stepper.component';
 import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
+import { getVisiblePages } from '../../../core/utils/pagination.utils';
 
 @Component({
   selector: 'app-orders-list',
@@ -72,7 +75,7 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
             >
               <span class="tab-icon">🔥</span>
               <span class="tab-label">Faol</span>
-              <span class="tab-count">({{ activeOrders.length }})</span>
+              <span class="tab-count">({{ myActiveCount }})</span>
             </button>
             <button
               type="button"
@@ -82,13 +85,13 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
             >
               <span class="tab-icon">📦</span>
               <span class="tab-label">Eski</span>
-              <span class="tab-count">({{ pastOrders.length }})</span>
+              <span class="tab-count">({{ myPastTotalCount }})</span>
             </button>
           </div>
         </div>
 
         <!-- Sub-filter chips for 'Eski' tab -->
-        @if (activeTab === 'past' && pastOrders.length > 0) {
+        @if (activeTab === 'past' && myPastTotalCount > 0) {
           <div class="past-filter-chips">
             <button
               type="button"
@@ -96,7 +99,7 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
               [class.active]="pastFilterStatus === 'all'"
               (click)="setPastFilter('all')"
             >
-              Hammasi ({{ pastOrders.length }})
+              Hammasi ({{ myPastTotalCount }})
             </button>
             <button
               type="button"
@@ -104,7 +107,7 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
               [class.active]="pastFilterStatus === 'delivered'"
               (click)="setPastFilter('delivered')"
             >
-              🎉 Yetkazilgan ({{ deliveredCount }})
+              🎉 Yetkazilgan ({{ myDeliveredCount }})
             </button>
             <button
               type="button"
@@ -112,7 +115,7 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
               [class.active]="pastFilterStatus === 'cancelled'"
               (click)="setPastFilter('cancelled')"
             >
-              ✖️ Bekor qilingan ({{ cancelledCount }})
+              ✖️ Bekor qilingan ({{ myCancelledCount }})
             </button>
           </div>
         }
@@ -151,7 +154,7 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
       ></app-empty-state>
 
       <!-- Bo'sh holat: Agar umuman buyurtma bo'lmasa -->
-      @if (!isLoading && !hasError && allOrders.length === 0) {
+      @if (!isLoading && !hasError && totalItems === 0 && !hasActiveAdminFilters && !hasActiveMyFilters) {
         @if (authState.isAdminRole() || authState.isAdminMode()) {
           <app-empty-state
             icon="🛍️"
@@ -170,7 +173,7 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
       }
 
       <!-- Bo'sh holat: Faol buyurtmalar yo'q (viewMode === 'my') -->
-      @if (!isLoading && !hasError && viewMode === 'my' && activeTab === 'active' && activeOrders.length === 0 && allOrders.length > 0 && !hasActiveMyFilters) {
+      @if (!isLoading && !hasError && viewMode === 'my' && activeTab === 'active' && activeOrders.length === 0 && (totalItems > 0 || allOrders.length > 0) && !hasActiveMyFilters) {
         <app-empty-state
           icon="✅"
           title="Faol buyurtmalar yo'q"
@@ -180,7 +183,7 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
         ></app-empty-state>
       }
 
-      @if (!isLoading && !hasError && viewMode === 'my' && activeTab === 'active' && activeOrders.length === 0 && allOrders.length > 0 && hasActiveMyFilters) {
+      @if (!isLoading && !hasError && viewMode === 'my' && activeTab === 'active' && activeOrders.length === 0 && (totalItems > 0 || allOrders.length > 0) && hasActiveMyFilters) {
         <app-empty-state
           icon="🔍"
           title="Bu filtr bo'yicha faol buyurtma topilmadi"
@@ -191,7 +194,7 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
       }
 
       <!-- Bo'sh holat: Eski buyurtmalar yo'q (viewMode === 'my') -->
-      @if (!isLoading && !hasError && viewMode === 'my' && activeTab === 'past' && pastOrders.length === 0 && allOrders.length > 0 && !hasActiveMyFilters) {
+      @if (!isLoading && !hasError && viewMode === 'my' && activeTab === 'past' && !serverMyPagedActive && pastOrders.length === 0 && (totalItems > 0 || allOrders.length > 0) && !hasActiveMyFilters) {
         <app-empty-state
           icon="📦"
           title="Eski buyurtmalar yo'q"
@@ -201,7 +204,7 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
         ></app-empty-state>
       }
 
-      @if (!isLoading && !hasError && viewMode === 'my' && activeTab === 'past' && pastOrders.length === 0 && allOrders.length > 0 && hasActiveMyFilters) {
+      @if (!isLoading && !hasError && viewMode === 'my' && activeTab === 'past' && (serverMyPagedActive ? paginatedOrders.length === 0 : pastOrders.length === 0) && (totalItems > 0 || hasActiveMyFilters)) {
         <app-empty-state
           icon="🔍"
           title="Bu filtr bo'yicha eski buyurtma topilmadi"
@@ -212,7 +215,7 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
       }
 
       <!-- Bo'sh holat: Filtrlangan eski buyurtmalar yo'q -->
-      @if (!isLoading && !hasError && viewMode === 'my' && activeTab === 'past' && pastOrders.length > 0 && filteredPastOrders.length === 0) {
+      @if (!isLoading && !hasError && viewMode === 'my' && activeTab === 'past' && !serverMyPagedActive && pastOrders.length > 0 && filteredPastOrders.length === 0) {
         <app-empty-state
           icon="🔍"
           title="Bu filtr bo'yicha buyurtma topilmadi"
@@ -224,7 +227,7 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
 
       <!-- Bo'sh holat: Agar filtr bo'yicha buyurtma topilmasa (viewMode === 'all') -->
       <app-empty-state
-        *ngIf="!isLoading && !hasError && viewMode === 'all' && allOrders.length > 0 && paginatedOrders.length === 0"
+        *ngIf="!isLoading && !hasError && viewMode === 'all' && paginatedOrders.length === 0 && (hasActiveAdminFilters || totalItems > 0)"
         icon="🔍"
         title="Bu filtr bo'yicha buyurtma topilmadi"
         description="Qidiruv yoki filtrlash shartlarini o'zgartirib ko'ring."
@@ -518,8 +521,8 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
           }
         </div>
 
-        <!-- Load More for Past Orders -->
-        @if (filteredPastOrders.length > displayedPastCount) {
+        <!-- Load More for Past Orders (when multi-status client tab) -->
+        @if (!serverMyPagedActive && filteredPastOrders.length > displayedPastCount) {
           <div class="load-more-section">
             <div class="page-info-text">
               {{ displayedPastCount }} / {{ filteredPastOrders.length }} ta buyurtma
@@ -842,13 +845,14 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
         </div>
       </div>
 
-      <!-- Pagination (server-side for 'my' mode) -->
-      <div class="pagination-bar" *ngIf="!isLoading && !hasError && viewMode === 'my' && totalPages > 1">
+      <!-- Server-Side Pagination Bar (for admin 'all' mode & paged 'my' mode) -->
+      <div class="pagination-bar" *ngIf="!isLoading && !hasError && totalItems > 0 && (viewMode === 'all' || serverMyPagedActive)">
         <div class="pagination-info">
           Jami <strong>{{ totalItems }}</strong> ta buyurtma
+          <span *ngIf="totalPages > 1">(Sahifa <strong>{{ currentPage }}</strong> / <strong>{{ totalPages }}</strong>)</span>
         </div>
 
-        <div class="pagination-controls">
+        <div class="pagination-controls" *ngIf="totalPages > 1">
           <button
             class="page-btn nav-btn"
             [disabled]="!hasPreviousPage"
@@ -901,22 +905,6 @@ import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
             <option value="20">20</option>
             <option value="50">50</option>
           </select>
-        </div>
-      </div>
-
-      <!-- Load More (client-side for 'all' mode) -->
-      <div class="load-more-section" *ngIf="!isLoading && !hasError && viewMode === 'all' && filteredOrders.length > displayedCount">
-        <div class="page-info-text">
-          {{ Math.min(displayedCount, filteredOrders.length) }} / {{ filteredOrders.length }} ta buyurtma ko'rsatilmoqda
-        </div>
-        <div class="load-more-actions">
-          <button
-            type="button"
-            class="btn btn-secondary load-more-btn"
-            (click)="loadMore()"
-          >
-            Yana yuklash ({{ Math.min(orderFilter.pageSize || 5, filteredOrders.length - displayedCount) }} ta)
-          </button>
         </div>
       </div>
 
@@ -3434,14 +3422,17 @@ export class OrdersListComponent implements OnInit, OnDestroy {
   hasError = false;
   errorMessage = '';
 
-  // Pagination state (server-side for 'my' mode)
-  displayedCount = 5;
+  // Pagination state (server-side)
+  displayedCount = 10;
   totalPages = 1;
   currentPage = 1;
-  pageSize = 5;
+  pageSize = 10;
   totalItems = 0;
   hasPreviousPage = false;
   hasNextPage = false;
+  private branchesLoaded = false;
+  private lastStatusCountKey = '';
+  private skipNextQueryReload = false;
 
   // Active filter state
   orderFilter: OrderFilter = {
@@ -3455,7 +3446,7 @@ export class OrdersListComponent implements OnInit, OnDestroy {
     paymentStatus: 'all',
     sortBy: 'createdAt_desc',
     pageNumber: 1,
-    pageSize: 5
+    pageSize: 10
   };
 
   filterCuriers: { id: number; name: string }[] = [];
@@ -3576,6 +3567,7 @@ export class OrdersListComponent implements OnInit, OnDestroy {
   activeOrders: Order[] = [];
   pastOrders: Order[] = [];
   pastFilterStatus: 'all' | 'delivered' | 'cancelled' = 'all';
+  serverMyPagedActive = false;
   displayedActiveCount = 10;
   displayedPastCount = 10;
   expandedOrderIds: Set<number> = new Set();
@@ -3594,6 +3586,40 @@ export class OrdersListComponent implements OnInit, OnDestroy {
     );
   }
 
+  get hasActiveAdminFilters(): boolean {
+    const f = this.orderFilter;
+    return !!(
+      (f.status !== null && f.status !== undefined) ||
+      (f.search && f.search.trim()) ||
+      (!this.authState.isBranchManager() && f.branchId !== null && f.branchId !== undefined) ||
+      f.companyId ||
+      f.curierProfileId ||
+      f.dateFrom ||
+      f.dateTo ||
+      (f.paymentStatus && f.paymentStatus !== 'all') ||
+      (f.sortBy && f.sortBy !== 'createdAt_desc')
+    );
+  }
+
+  get myActiveCount(): number {
+    if (this.serverMyPagedActive) {
+      return this.statusCounts.pending + this.statusCounts.confirmed + this.statusCounts.assigned + this.statusCounts.shipped;
+    }
+    return this.activeOrders.length;
+  }
+
+  get myDeliveredCount(): number {
+    return this.serverMyPagedActive ? this.statusCounts.delivered : this.deliveredCount;
+  }
+
+  get myCancelledCount(): number {
+    return this.serverMyPagedActive ? (this.statusCounts.cancelled + this.statusCounts.failed) : this.cancelledCount;
+  }
+
+  get myPastTotalCount(): number {
+    return this.serverMyPagedActive ? (this.myDeliveredCount + this.myCancelledCount) : this.pastOrders.length;
+  }
+
   get filteredPastOrders(): Order[] {
     if (this.pastFilterStatus === 'all') return this.pastOrders;
     if (this.pastFilterStatus === 'delivered') {
@@ -3610,7 +3636,7 @@ export class OrdersListComponent implements OnInit, OnDestroy {
   }
 
   get displayedPastOrders(): Order[] {
-    return this.filteredPastOrders.slice(0, this.displayedPastCount);
+    return this.serverMyPagedActive ? this.paginatedOrders : this.filteredPastOrders.slice(0, this.displayedPastCount);
   }
 
   get deliveredCount(): number {
@@ -3634,9 +3660,11 @@ export class OrdersListComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.parseFiltersFromUrl();
+    if (this.route.snapshot.queryParams['tab'] === 'past' || this.route.snapshot.queryParams['tab'] === 'active') {
+      this.activeTab = this.route.snapshot.queryParams['tab'];
+    }
     this.loadBranches();
     this.loadCompanies();
-    this.loadCustomers();
     this.loadFilterCuriers();
 
     if (this.authState.isAdminMode() || this.authState.isAdminRole()) {
@@ -3647,20 +3675,25 @@ export class OrdersListComponent implements OnInit, OnDestroy {
       this.viewMode = 'all';
     }
 
+    let isFirstEmission = true;
     // Subscribe to query params changes (back/forward navigation & deep-linking support)
     this.route.queryParams.subscribe(params => {
+      if (isFirstEmission) {
+        isFirstEmission = false;
+        return;
+      }
+      if (this.skipNextQueryReload) {
+        this.skipNextQueryReload = false;
+        return;
+      }
       this.applyParamsToFilter(params);
-      // Handle tab param for 'my' mode
       if (this.viewMode === 'my') {
         const tab = params['tab'];
         if (tab === 'past' || tab === 'active') {
           this.activeTab = tab;
         }
       }
-      if (this.allOrders.length > 0) {
-        this.applyFilters(false);
-        this.focusTargetOrderIfNeeded();
-      }
+      this.loadOrders();
     });
 
     this.loadOrders();
@@ -3674,19 +3707,35 @@ export class OrdersListComponent implements OnInit, OnDestroy {
   // === TAB SYSTEM METHODS ===
   setActiveTab(tab: 'active' | 'past'): void {
     this.activeTab = tab;
-    // Reset display counts when switching tabs
+    this.currentPage = 1;
     if (tab === 'active') {
       this.displayedActiveCount = this.ORDERS_PAGE_SIZE;
+      const wasServerPaged = this.serverMyPagedActive;
+      this.serverMyPagedActive = false;
+      this.syncTabToUrl();
+      if (wasServerPaged) {
+        this.loadOrders();
+      }
     } else {
       this.displayedPastCount = this.ORDERS_PAGE_SIZE;
       this.pastFilterStatus = 'all';
+      this.serverMyPagedActive = false;
+      this.syncTabToUrl();
     }
-    this.syncTabToUrl();
   }
 
   setPastFilter(status: 'all' | 'delivered' | 'cancelled'): void {
     this.pastFilterStatus = status;
+    this.currentPage = 1;
     this.displayedPastCount = this.ORDERS_PAGE_SIZE;
+    if (this.viewMode === 'my') {
+      if (status === 'delivered' && !this.hasActiveMyFilters) {
+        this.loadOrders();
+      } else if (this.serverMyPagedActive) {
+        this.serverMyPagedActive = false;
+        this.loadOrders();
+      }
+    }
   }
 
   loadMoreActive(): void {
@@ -3725,10 +3774,33 @@ export class OrdersListComponent implements OnInit, OnDestroy {
 
   private focusTargetOrderIfNeeded(): void {
     const targetId = this.highlightedOrderId;
-    if (!targetId || this.allOrders.length === 0) return;
+    if (!targetId) return;
 
-    const targetOrder = this.allOrders.find(o => o.id === targetId);
-    if (!targetOrder) return;
+    const currentList = this.viewMode === 'my' ? this.allOrders : this.paginatedOrders;
+    const targetOrder = currentList.find(o => o.id === targetId);
+    if (!targetOrder) {
+      if (this.viewMode === 'all' && this.isServerPagedCurrentRequest()) {
+        this.orderService.getById(targetId).subscribe({
+          next: (fetched) => {
+            if (!fetched) return;
+            if (!this.paginatedOrders.some(o => o.id === fetched.id)) {
+              this.paginatedOrders = [fetched, ...this.paginatedOrders];
+              this.allOrders = [fetched, ...this.allOrders];
+              this.orders = this.paginatedOrders;
+              this.enrichPageCustomers(this.paginatedOrders);
+              if (fetched.payment) {
+                this.orderPayments.set(fetched.id, this.paymentService.normalizePayment(fetched.payment));
+              }
+            }
+            setTimeout(() => {
+              document.getElementById(`order-card-${targetId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 120);
+          },
+          error: () => {}
+        });
+      }
+      return;
+    }
 
     if (this.viewMode === 'my') {
       const st = parseOrderStatus(targetOrder.status);
@@ -3747,26 +3819,6 @@ export class OrdersListComponent implements OnInit, OnDestroy {
           this.displayedActiveCount = idx + this.ORDERS_PAGE_SIZE;
         }
       }
-    } else {
-      let idx = this.filteredOrders.findIndex(o => o.id === targetId);
-      if (idx === -1) {
-        // Clear blocking filters so deep-linked order is visible
-        this.orderFilter = {
-          ...this.orderFilter,
-          status: null,
-          search: null,
-          curierProfileId: null,
-          dateFrom: null,
-          dateTo: null,
-          paymentStatus: 'all'
-        };
-        this.applyFilters(false);
-        idx = this.filteredOrders.findIndex(o => o.id === targetId);
-      }
-      if (idx >= 0 && idx >= this.displayedCount) {
-        this.displayedCount = idx + (this.orderFilter.pageSize || 5);
-        this.paginatedOrders = this.filteredOrders.slice(0, this.displayedCount);
-      }
     }
 
     setTimeout(() => {
@@ -3778,6 +3830,7 @@ export class OrdersListComponent implements OnInit, OnDestroy {
   private syncTabToUrl(): void {
     if (this.viewMode !== 'my') return;
 
+    this.skipNextQueryReload = true;
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { tab: this.activeTab },
@@ -3807,8 +3860,8 @@ export class OrdersListComponent implements OnInit, OnDestroy {
     }
 
     this.orderFilter.search = params['search'] || null;
-    if (params['branchId']) {
-      this.orderFilter.branchId = Number(params['branchId']);
+    if (params['branchId'] || params['branch']) {
+      this.orderFilter.branchId = Number(params['branchId'] || params['branch']);
     } else if (!this.authState.isBranchManager()) {
       this.orderFilter.branchId = null;
     }
@@ -3818,12 +3871,19 @@ export class OrdersListComponent implements OnInit, OnDestroy {
     this.orderFilter.dateTo = params['dateTo'] || null;
     this.orderFilter.paymentStatus = params['paymentStatus'] || 'all';
     this.orderFilter.sortBy = params['sortBy'] || 'createdAt_desc';
-    if (params['pageSize']) {
-      this.orderFilter.pageSize = Number(params['pageSize']) || 5;
+
+    const requestedSize = Number(params['pageSize'] || params['size']);
+    if (!isNaN(requestedSize) && requestedSize > 0) {
+      this.pageSize = Math.min(requestedSize, 50);
+      this.orderFilter.pageSize = this.pageSize;
     }
-    if (params['page']) {
-      const page = Number(params['page']) || 1;
-      this.displayedCount = page * (this.orderFilter.pageSize || 5);
+    const requestedPage = Number(params['page']);
+    if (!isNaN(requestedPage) && requestedPage > 0) {
+      this.currentPage = requestedPage;
+      this.orderFilter.pageNumber = requestedPage;
+    } else {
+      this.currentPage = 1;
+      this.orderFilter.pageNumber = 1;
     }
   }
 
@@ -3860,11 +3920,14 @@ export class OrdersListComponent implements OnInit, OnDestroy {
     if (this.orderFilter.sortBy && this.orderFilter.sortBy !== 'createdAt_desc') {
       queryParams['sortBy'] = this.orderFilter.sortBy;
     }
-    const currentPage = Math.ceil(this.displayedCount / (this.orderFilter.pageSize || 5));
-    if (currentPage > 1) {
-      queryParams['page'] = currentPage;
+    if (this.pageSize !== 10) {
+      queryParams['pageSize'] = this.pageSize;
+    }
+    if (this.currentPage > 1) {
+      queryParams['page'] = this.currentPage;
     }
 
+    this.skipNextQueryReload = true;
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams,
@@ -3876,6 +3939,7 @@ export class OrdersListComponent implements OnInit, OnDestroy {
   setViewMode(mode: 'my' | 'all'): void {
     // Admin rollari xarid qilmaydi, faqat 'all' ko'rinishi ruxsat etiladi
     this.viewMode = (this.authState.isAdminRole() || this.authState.isAdminMode()) ? 'all' : mode;
+    this.currentPage = 1;
     this.closeOverrideMenu();
     this.loadOrders();
   }
@@ -3893,9 +3957,13 @@ export class OrdersListComponent implements OnInit, OnDestroy {
 
   loadFilterCuriers(): void {
     if (!this.authState.isAdminRole() && !this.authState.isAdminMode()) return;
-    this.curierService.getAll({ pageNumber: 1, pageSize: 100 }).subscribe({
-      next: (res) => {
-        this.mergeFilterCuriers((res?.items || []).map(c => ({ id: c.id, name: c.name })));
+    const filters: Record<string, string> = {};
+    if (this.authState.isBranchManager() && this.authState.userBranchId()) {
+      filters['CompanyBranchId'] = String(this.authState.userBranchId());
+    }
+    this.curierService.fetchAllBatched({ filters }).subscribe({
+      next: (items) => {
+        this.mergeFilterCuriers((items || []).map(c => ({ id: c.id, name: c.name })));
       },
       error: () => { }
     });
@@ -3912,41 +3980,10 @@ export class OrdersListComponent implements OnInit, OnDestroy {
     this.filterCuriers = Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
   }
 
-  loadCustomers(): void {
-    if (this.authState.isSuperAdmin() || this.authState.isCompanyAdmin()) {
-      this.customerService.getAll().subscribe({
-        next: (customers) => {
-          (customers || []).forEach(c => {
-            this.customersMap.set(c.id, c);
-          });
-        },
-        error: () => { }
-      });
-    } else {
-      // Oddiy mijoz yoki filial mudiri uchun o'z ma'lumotlarini map ga joylash
-      const currentCust = this.authState.currentCustomer();
-      if (currentCust) {
-        this.customersMap.set(currentCust.id, currentCust);
-      }
-      const user = this.authState.currentUser();
-      const customerId = this.authState.currentCustomerId() || user?.userId;
-      if (customerId && user) {
-        this.customersMap.set(customerId, {
-          id: customerId,
-          name: user.name,
-          email: user.email,
-          phoneNumber: '',
-          address: '',
-          location: ''
-        });
-      }
-    }
-  }
-
-  enrichBranchOrdersCustomers(): void {
-    if (!this.authState.isBranchManager()) return;
+  private enrichPageCustomers(orders: Order[]): void {
+    if (!this.authState.isAdminRole() && !this.authState.isAdminMode()) return;
     const missingIds = new Set<number>();
-    this.allOrders.forEach(o => {
+    (orders || []).forEach(o => {
       const cId = o.customerId || (o as any).userId;
       if (cId && !this.customersMap.has(cId) && !this.inFlightCustomerIds.has(cId)) {
         missingIds.add(cId);
@@ -3969,25 +4006,29 @@ export class OrdersListComponent implements OnInit, OnDestroy {
   loadBranches(): void {
     this.companyService.getAllBranches().subscribe({
       next: (branches) => {
-        if (this.authState.isCompanyAdmin()) {
-          const cId = this.authState.userCompanyId();
-          this.branches = branches.filter(b => b.companyId === cId);
-          this.availableBranches = this.branches;
-        } else if (this.authState.isBranchManager()) {
-          const bId = this.authState.userBranchId();
-          this.branches = branches.filter(b => b.id === bId);
-          this.availableBranches = this.branches;
-        } else if (this.authState.isSuperAdmin()) {
-          this.branches = branches;
-          this.availableBranches = branches;
-        } else {
-          // Oddiy mijoz uchun ham ro'yxatni saqlash
-          this.branches = branches;
-          this.computeCustomerAvailableBranches();
-        }
+        this.applyBranchesScope(branches || []);
       },
       error: () => { }
     });
+  }
+
+  private applyBranchesScope(branches: CompanyBranch[]): void {
+    this.branchesLoaded = true;
+    if (this.authState.isCompanyAdmin()) {
+      const cId = this.authState.userCompanyId();
+      this.branches = branches.filter(b => b.companyId === cId);
+      this.availableBranches = this.branches;
+    } else if (this.authState.isBranchManager()) {
+      const bId = this.authState.userBranchId();
+      this.branches = branches.filter(b => b.id === bId);
+      this.availableBranches = this.branches;
+    } else if (this.authState.isSuperAdmin()) {
+      this.branches = branches;
+      this.availableBranches = branches;
+    } else {
+      this.branches = branches;
+      this.computeCustomerAvailableBranches();
+    }
   }
 
   computeCustomerAvailableBranches(): void {
@@ -4001,6 +4042,62 @@ export class OrdersListComponent implements OnInit, OnDestroy {
     }
     const customerBranchIds = new Set(this.allOrders.map(o => o.companyBranchId).filter(id => !!id));
     this.availableBranches = this.branches.filter(b => customerBranchIds.has(b.id));
+  }
+
+  private resolveServerSort(): { sortBy: string; isDescending: boolean } {
+    switch (this.orderFilter.sortBy) {
+      case 'createdAt_asc':
+        return { sortBy: 'CreatedAt', isDescending: false };
+      case 'totalPrice_desc':
+        return { sortBy: 'TotalPrice', isDescending: true };
+      case 'totalPrice_asc':
+        return { sortBy: 'TotalPrice', isDescending: false };
+      case 'createdAt_desc':
+      default:
+        return { sortBy: 'CreatedAt', isDescending: true };
+    }
+  }
+
+  private buildServerBaseFilters(): { filters: Record<string, string>; targetBranchId?: number } {
+    const filters: Record<string, string> = {};
+    let targetBranchId: number | undefined;
+
+    if (this.authState.isBranchManager()) {
+      targetBranchId = this.authState.userBranchId() || this.orderFilter.branchId || 0;
+    } else if (this.authState.isCompanyAdmin()) {
+      targetBranchId = this.orderFilter.branchId || (this.branches.length === 1 ? this.branches[0].id : undefined);
+    } else if (this.orderFilter.branchId) {
+      filters['companyBranchId'] = String(this.orderFilter.branchId);
+    }
+
+    if (this.orderFilter.curierProfileId) {
+      filters['curierProfileId'] = String(this.orderFilter.curierProfileId);
+    }
+
+    const search = (this.orderFilter.search || '').trim();
+    if (search) {
+      const cleanId = search.replace(/^#/, '');
+      if (/^\d+$/.test(cleanId)) {
+        filters['id'] = cleanId;
+      }
+    }
+
+    return { filters, targetBranchId };
+  }
+
+  private isServerPagedCurrentRequest(): boolean {
+    if (this.viewMode !== 'all') return false;
+    const f = this.orderFilter;
+    if (f.dateFrom || f.dateTo) return false;
+    if (f.paymentStatus && f.paymentStatus !== 'all') return false;
+    if (f.companyId && !f.branchId) return false;
+    const search = (f.search || '').trim();
+    if (search && !/^#?\d+$/.test(search)) return false;
+
+    if (this.authState.isCompanyAdmin()) {
+      return !!(f.branchId || this.branches.length === 1);
+    }
+    return this.authState.isSuperAdmin() || this.authState.isBranchManager();
   }
 
   loadOrders(): void {
@@ -4017,23 +4114,54 @@ export class OrdersListComponent implements OnInit, OnDestroy {
         this.paginatedOrders = [];
         this.activeOrders = [];
         this.pastOrders = [];
+        this.totalItems = 0;
         return;
       }
-      // Load all orders at once (PageSize=100) for client-side tab splitting
-      this.orderService.getMyOrdersPaged(1, 100).subscribe({
-        next: (pagedResult) => {
-          this.allOrders = pagedResult.items || [];
+
+      if (this.activeTab === 'past' && this.pastFilterStatus === 'delivered' && !this.hasActiveMyFilters) {
+        this.serverMyPagedActive = true;
+        const { sortBy, isDescending } = this.resolveServerSort();
+        forkJoin({
+          paged: this.orderService.getMyOrdersPaged(this.currentPage, this.pageSize, {
+            sortBy,
+            isDescending,
+            filters: { status: 'Delivered' }
+          }),
+          counts: this.orderService.getStatusCountsServer({}, { mode: 'my' })
+        }).subscribe({
+          next: ({ paged, counts }) => {
+            this.statusCounts = counts;
+            this.allOrders = paged.items || [];
+            this.orders = this.allOrders;
+            this.filteredOrders = this.allOrders;
+            this.paginatedOrders = this.allOrders;
+            this.totalItems = paged.totalCount || 0;
+            this.currentPage = paged.pageNumber || this.currentPage;
+            this.pageSize = paged.pageSize || this.pageSize;
+            this.totalPages = paged.totalPages || Math.ceil(this.totalItems / this.pageSize) || 1;
+            this.hasPreviousPage = paged.hasPreviousPage ?? this.currentPage > 1;
+            this.hasNextPage = paged.hasNextPage ?? this.currentPage < this.totalPages;
+            this.isLoading = false;
+            this.seedPaymentsFromOrders(this.allOrders);
+            this.focusTargetOrderIfNeeded();
+          },
+          error: (err) => this.handleMyOrdersError(err)
+        });
+        return;
+      }
+
+      this.serverMyPagedActive = false;
+      this.orderService.getMyOrders().subscribe({
+        next: (orders) => {
+          this.allOrders = orders || [];
           this.orders = this.allOrders;
           this.paginatedOrders = this.allOrders;
           this.filteredOrders = this.allOrders;
-
-          // Pagination state (for backwards compat)
-          this.totalItems = pagedResult.totalCount || 0;
+          this.totalItems = this.allOrders.length;
           this.totalPages = 1;
           this.hasPreviousPage = false;
           this.hasNextPage = false;
 
-          // Split orders into active/past for the new tab system
           this.splitOrdersByType(true);
 
           this.isLoading = false;
@@ -4042,84 +4170,167 @@ export class OrdersListComponent implements OnInit, OnDestroy {
           this.loadPaymentsForOrders();
           this.focusTargetOrderIfNeeded();
         },
-        error: (err) => {
-          console.error('[Orders] Error loading my orders:', err);
+        error: (err) => this.handleMyOrdersError(err)
+      });
+      return;
+    }
+
+    if (this.authState.isCompanyAdmin() && !this.branchesLoaded) {
+      this.companyService.getAllBranches().subscribe({
+        next: (branches) => {
+          this.applyBranchesScope(branches || []);
+          this.loadAdminOrdersNow();
+        },
+        error: () => this.loadAdminOrdersNow()
+      });
+      return;
+    }
+
+    this.loadAdminOrdersNow();
+  }
+
+  private handleMyOrdersError(err: any): void {
+    console.error('[Orders] Error loading my orders:', err);
+    this.isLoading = false;
+    this.hasError = true;
+    this.allOrders = [];
+    this.orders = [];
+    this.filteredOrders = [];
+    this.paginatedOrders = [];
+    this.activeOrders = [];
+    this.pastOrders = [];
+    this.totalItems = 0;
+    this.totalPages = 0;
+    this.hasPreviousPage = false;
+    this.hasNextPage = false;
+    this.statusCounts = { all: 0, pending: 0, confirmed: 0, assigned: 0, shipped: 0, delivered: 0, cancelled: 0, failed: 0 };
+    if (err?.status === 403) {
+      this.errorMessage = 'Buyurtmalarni ko\'rish uchun ruxsat yo\'q.';
+    } else {
+      this.errorMessage = 'Buyurtmalarni yuklashda xatolik yuz berdi. Qayta urinib ko\'ring.';
+    }
+    this.notification.error(this.errorMessage);
+  }
+
+  private loadAdminOrdersNow(): void {
+    if (this.isServerPagedCurrentRequest()) {
+      const { filters: baseFilters, targetBranchId } = this.buildServerBaseFilters();
+      const queryFilters: Record<string, string> = { ...baseFilters };
+      if (this.orderFilter.status !== null && this.orderFilter.status !== undefined) {
+        queryFilters['status'] = OrderStatus[this.orderFilter.status] || String(this.orderFilter.status);
+      }
+
+      const { sortBy, isDescending } = this.resolveServerSort();
+      const pagedQuery = {
+        pageNumber: this.currentPage,
+        pageSize: this.pageSize,
+        sortBy,
+        isDescending,
+        filters: queryFilters
+      };
+
+      const orders$ = targetBranchId
+        ? this.orderService.getOrdersByBranchIdPaged(targetBranchId, pagedQuery)
+        : this.orderService.getAllPaged(pagedQuery);
+
+      const scope = targetBranchId
+        ? { mode: 'branch' as const, branchId: targetBranchId }
+        : { mode: 'all' as const };
+      const countKey = JSON.stringify({ scope, baseFilters });
+      const counts$ = countKey === this.lastStatusCountKey
+        ? of(this.statusCounts)
+        : this.orderService.getStatusCountsServer(baseFilters, scope);
+
+      forkJoin({ paged: orders$, counts: counts$ }).subscribe({
+        next: ({ paged, counts }) => {
+          this.lastStatusCountKey = countKey;
+          this.statusCounts = counts;
+          const items = paged.items || [];
+          this.allOrders = items;
+          this.orders = items;
+          this.filteredOrders = items;
+          this.paginatedOrders = items;
+          this.totalItems = paged.totalCount || 0;
+          this.currentPage = paged.pageNumber || this.currentPage;
+          this.pageSize = paged.pageSize || this.pageSize;
+          this.totalPages = paged.totalPages || Math.ceil(this.totalItems / this.pageSize) || 1;
+          this.hasPreviousPage = paged.hasPreviousPage ?? this.currentPage > 1;
+          this.hasNextPage = paged.hasNextPage ?? this.currentPage < this.totalPages;
+
           this.isLoading = false;
-          this.hasError = true;
-          this.allOrders = [];
-          this.orders = [];
-          this.filteredOrders = [];
-          this.paginatedOrders = [];
-          this.activeOrders = [];
-          this.pastOrders = [];
-          this.totalItems = 0;
-          this.totalPages = 0;
-          this.hasPreviousPage = false;
-          this.hasNextPage = false;
-          this.statusCounts = { all: 0, pending: 0, confirmed: 0, assigned: 0, shipped: 0, delivered: 0, cancelled: 0, failed: 0 };
-          if (err?.status === 403) {
-            this.errorMessage = 'Buyurtmalarni ko\'rish uchun ruxsat yo\'q.';
-          } else {
-            this.errorMessage = 'Buyurtmalarni yuklashda xatolik yuz berdi. Qayta urinib ko\'ring.';
-          }
-          this.notification.error(this.errorMessage);
-        }
+          this.mergeFilterCuriers(
+            items
+              .filter(o => o.curierProfileId && o.curier)
+              .map(o => ({ id: o.curierProfileId!, name: o.curier!.name }))
+          );
+          this.seedPaymentsFromOrders(items);
+          this.enrichPageCustomers(items);
+          this.focusTargetOrderIfNeeded();
+        },
+        error: (err) => this.handleAdminOrdersError(err)
+      });
+      return;
+    }
+
+    const handleFallbackOrders = (orders: Order[]) => {
+      if (this.authState.isSuperAdmin() || this.authState.isBranchManager()) {
+        this.allOrders = orders || [];
+      } else {
+        const branchIds = this.branches.map(b => b.id);
+        this.allOrders = (orders || []).filter(o => branchIds.includes(o.companyBranchId));
+      }
+      this.orders = this.allOrders;
+      this.isLoading = false;
+      this.statusCounts = this.orderService.computeStatusCounts(this.allOrders);
+      this.seedPaymentsFromOrders(this.allOrders);
+      this.applyFilters(false);
+      this.enrichPageCustomers(this.paginatedOrders);
+      if (this.orderFilter.paymentStatus && this.orderFilter.paymentStatus !== 'all') {
+        this.loadPaymentsForOrders();
+      }
+      this.focusTargetOrderIfNeeded();
+    };
+
+    if (this.authState.isBranchManager()) {
+      const branchId = this.authState.userBranchId() || this.orderFilter.branchId || 0;
+      this.orderService.getOrdersByBranchId(branchId).subscribe({
+        next: handleFallbackOrders,
+        error: (err) => this.handleAdminOrdersError(err)
+      });
+    } else if (this.orderFilter.dateFrom && this.orderFilter.dateTo) {
+      this.orderService.fetchAllByDateRange(this.orderFilter.dateFrom, this.orderFilter.dateTo).subscribe({
+        next: handleFallbackOrders,
+        error: (err) => this.handleAdminOrdersError(err)
       });
     } else {
-      if (this.authState.isBranchManager()) {
-        const branchId = this.authState.userBranchId() || this.orderFilter.branchId || 0;
-        this.orderService.getOrdersByBranchId(branchId).subscribe({
-          next: (orders) => {
-            this.allOrders = orders || [];
-            this.orders = this.allOrders;
-            this.isLoading = false;
-            this.statusCounts = this.orderService.computeStatusCounts(this.allOrders);
-            this.enrichBranchOrdersCustomers();
-            this.applyFilters(false);
-            this.loadPaymentsForOrders();
-            this.focusTargetOrderIfNeeded();
-          },
-          error: (err) => {
-            console.error('[Orders] Error loading orders by branch:', err);
-            this.isLoading = false;
-            this.hasError = true;
-            this.allOrders = [];
-            this.orders = [];
-            this.filteredOrders = [];
-            this.paginatedOrders = [];
-            this.errorMessage = err?.status === 403 ? 'Ruxsat yo\'q.' : 'Xatolik yuz berdi.';
-          }
-        });
-      } else {
-        this.orderService.getAll().subscribe({
-          next: (orders) => {
-            if (this.authState.isSuperAdmin()) {
-              this.allOrders = orders || [];
-            } else {
-              const branchIds = this.branches.map(b => b.id);
-              this.allOrders = (orders || []).filter(o => branchIds.includes(o.companyBranchId));
-            }
-            this.orders = this.allOrders;
-            this.isLoading = false;
-            this.statusCounts = this.orderService.computeStatusCounts(this.allOrders);
-            this.enrichBranchOrdersCustomers();
-            this.applyFilters(false);
-            this.loadPaymentsForOrders();
-            this.focusTargetOrderIfNeeded();
-          },
-          error: (err) => {
-            console.error('[Orders] Error loading all orders:', err);
-            this.isLoading = false;
-            this.hasError = true;
-            this.allOrders = [];
-            this.orders = [];
-            this.filteredOrders = [];
-            this.paginatedOrders = [];
-            this.errorMessage = err?.status === 403 ? 'Barcha buyurtmalarni ko\'rish uchun ruxsat yo\'q.' : 'Xatolik yuz berdi.';
-          }
-        });
-      }
+      this.orderService.getAll().subscribe({
+        next: handleFallbackOrders,
+        error: (err) => this.handleAdminOrdersError(err)
+      });
     }
+  }
+
+  private handleAdminOrdersError(err: any): void {
+    console.error('[Orders] Error loading admin orders:', err);
+    this.isLoading = false;
+    this.hasError = true;
+    this.allOrders = [];
+    this.orders = [];
+    this.filteredOrders = [];
+    this.paginatedOrders = [];
+    this.totalItems = 0;
+    this.totalPages = 1;
+    this.hasPreviousPage = false;
+    this.hasNextPage = false;
+    this.errorMessage = err?.status === 403 ? 'Ruxsat yo\'q.' : 'Buyurtmalarni yuklashda xatolik yuz berdi.';
+  }
+
+  private seedPaymentsFromOrders(orders: Order[]): void {
+    (orders || []).forEach(o => {
+      if (o.payment) {
+        this.orderPayments.set(o.id, this.paymentService.normalizePayment(o.payment));
+      }
+    });
   }
 
   // --- Filtering & Pagination methods ---
@@ -4136,7 +4347,12 @@ export class OrdersListComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // If companyId filter is selected by SuperAdmin, filter by branches of that company
+    if (this.isServerPagedCurrentRequest() && syncUrl) {
+      this.syncUrlWithFilters();
+      this.loadOrders();
+      return;
+    }
+
     this.mergeFilterCuriers(
       this.allOrders
         .filter(o => o.curierProfileId && o.curier)
@@ -4151,17 +4367,21 @@ export class OrdersListComponent implements OnInit, OnDestroy {
       targetOrders = targetOrders.filter(o => companyBranchIds.has(o.companyBranchId));
     }
 
-    // Run order filtering logic
-    const filterCopy = { ...this.orderFilter, pageSize: 999999, pageNumber: 1 };
+    const filterCopy = {
+      ...this.orderFilter,
+      pageSize: this.pageSize,
+      pageNumber: this.currentPage
+    };
     const pagedResult = this.orderService.filterOrders(targetOrders, filterCopy, this.orderPayments);
 
     this.filteredOrders = pagedResult.items;
-
-    const pageSize = this.orderFilter.pageSize || 5;
-    this.totalPages = Math.ceil(this.filteredOrders.length / pageSize) || 1;
-
-    // Slice for client-side pagination (load more)
-    this.paginatedOrders = this.filteredOrders.slice(0, this.displayedCount);
+    this.totalItems = pagedResult.totalCount;
+    this.totalPages = pagedResult.totalPages || 1;
+    this.currentPage = Math.min(pagedResult.pageNumber, this.totalPages);
+    this.hasPreviousPage = this.currentPage > 1;
+    this.hasNextPage = this.currentPage < this.totalPages;
+    this.paginatedOrders = pagedResult.items;
+    this.enrichPageCustomers(this.paginatedOrders);
 
     if (syncUrl) {
       this.syncUrlWithFilters();
@@ -4170,18 +4390,34 @@ export class OrdersListComponent implements OnInit, OnDestroy {
 
   onStatusChipSelected(status: OrderStatus | null): void {
     this.orderFilter.status = status;
-    this.displayedCount = this.orderFilter.pageSize || 5;
-    this.applyFilters(true);
+    this.currentPage = 1;
+    this.syncUrlWithFilters();
+    if (this.viewMode === 'all' && this.isServerPagedCurrentRequest()) {
+      this.loadOrders();
+    } else {
+      this.applyFilters(false);
+    }
   }
 
   onFilterChanged(updatedFilter: OrderFilter): void {
-    this.orderFilter = { ...updatedFilter };
-    this.displayedCount = this.orderFilter.pageSize || 5;
-    this.applyFilters(true);
+    this.orderFilter = { ...updatedFilter, pageSize: this.pageSize };
+    this.currentPage = 1;
+    this.syncUrlWithFilters();
+    if (this.viewMode === 'all') {
+      this.loadOrders();
+    } else if (this.serverMyPagedActive) {
+      this.serverMyPagedActive = false;
+      this.loadOrders();
+    } else {
+      this.applyFilters(false);
+    }
   }
 
   onFilterReset(): void {
     this.closeOverrideMenu();
+    this.pageSize = 10;
+    this.currentPage = 1;
+    this.lastStatusCountKey = '';
     this.orderFilter = {
       status: null,
       search: null,
@@ -4193,24 +4429,22 @@ export class OrdersListComponent implements OnInit, OnDestroy {
       paymentStatus: 'all',
       sortBy: 'createdAt_desc',
       pageNumber: 1,
-      pageSize: 5
+      pageSize: 10
     };
-    this.displayedCount = 5;
-    this.currentPage = 1;
-    this.applyFilters(true);
-  }
-
-  loadMore(): void {
-    const pageSize = this.orderFilter.pageSize || 5;
-    this.displayedCount += pageSize;
-    this.applyFilters(true);
+    this.syncUrlWithFilters();
+    this.loadOrders();
   }
 
   // Server-side pagination metodlari
   goToPage(page: number): void {
-    if (page < 1 || page > this.totalPages || page === this.currentPage) return;
+    if (page < 1 || page > this.totalPages || page === this.currentPage || this.isLoading) return;
     this.currentPage = page;
-    this.loadOrders();
+    this.syncUrlWithFilters();
+    if (this.isServerPagedCurrentRequest() || this.serverMyPagedActive) {
+      this.loadOrders();
+    } else {
+      this.applyFilters(false);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -4227,19 +4461,19 @@ export class OrdersListComponent implements OnInit, OnDestroy {
   }
 
   onPageSizeChange(newSize: number): void {
-    this.pageSize = Math.min(newSize, 50);
+    this.pageSize = Math.min(Number(newSize) || 10, 50);
+    this.orderFilter.pageSize = this.pageSize;
     this.currentPage = 1;
-    this.loadOrders();
+    this.syncUrlWithFilters();
+    if (this.isServerPagedCurrentRequest() || this.serverMyPagedActive) {
+      this.loadOrders();
+    } else {
+      this.applyFilters(false);
+    }
   }
 
   get visiblePages(): number[] {
-    const pages: number[] = [];
-    const start = Math.max(1, this.currentPage - 2);
-    const end = Math.min(this.totalPages, this.currentPage + 2);
-    for (let i = start; i <= end; i++) {
-      pages.push(i);
-    }
-    return pages;
+    return getVisiblePages(this.currentPage, this.totalPages);
   }
 
   goToProducts(): void {
@@ -4248,30 +4482,27 @@ export class OrdersListComponent implements OnInit, OnDestroy {
 
   loadPaymentsForOrders(): void {
     if (!this.orders || this.orders.length === 0) return;
-
-    this.orders.forEach(o => {
-      if (o.payment) {
-        this.orderPayments.set(o.id, this.paymentService.normalizePayment(o.payment));
-      }
-    });
+    this.seedPaymentsFromOrders(this.orders);
 
     if (this.authState.isAdminRole() && this.viewMode === 'all') {
-      const branchId = this.orderFilter.branchId || undefined;
-      this.paymentService.getAllPayments(undefined, branchId).subscribe({
-        next: (payments) => {
-          (payments || []).forEach(p => {
-            this.orderPayments.set(p.orderId, p);
-          });
-          if (this.orderFilter.paymentStatus && this.orderFilter.paymentStatus !== 'all') {
+      if (this.orderFilter.paymentStatus && this.orderFilter.paymentStatus !== 'all') {
+        const branchId = this.orderFilter.branchId || undefined;
+        this.paymentService.getAllPayments(undefined, branchId).subscribe({
+          next: (payments) => {
+            (payments || []).forEach(p => {
+              this.orderPayments.set(p.orderId, p);
+            });
             this.applyFilters(false);
+          },
+          error: (err) => {
+            console.error('[Orders] Error loading payments:', err);
           }
-        },
-        error: (err) => {
-          console.error('[Orders] Error loading payments:', err);
-        }
-      });
+        });
+      }
     } else {
-      this.paymentService.getPaymentsByUserId(1, 100).subscribe({
+      const missingPayments = this.orders.filter(o => !o.payment);
+      if (missingPayments.length === 0) return;
+      this.paymentService.getPaymentsByUserId(1, 50).subscribe({
         next: (paged) => {
           (paged?.items || []).forEach(p => {
             this.orderPayments.set(p.orderId, p);
@@ -4805,9 +5036,9 @@ export class OrdersListComponent implements OnInit, OnDestroy {
     this.selectedCurierId = 0;
     this.showAssignCurierModal = true;
     this.isLoadingCuriers = true;
-    this.curierService.getAll({ pageNumber: 1, pageSize: 100 }).subscribe({
-      next: (res) => {
-        this.availableCuriers = (res.items || []).filter(c => c.isActive && c.isOnline);
+    this.curierService.fetchAllBatched({ filters: { IsActive: 'true', IsOnline: 'true' } }).subscribe({
+      next: (items) => {
+        this.availableCuriers = (items || []).filter(c => c.isActive && c.isOnline);
         this.isLoadingCuriers = false;
       },
       error: () => {
@@ -5513,13 +5744,22 @@ export class OrdersListComponent implements OnInit, OnDestroy {
         const replaceItem = (list: Order[]) => list.map(o => (o.id === orderId ? freshOrder : o));
         this.allOrders = replaceItem(this.allOrders);
         this.orders = replaceItem(this.orders);
+        this.paginatedOrders = replaceItem(this.paginatedOrders);
         if (freshOrder.payment) {
           this.orderPayments.set(orderId, this.paymentService.normalizePayment(freshOrder.payment));
         }
-        this.statusCounts = this.orderService.computeStatusCounts(this.allOrders);
+        this.lastStatusCountKey = '';
         if (this.viewMode === 'my') {
-          this.splitOrdersByType(false);
+          if (this.serverMyPagedActive) {
+            this.loadOrders();
+          } else {
+            this.statusCounts = this.orderService.computeStatusCounts(this.allOrders);
+            this.splitOrdersByType(false);
+          }
+        } else if (this.isServerPagedCurrentRequest()) {
+          this.loadOrders();
         } else {
+          this.statusCounts = this.orderService.computeStatusCounts(this.allOrders);
           this.applyFilters(false);
         }
         onDone?.();

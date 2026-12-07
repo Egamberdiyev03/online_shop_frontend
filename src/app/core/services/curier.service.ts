@@ -4,6 +4,7 @@ import { Observable, of, map, tap, catchError, throwError, shareReplay, finalize
 import { environment } from '../../../environments/environment';
 import { ResponseModel, unwrapOrThrow } from '../models/response.model';
 import { PagedResult, PagedQuery } from '../models/payment.model';
+import { appendPagedParams, fetchAllPages, MAX_SERVER_PAGE_SIZE } from '../utils/pagination.utils';
 import {
   CreateCurierDto,
   CurierResponseDto,
@@ -99,21 +100,20 @@ export class CurierService {
   }
 
   getAll(query: PagedQuery): Observable<PagedResult<CurierResponseDto>> {
-    let params = new HttpParams()
-      .set('PageNumber', query.pageNumber?.toString() || '1')
-      .set('PageSize', query.pageSize?.toString() || '12');
-    if (query.sortBy) params = params.set('SortBy', query.sortBy);
-    if (query.isDescending) params = params.set('IsDescending', 'true');
-    if (query.filters) {
-      Object.entries(query.filters).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== '') {
-          params = params.set(`Filters[${key}]`, String(value));
-        }
-      });
-    }
+    const params = appendPagedParams(new HttpParams(), {
+      ...query,
+      pageSize: query.pageSize || 12
+    }, 12);
     return this.http.get<ResponseModel<PagedResult<CurierResponseDto>>>(this.apiUrl, { params }).pipe(
       map(res => this.handleBody(res, 'Kuryerlarni yuklashda xatolik')),
       catchError(err => this.handleError(err))
+    );
+  }
+
+  fetchAllBatched(query: Omit<PagedQuery, 'pageNumber' | 'pageSize'> = {}): Observable<CurierResponseDto[]> {
+    return fetchAllPages(
+      (pageNumber, pageSize) => this.getAll({ ...query, pageNumber, pageSize }),
+      MAX_SERVER_PAGE_SIZE
     );
   }
 

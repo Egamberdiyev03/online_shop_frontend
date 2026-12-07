@@ -42,9 +42,9 @@ export class CurierAssignModalComponent implements OnChanges {
 
   loadCuriers(): void {
     this.loading.set(true);
-    this.curierService.getAll({ pageNumber: 1, pageSize: 100 }).subscribe({
-      next: (res) => {
-        this.curiers.set(res.items?.filter(c => c.isActive) || []);
+    this.curierService.fetchAllBatched({ filters: { IsActive: 'true' } }).subscribe({
+      next: (items) => {
+        this.curiers.set((items || []).filter(c => c.isActive));
         this.loading.set(false);
       },
       error: () => {

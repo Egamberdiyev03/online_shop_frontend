@@ -1244,7 +1244,7 @@ export class CompanyDetailComponent implements OnInit {
     this.showAssignModal = true;
 
     if (this.allCustomers.length === 0) {
-      this.customerService.getAll().subscribe({
+      this.customerService.fetchAllBatched().subscribe({
         next: (users) => {
           this.allCustomers = users;
         }

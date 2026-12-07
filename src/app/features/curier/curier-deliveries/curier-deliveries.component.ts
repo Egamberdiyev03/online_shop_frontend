@@ -144,7 +144,15 @@ export class CurierDeliveriesComponent implements OnInit, OnDestroy {
 
   loadDeliveries(page: number = this.pageNumber()): void {
     this.loading.set(true);
-    this.orderService.getMyDeliveries({ pageNumber: page, pageSize: 10 }).subscribe({
+    const filters: Record<string, string> = {};
+    if (this.currentFilter() === 'delivered') {
+      filters['status'] = 'Delivered';
+    }
+    this.orderService.getMyDeliveries({
+      pageNumber: page,
+      pageSize: 10,
+      ...(Object.keys(filters).length > 0 ? { filters } : {})
+    }).subscribe({
       next: (res) => {
         this.deliveries.set(res.items || []);
         this.pageNumber.set(res.pageNumber || page);
@@ -186,7 +194,11 @@ export class CurierDeliveriesComponent implements OnInit, OnDestroy {
   }
 
   setFilter(value: string): void {
+    const prev = this.currentFilter();
     this.currentFilter.set(value);
+    if (value === 'delivered' || prev === 'delivered') {
+      this.loadDeliveries(1);
+    }
   }
 
   canPickUp(order: Order): boolean {

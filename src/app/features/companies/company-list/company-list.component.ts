@@ -979,7 +979,7 @@ export class CompanyListComponent implements OnInit {
     this.adminCompany = company;
     this.adminForm.reset();
     
-    this.customerService.getAll().subscribe({
+    this.customerService.fetchAllBatched().subscribe({
       next: (users) => {
         this.customersList = users;
         this.showAdminModal = true;

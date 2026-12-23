@@ -1,15 +1,22 @@
 import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
-import { Customer, CreateCustomerDto, UpdateCustomerDto } from '../../../core/models/customer.model';
+import { Customer } from '../../../core/models/customer.model';
 import { CustomerService } from '../../../core/services/customer.service';
-import { AuthStateService } from '../../../core/services/auth-state.service';
-import { NotificationService } from '../../../core/services/notification.service';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 import { getVisiblePages } from '../../../core/utils/pagination.utils';
+
+const ROLE_LABELS: Record<string, string> = {
+  Customer: 'Mijoz',
+  Curier: 'Kuryer',
+  BranchManager: 'Filial Mudiri',
+  BranchAdmin: 'Filial Admin',
+  CompanyAdmin: 'Kompaniya Admini',
+  SuperAdmin: 'Super Admin'
+};
 
 @Component({
   selector: 'app-customer-list',
@@ -17,7 +24,6 @@ import { getVisiblePages } from '../../../core/utils/pagination.utils';
   imports: [
     CommonModule, 
     FormsModule,
-    ReactiveFormsModule, 
     LoadingSpinnerComponent, 
     EmptyStateComponent
   ],
@@ -25,13 +31,9 @@ import { getVisiblePages } from '../../../core/utils/pagination.utils';
     <div class="container">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Mijozlar Boshqaruvi</h1>
-          <p class="page-subtitle">Ro'yxatdan o'tgan barcha mijozlar profillarini boshqarish</p>
+          <h1 class="page-title">Mijozlar</h1>
+          <p class="page-subtitle">Ro'yxatdan o'tgan barcha foydalanuvchilarni ko'rish va qidirish</p>
         </div>
-
-        <button class="btn btn-primary" (click)="openCreateModal()">
-          <span>➕</span> Yangi Mijoz Qo'shish
-        </button>
       </div>
 
       <!-- Filters Toolbar -->
@@ -73,7 +75,7 @@ import { getVisiblePages } from '../../../core/utils/pagination.utils';
         [title]="emptyTitle"
         [description]="emptyDescription"
         [actionText]="emptyActionText"
-        (actionClick)="onEmptyAction()"
+        (actionClick)="resetFilters()"
       ></app-empty-state>
 
       <!-- Customer Cards Grid -->
@@ -86,7 +88,14 @@ import { getVisiblePages } from '../../../core/utils/pagination.utils';
             <div class="c-avatar">{{ c.name.charAt(0).toUpperCase() }}</div>
             <div class="c-title">
               <h3 class="c-name">{{ c.name }}</h3>
-              <span class="c-id">ID: #{{ c.id }}</span>
+              <div class="c-meta">
+                <span class="c-id">ID: #{{ c.id }}</span>
+                <span
+                  *ngIf="c.role"
+                  class="c-role"
+                  [class.c-role-staff]="c.role !== 'Customer'"
+                >{{ roleLabel(c.role) }}</span>
+              </div>
             </div>
           </div>
 
@@ -106,13 +115,6 @@ import { getVisiblePages } from '../../../core/utils/pagination.utils';
             <div class="c-info-row" *ngIf="c.location">
               <span class="c-label">Lokatsiya:</span>
               <span class="c-val">{{ c.location }}</span>
-            </div>
-          </div>
-
-          <div class="card-bottom">
-            <div class="admin-btns" *ngIf="authState.isAdminMode()">
-              <button class="btn btn-secondary btn-sm" (click)="openEditModal(c)" title="Tahrirlash">✏</button>
-              <button class="btn btn-danger btn-sm" (click)="deleteCustomer(c)" title="O'chirish">🗑</button>
             </div>
           </div>
         </div>
@@ -150,65 +152,14 @@ import { getVisiblePages } from '../../../core/utils/pagination.utils';
           </select>
         </div>
       </div>
-
-      <!-- Create / Edit Customer Modal -->
-      <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
-        <div class="modal-content" (click)="$event.stopPropagation()">
-          <div class="modal-header">
-            <h3 class="modal-title">
-              {{ modalTitle }}
-            </h3>
-            <button class="modal-close" (click)="closeModal()">✕</button>
-          </div>
-
-          <form [formGroup]="form" (ngSubmit)="onSubmit()" class="modal-body">
-            <div class="form-group">
-              <label class="form-label">To'liq Ismi *</label>
-              <input type="text" class="form-control" formControlName="name" placeholder="Masalan: Sardor Aliyev" />
-              <div class="form-error" *ngIf="form.get('name')?.touched && form.get('name')?.invalid">
-                Ism kiritilishi shart (kamida 2 ta belgi).
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label">Email Manzili *</label>
-                <input type="email" class="form-control" formControlName="email" placeholder="sardor@example.com" />
-                <div class="form-error" *ngIf="form.get('email')?.touched && form.get('email')?.invalid">
-                  To'g'ri email manzil kiriting.
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">Telefon Raqami *</label>
-                <input type="text" class="form-control" formControlName="phoneNumber" placeholder="+998 90 123 45 67" />
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label">Manzil *</label>
-                <input type="text" class="form-control" formControlName="address" placeholder="Toshkent, Mirzo Ulug'bek" />
-              </div>
-
-              <div class="form-group">
-                <label class="form-label">Lokatsiya / Hudud</label>
-                <input type="text" class="form-control" formControlName="location" placeholder="Toshkent shahar" />
-              </div>
-            </div>
-
-            <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" (click)="closeModal()">Bekor qilish</button>
-              <button type="submit" class="btn btn-primary" [disabled]="form.invalid || isSubmitting">
-                {{ isSubmitting ? 'Saqlanmoqda...' : (editingCustomer ? 'Saqlash' : 'Mijozni yaratish') }}
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
     </div>
   `,
   styles: [`
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem;
+    }
     .page-header {
       display: flex;
       justify-content: space-between;
@@ -259,6 +210,29 @@ import { getVisiblePages } from '../../../core/utils/pagination.utils';
     }
     .c-title {
       flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .c-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.25rem;
+    }
+    .c-role {
+      padding: 0.15rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .c-role-staff {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--secondary);
     }
     .c-name {
       font-size: 1.0625rem;
@@ -274,7 +248,6 @@ import { getVisiblePages } from '../../../core/utils/pagination.utils';
       flex-direction: column;
       gap: 0.5rem;
       font-size: 0.8125rem;
-      margin-bottom: 1.5rem;
     }
     .c-info-row {
       display: flex;
@@ -288,52 +261,6 @@ import { getVisiblePages } from '../../../core/utils/pagination.utils';
       color: var(--secondary-light);
       font-weight: 500;
       word-break: break-all;
-    }
-    .card-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: auto;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
-    }
-    .admin-btns {
-      display: flex;
-      gap: 0.25rem;
-    }
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-    }
-    @media (max-width: 500px) {
-      .form-row { grid-template-columns: 1fr; }
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1.25rem 1.5rem;
-      border-bottom: 1px solid var(--border);
-    }
-    .modal-title {
-      font-size: 1.125rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-    .modal-close {
-      color: var(--text-light);
-      font-size: 1.125rem;
-    }
-    .modal-body {
-      padding: 1.5rem;
-    }
-    .modal-footer {
-      display: flex;
-      justify-content: flex-end;
-      gap: 0.75rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border);
     }
     .filters-bar {
       display: flex;
@@ -441,9 +368,6 @@ import { getVisiblePages } from '../../../core/utils/pagination.utils';
 })
 export class CustomerListComponent implements OnInit, OnDestroy {
   private customerService = inject(CustomerService);
-  public authState = inject(AuthStateService);
-  private notification = inject(NotificationService);
-  private fb = inject(FormBuilder);
 
   customers: Customer[] = [];
   isLoading = true;
@@ -461,15 +385,6 @@ export class CustomerListComponent implements OnInit, OnDestroy {
   hasPreviousPage = false;
   hasNextPage = false;
 
-  showModal = false;
-  editingCustomer: Customer | null = null;
-  isSubmitting = false;
-  form!: FormGroup;
-
-  get modalTitle(): string {
-    return this.editingCustomer ? "Mijoz Ma'lumotlarini Tahrirlash" : "Yangi Mijoz Qo'shish";
-  }
-
   get hasActiveFilters(): boolean {
     return !!(this.searchTerm.trim() || this.selectedRole);
   }
@@ -485,15 +400,11 @@ export class CustomerListComponent implements OnInit, OnDestroy {
   }
 
   get emptyActionText(): string {
-    return this.hasActiveFilters ? "Filtrni tozalash" : "Mijoz qo'shish";
+    return this.hasActiveFilters ? "Filtrni tozalash" : "";
   }
 
-  onEmptyAction(): void {
-    if (this.hasActiveFilters) {
-      this.resetFilters();
-    } else {
-      this.openCreateModal();
-    }
+  roleLabel(role: string): string {
+    return ROLE_LABELS[role] ?? role;
   }
 
   get visiblePages(): number[] {
@@ -501,7 +412,6 @@ export class CustomerListComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.initForm();
     this.sub.add(
       this.searchSubject.pipe(debounceTime(400), distinctUntilChanged()).subscribe(term => {
         this.searchTerm = term;
@@ -514,16 +424,6 @@ export class CustomerListComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.sub.unsubscribe();
-  }
-
-  private initForm(): void {
-    this.form = this.fb.group({
-      name: ['', [Validators.required, Validators.minLength(2)]],
-      email: ['', [Validators.required, Validators.email]],
-      phoneNumber: ['', Validators.required],
-      address: ['', Validators.required],
-      location: ['']
-    });
   }
 
   private buildServerQuery() {
@@ -624,93 +524,5 @@ export class CustomerListComponent implements OnInit, OnDestroy {
     this.pageSize = Number(newSize) || 12;
     this.currentPage = 1;
     this.loadCustomers();
-  }
-
-  openCreateModal(): void {
-    this.editingCustomer = null;
-    this.form.reset();
-    this.showModal = true;
-  }
-
-  openEditModal(customer: Customer): void {
-    this.editingCustomer = customer;
-    this.form.patchValue({
-      name: customer.name,
-      email: customer.email,
-      phoneNumber: customer.phoneNumber,
-      address: customer.address,
-      location: customer.location
-    });
-    this.showModal = true;
-  }
-
-  closeModal(): void {
-    this.showModal = false;
-    this.editingCustomer = null;
-  }
-
-  onSubmit(): void {
-    if (this.form.invalid) return;
-    this.isSubmitting = true;
-
-    const val = this.form.value;
-
-    if (this.editingCustomer) {
-      const updateDto: UpdateCustomerDto = {
-        id: this.editingCustomer.id,
-        name: val.name,
-        email: val.email,
-        phoneNumber: val.phoneNumber,
-        address: val.address,
-        location: val.location || ''
-      };
-
-      this.customerService.update(updateDto).subscribe({
-        next: () => {
-          this.isSubmitting = false;
-          this.notification.success("Mijoz ma'lumotlari yangilandi!");
-          this.closeModal();
-          this.loadCustomers();
-        },
-        error: () => {
-          this.isSubmitting = false;
-        }
-      });
-    } else {
-      const createDto: CreateCustomerDto = {
-        name: val.name,
-        email: val.email,
-        phoneNumber: val.phoneNumber,
-        address: val.address,
-        location: val.location || ''
-      };
-
-      this.customerService.create(createDto).subscribe({
-        next: (created) => {
-          this.isSubmitting = false;
-          this.notification.success("Yangi mijoz ro'yxatdan o'tkazildi!");
-          this.closeModal();
-          this.loadCustomers();
-        },
-        error: () => {
-          this.isSubmitting = false;
-        }
-      });
-    }
-  }
-
-  deleteCustomer(customer: Customer): void {
-    if (!confirm(`"${customer.name}" mijozini o'chirmoqchimisiz?`)) return;
-
-    this.customerService.delete(customer.id).subscribe({
-      next: () => {
-        this.notification.success(`"${customer.name}" o'chirildi.`);
-        if (this.customers.length === 1 && this.currentPage > 1) {
-          this.currentPage--;
-        }
-        this.loadCustomers();
-      },
-      error: () => {}
-    });
   }
 }

@@ -19,7 +19,7 @@ import { Component } from '@angular/core';
         }
       </div>
       <div class="panel methods" aria-hidden="true">
-        @for (tile of [1, 2, 3]; track tile) {
+        @for (tile of [1, 2]; track tile) {
           <span class="skeleton tile"></span>
         }
       </div>
@@ -71,7 +71,7 @@ import { Component } from '@angular/core';
     }
     .methods {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 0.5rem;
       padding: 0.875rem;
     }

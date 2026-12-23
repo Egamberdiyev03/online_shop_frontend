@@ -22,7 +22,8 @@ import { ErrorStateComponent } from '../../../shared/components/error-state/erro
 import { CardPaymentComponent } from '../components/card-payment.component';
 import { CartItemComponent } from '../components/cart-item.component';
 import { CartSkeletonComponent } from '../components/cart-skeleton.component';
-import { CheckoutMethodPickerComponent } from '../components/checkout-method-picker.component';
+import { CheckoutMode } from '../components/checkout-mode';
+import { ChoiceTile, ChoiceTilesComponent } from '../components/choice-tiles.component';
 import { OrderBarComponent } from '../components/order-bar.component';
 import { OrderSuccessComponent } from '../components/order-success.component';
 import { PickupBranchesComponent } from '../components/pickup-branches.component';
@@ -31,6 +32,13 @@ import * as L from 'leaflet';
 interface EnrichedCartItem extends CartItem {
   product?: Product;
 }
+
+const ICONS = {
+  truck: 'M2 6h12v10H2zM14 9h4l4 4v3h-8M8.5 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM19.5 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0z',
+  store: 'M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5',
+  cash: 'M2 6h20v12H2zM14.5 12a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM5.5 9.5v5M18.5 9.5v5',
+  card: 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM2 10h20M6 15h4'
+};
 
 @Component({
   selector: 'app-cart-view',
@@ -44,7 +52,7 @@ interface EnrichedCartItem extends CartItem {
     CardPaymentComponent,
     CartItemComponent,
     CartSkeletonComponent,
-    CheckoutMethodPickerComponent,
+    ChoiceTilesComponent,
     OrderBarComponent,
     OrderSuccessComponent,
     PickupBranchesComponent
@@ -75,25 +83,22 @@ export class CartViewComponent implements OnInit, OnDestroy {
   showSuccessModal = false;
 
   // Checkout to'lov va qabul qilish usuli
-  private _checkoutMode: 'cash_delivery' | 'card' | 'pickup' = 'cash_delivery';
+  private _checkoutMode: CheckoutMode = 'cash_delivery';
 
-  get checkoutMode(): 'cash_delivery' | 'card' | 'pickup' {
+  get checkoutMode(): CheckoutMode {
     return this._checkoutMode;
   }
 
-  set checkoutMode(value: 'cash_delivery' | 'card' | 'pickup') {
+  set checkoutMode(value: CheckoutMode) {
     const prevMode = this._checkoutMode;
     this._checkoutMode = value;
-    // Clear delivery fee state when switching modes
-    if (prevMode !== value) {
+    // Yetkazish narxi to'lov usuliga bog'liq emas: faqat yetkazish/olib ketish almashganda yangilanadi
+    if ((prevMode === 'pickup') !== (value === 'pickup')) {
       this.clearDeliveryFeeState();
-      // Recalculate if switching to cash_delivery with existing location
-      if (value === 'cash_delivery' && this.deliveryLocation) {
-        this.triggerDeliveryFeeCalculation();
-      }
+      this.triggerDeliveryFeeCalculation();
     }
   }
-  createdCheckoutMode: 'cash_delivery' | 'card' | 'pickup' = 'cash_delivery';
+  createdCheckoutMode: CheckoutMode = 'cash_delivery';
   selectedReceiptFile: File | null = null;
   selectedReceiptPreview: string | null = null;
   paymentNote = '';
@@ -154,7 +159,7 @@ export class CartViewComponent implements OnInit, OnDestroy {
   }
 
   triggerDeliveryFeeCalculation(): void {
-    if (this.checkoutMode === 'cash_delivery' && this.deliveryLocation && this.enrichedItems.length > 0) {
+    if (this.isDelivery && this.deliveryLocation && this.enrichedItems.length > 0) {
       // Eski summa yangi javobgacha ko'rinib turmasligi uchun
       this.clearDeliveryFeeState();
       this.isCalculatingDelivery = true;
@@ -405,15 +410,11 @@ export class CartViewComponent implements OnInit, OnDestroy {
   }
 
   get displayGrandTotal(): number {
-    // Pickup or Card mode: only items total (no delivery)
-    if (this.checkoutMode === 'pickup' || this.checkoutMode === 'card') {
-      return this.totalPrice;
-    }
-    // Cash delivery mode: use API result if available
-    if (this.checkoutMode === 'cash_delivery' && this.deliveryFeeResult?.isAvailable) {
+    // Delivery (cash or card): use API result if available
+    if (this.isDelivery && this.deliveryFeeResult?.isAvailable) {
       return this.deliveryFeeResult.grandTotal;
     }
-    // Fallback to items total
+    // Pickup, or the fee is not known yet: items total
     return this.totalPrice;
   }
 
@@ -422,14 +423,42 @@ export class CartViewComponent implements OnInit, OnDestroy {
     if (this.checkoutMode === 'card' && !this.selectedReceiptFile) {
       return true;
     }
-    // Cash delivery mode: requires valid delivery location and available delivery
-    if (this.checkoutMode === 'cash_delivery') {
+    // Delivery (cash or card): requires valid delivery location and available delivery
+    if (this.isDelivery) {
       if (!this.deliveryLocation) return true;
       if (this.isCalculatingDelivery) return true;
       if (this.deliveryFeeError) return true;
       if (!this.deliveryFeeResult?.isAvailable) return true;
     }
     return false;
+  }
+
+  // --- Qabul qilish (yetkazish / olib ketish) va yetkazishda to'lov usuli ---
+
+  readonly fulfilmentOptions: ChoiceTile[] = [
+    { value: 'delivery', title: 'Yetkazish', hint: 'Manzilingizga', icon: ICONS.truck },
+    { value: 'pickup', title: 'Olib ketish', hint: 'Filialdan', icon: ICONS.store }
+  ];
+
+  readonly paymentOptions: ChoiceTile[] = [
+    { value: 'cash_delivery', title: 'Naqd', hint: 'Kuryerga', icon: ICONS.cash },
+    { value: 'card', title: 'Karta', hint: 'Chek yuklab', icon: ICONS.card }
+  ];
+
+  /** Olib ketishdan yetkazishga qaytganda oldingi to'lov tanlovi saqlanib qoladi. */
+  private deliveryPayment: CheckoutMode = 'cash_delivery';
+
+  get isDelivery(): boolean {
+    return this.checkoutMode !== 'pickup';
+  }
+
+  selectFulfilment(value: string): void {
+    this.checkoutMode = value === 'pickup' ? 'pickup' : this.deliveryPayment;
+  }
+
+  selectPayment(value: string): void {
+    this.deliveryPayment = value === 'card' ? 'card' : 'cash_delivery';
+    this.checkoutMode = this.deliveryPayment;
   }
 
   // --- Faqat ko'rinish uchun yordamchilar (buyurtma mantig'iga tegmaydi) ---
@@ -446,7 +475,7 @@ export class CartViewComponent implements OnInit, OnDestroy {
   }
 
   get deliveryState(): 'free' | 'paid' | 'calculating' | 'error' | 'unknown' {
-    if (this.checkoutMode !== 'cash_delivery') return 'free';
+    if (!this.isDelivery) return 'free';
     if (!this.deliveryLocation) return 'unknown';
     if (this.isCalculatingDelivery) return 'calculating';
     if (this.deliveryFeeError) return 'error';
@@ -465,14 +494,11 @@ export class CartViewComponent implements OnInit, OnDestroy {
       return { step: 'order', label: 'Yuborilmoqda...', busy: true };
     }
     // Miqdor serverda saqlanguncha eski summa bilan buyurtma berilmasin
-    if (this.checkoutMode === 'cash_delivery' && this.deliveryLocation && (this.updatingProductId !== null || this.removingProductId !== null)) {
+    if (this.isDelivery && this.deliveryLocation && (this.updatingProductId !== null || this.removingProductId !== null)) {
       return { step: 'fee', label: 'Hisoblanmoqda...', busy: true };
     }
     if (!this.isCheckoutDisabled) {
       return { step: 'order', label: 'Buyurtma berish', busy: false };
-    }
-    if (this.checkoutMode === 'card') {
-      return { step: 'receipt', label: 'Chekni yuklash', busy: false };
     }
     if (!this.deliveryLocation) {
       return { step: 'address', label: 'Manzilni tanlash', busy: false };
@@ -483,7 +509,10 @@ export class CartViewComponent implements OnInit, OnDestroy {
     if (this.deliveryFeeError) {
       return { step: 'address', label: "Manzilni o'zgartirish", busy: false };
     }
-    return { step: 'fee', label: 'Narxni hisoblash', busy: false };
+    if (!this.deliveryFeeResult?.isAvailable) {
+      return { step: 'fee', label: 'Narxni hisoblash', busy: false };
+    }
+    return { step: 'receipt', label: 'Chekni yuklash', busy: false };
   }
 
   runOrderAction(): void {
@@ -650,7 +679,7 @@ export class CartViewComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (mode === 'cash_delivery') {
+    if (mode !== 'pickup') {
       if (!this.deliveryLocation) {
         this.notification.warning("Iltimos, xaritadan yetkazib berish manzilini tanlang!");
         this.openLocationPicker();
@@ -677,7 +706,7 @@ export class CartViewComponent implements OnInit, OnDestroy {
     const note = parts.length > 0 ? parts.join(' | ') : undefined;
 
     const orderDto: CreateOrderDto | undefined =
-      mode === 'cash_delivery' && this.deliveryLocation
+      mode !== 'pickup' && this.deliveryLocation
         ? {
             deliveryAddress: this.deliveryLocation.address,
             deliveryLatitude: this.deliveryLocation.latitude,

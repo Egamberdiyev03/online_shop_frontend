@@ -10,7 +10,8 @@ import { CommonModule } from '@angular/common';
     <div class="step">
       <span class="num" aria-hidden="true">1</span>
       <div class="content">
-        <p>Summani shu kartaga o'tkazing (HUMO / UZCARD)</p>
+        <p *ngIf="amount !== null; else amountPending"><b>{{ amount | number:'1.0-0' }} so'm</b>ni shu kartaga o'tkazing (HUMO / UZCARD)</p>
+        <ng-template #amountPending><p>To'lanadigan aniq summa yetkazish manzili tanlangach chiqadi</p></ng-template>
         <div class="card-row">
           <strong>9860 3501 2345 6789</strong>
           <button type="button" class="link" aria-label="Karta raqamini nusxalash" (click)="copyCard.emit('9860350123456789')">Nusxalash</button>
@@ -70,6 +71,9 @@ import { CommonModule } from '@angular/common';
       margin-bottom: 0.5rem;
       font-size: 0.875rem;
       color: var(--text-muted);
+    }
+    p b {
+      color: var(--text-main);
     }
     .card-row,
     .file {
@@ -132,6 +136,8 @@ import { CommonModule } from '@angular/common';
 export class CardPaymentComponent {
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
+  /** Yetkazish bilan birga to'lanadigan summa; hali noma'lum bo'lsa null */
+  @Input() amount: number | null = null;
   @Input() file: File | null = null;
   @Input() preview: string | null = null;
   @Output() copyCard = new EventEmitter<string>();

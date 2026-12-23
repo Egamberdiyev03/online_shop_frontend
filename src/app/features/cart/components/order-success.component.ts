@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CheckoutMode } from './checkout-method-picker.component';
+import { CheckoutMode } from './checkout-mode';
 
 /** Buyurtma qabul qilingach chiqadigan oyna. */
 @Component({
@@ -70,7 +70,7 @@ export class OrderSuccessComponent {
 
   readonly messages: Record<CheckoutMode, string> = {
     cash_delivery: "Pulni buyurtma yetkazilganda kuryerga naqd topshirasiz.",
-    card: "Chekingiz yuborildi, admin tasdiqlashi kutilmoqda.",
-    pickup: "Buyurtmani filialdan olib ketasiz, to'lov ham filialda."
+    card: "Chekingiz yuborildi. Admin tasdiqlagach, buyurtma manzilingizga yetkaziladi.",
+    pickup: "Buyurtmani filialdan olib ketasiz va o'sha yerda naqd yoki plastik karta bilan to'laysiz."
   };
 }

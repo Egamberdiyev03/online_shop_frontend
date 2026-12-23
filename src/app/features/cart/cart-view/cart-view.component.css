@@ -1,0 +1,248 @@
+:host {
+  display: block;
+}
+
+/* Oynalar (position: fixed) konteynerdan tashqarida turishi kerak */
+.cart-body {
+  container: cart / inline-size;
+}
+
+.cart-page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1rem 0.75rem 0;
+  color: var(--text-main);
+}
+
+h1 {
+  margin-bottom: 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+h2 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* Telefon: bitta ustun. .side shaffof, shuning uchun order-bar butun sahifa bo'ylab yopishib turadi */
+.layout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.main {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.side {
+  display: contents;
+}
+app-order-bar {
+  position: sticky;
+  bottom: calc(var(--bottom-nav-height) + var(--safe-bottom));
+  z-index: 10;
+  margin-inline: -0.75rem;
+}
+
+.panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+app-cart-item + app-cart-item {
+  border-top: 1px solid var(--border);
+}
+
+.checkout {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1rem 0.875rem;
+  min-width: 0;
+}
+.block {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.hint {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.address {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  min-height: 56px;
+  padding: 0.5rem 0.875rem;
+  text-align: left;
+  color: var(--text-main);
+  background: var(--bg-subtle);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-lg);
+}
+.address.empty {
+  background: transparent;
+  border: 1.5px dashed var(--primary);
+}
+.address svg {
+  flex: none;
+  color: var(--primary-text);
+}
+.address-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.address-action {
+  flex: none;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--primary-text);
+}
+
+.note-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.note-label span {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.form-control {
+  min-height: 48px;
+  background: var(--bg-input);
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.875rem;
+  font-size: 0.8125rem;
+  border-radius: var(--radius-lg);
+}
+.notice.danger {
+  color: var(--danger-text);
+  background: var(--danger-bg);
+}
+.notice span {
+  flex: 1;
+}
+.notice button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 0.625rem;
+  font-weight: 700;
+  color: inherit;
+  text-decoration: underline;
+}
+
+.summary {
+  padding: 1rem 0.875rem;
+}
+dl {
+  margin-top: 0.75rem;
+}
+dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.25rem 0;
+  font-size: 0.875rem;
+}
+dt {
+  color: var(--text-muted);
+}
+dd {
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+dd .muted {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+dd .free {
+  color: var(--success-text);
+}
+dd .bad {
+  color: var(--danger-text);
+}
+dl .grand {
+  margin-top: 0.5rem;
+  padding-top: 0.75rem;
+  font-size: 1rem;
+  border-top: 1px solid var(--border);
+}
+.grand dt,
+.grand dd {
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+/* Oynalar */
+.modal-overlay {
+  z-index: 1050;
+}
+.modal-content {
+  max-width: 550px;
+  background: var(--bg-card);
+}
+.location-modal {
+  max-width: 600px;
+}
+.map-head {
+  padding: 1rem;
+}
+.map-head p {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+.map {
+  height: 300px;
+}
+.map-actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.5rem;
+  padding: 0.875rem;
+  padding-bottom: calc(0.875rem + var(--safe-bottom));
+}
+
+/* Keng ekran: xulosa va tugma yon tomonda */
+@container cart (min-width: 760px) {
+  .cart-page {
+    padding: 1.5rem;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .side {
+    display: grid;
+    gap: 0.75rem;
+    position: sticky;
+    top: calc(var(--app-header-height, 64px) + 1rem);
+  }
+  app-order-bar {
+    position: static;
+    margin-inline: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+  .checkout,
+  .summary {
+    padding: 1.25rem;
+  }
+}

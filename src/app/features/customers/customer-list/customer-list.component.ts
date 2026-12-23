@@ -88,13 +88,15 @@ const ROLE_LABELS: Record<string, string> = {
             <div class="c-avatar">{{ c.name.charAt(0).toUpperCase() }}</div>
             <div class="c-title">
               <h3 class="c-name">{{ c.name }}</h3>
-              <span class="c-id">ID: #{{ c.id }}</span>
+              <div class="c-meta">
+                <span class="c-id">ID: #{{ c.id }}</span>
+                <span
+                  *ngIf="c.role"
+                  class="c-role"
+                  [class.c-role-staff]="c.role !== 'Customer'"
+                >{{ roleLabel(c.role) }}</span>
+              </div>
             </div>
-            <span
-              *ngIf="c.role"
-              class="c-role"
-              [class.c-role-staff]="c.role !== 'Customer'"
-            >{{ roleLabel(c.role) }}</span>
           </div>
 
           <div class="c-info-list">
@@ -211,10 +213,15 @@ const ROLE_LABELS: Record<string, string> = {
       min-width: 0;
       overflow-wrap: anywhere;
     }
+    .c-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.25rem;
+    }
     .c-role {
-      flex-shrink: 0;
-      align-self: flex-start;
-      padding: 0.25rem 0.6rem;
+      padding: 0.15rem 0.6rem;
       border-radius: 999px;
       border: 1px solid var(--border);
       color: var(--text-muted);

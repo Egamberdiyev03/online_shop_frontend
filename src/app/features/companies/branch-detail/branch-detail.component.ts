@@ -115,7 +115,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
             icon="📦"
             [value]="products.length"
             unit="ta"
-            [growth]="12"
+            [growth]="null"
             timeframe="ombor qoldig'i"
             theme="blue"
             [isClickable]="true"
@@ -127,8 +127,8 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
             icon="📋"
             [value]="branchOrdersCount !== null ? branchOrdersCount : 0"
             unit="ta"
-            [growth]="8"
-            timeframe="oxirgi haftada"
+            [growth]="null"
+            timeframe="jami buyurtmalar"
             theme="purple"
             [isClickable]="true"
             (click)="setTab('analytics')"
@@ -139,8 +139,8 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
             icon="💰"
             [value]="formattedBranchRevenue"
             [unit]="revenueUnit"
-            [growth]="23"
-            timeframe="ushbu oyda"
+            [growth]="null"
+            timeframe="jami tushum"
             theme="emerald"
             [isClickable]="true"
             (click)="setTab('analytics')"
@@ -151,7 +151,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
             icon="👥"
             [value]="branchUsersTotal || branchUsers.length"
             unit="nafar"
-            [growth]="0"
+            [growth]="null"
             timeframe="biriktirilgan"
             theme="amber"
             [isClickable]="true"
@@ -311,7 +311,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
           <div *ngIf="isProductsLoading" class="tab-loading">Mahsulotlar yuklanmoqda...</div>
 
           <div class="table-responsive" *ngIf="!isProductsLoading && filteredProducts.length > 0">
-            <table class="table custom-table">
+            <table class="table custom-table cards-table">
               <thead>
                 <tr>
                   <th>ID</th>
@@ -330,24 +330,24 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
                   [class.out-of-stock-row]="p.quantity <= 0"
                   [class.low-stock-row]="p.quantity >= 10 && p.quantity <= 20"
                 >
-                  <td class="fw-bold">#{{ p.id }}</td>
-                  <td class="prod-name-cell">
+                  <td class="fw-bold" data-label="ID">#{{ p.id }}</td>
+                  <td class="prod-name-cell card-title">
                     <span class="prod-name-text">{{ p.name }}</span>
                   </td>
-                  <td>
+                  <td data-label="Holati">
                     <span class="status-indicator-pill" [ngClass]="getStatusPillClass(p.quantity)">
                       <span class="indicator-dot" [ngClass]="getStatusDotClass(p.quantity)"></span>
                       <span>{{ getStatusLabel(p.quantity) }}</span>
                     </span>
                   </td>
-                  <td class="fw-bold price-cell">{{ p.price | number:'1.0-0' }} soʻm</td>
-                  <td>
+                  <td class="fw-bold price-cell" data-label="Narxi">{{ p.price | number:'1.0-0' }} soʻm</td>
+                  <td data-label="Qoldiq">
                     <span class="stock-badge" [ngClass]="getStockBadgeClass(p.quantity)">
                       {{ p.quantity > 0 ? (p.quantity + ' dona') : 'Tugagan (0)' }}
                     </span>
                   </td>
-                  <td class="date-cell">{{ p.createdAt ? (p.createdAt | date:'dd.MM.yyyy') : '—' }}</td>
-                  <td class="text-right">
+                  <td class="date-cell" data-label="Sana">{{ p.createdAt ? (p.createdAt | date:'dd.MM.yyyy') : '—' }}</td>
+                  <td class="text-right card-actions">
                     <a [routerLink]="['/products', p.id]" class="btn btn-outline-primary btn-xs">
                       👁️ Koʻrish
                     </a>
@@ -387,7 +387,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
           <div *ngIf="isUsersLoading" class="tab-loading">Xodimlar yuklanmoqda...</div>
 
           <div class="table-responsive" *ngIf="!isUsersLoading && branchUsers.length > 0">
-            <table class="table custom-table">
+            <table class="table custom-table cards-table">
               <thead>
                 <tr>
                   <th>ID</th>
@@ -400,16 +400,16 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
               </thead>
               <tbody>
                 <tr *ngFor="let u of branchUsers">
-                  <td class="fw-bold">#{{ u.id }}</td>
-                  <td class="fw-bold user-name-cell">{{ u.name }}</td>
-                  <td>{{ u.email }}</td>
-                  <td>{{ u.phoneNumber || 'Kiritilmagan' }}</td>
-                  <td>
+                  <td class="fw-bold" data-label="ID">#{{ u.id }}</td>
+                  <td class="fw-bold user-name-cell card-title">{{ u.name }}</td>
+                  <td data-label="Email">{{ u.email }}</td>
+                  <td data-label="Telefon">{{ u.phoneNumber || 'Kiritilmagan' }}</td>
+                  <td data-label="Roli">
                     <span class="role-pill" [class.manager]="u.role === 'BranchManager'">
                       {{ u.role === 'BranchManager' ? '🏬 Filial Mudiri' : (u.role || 'Xodim') }}
                     </span>
                   </td>
-                  <td *ngIf="authState.isAdminMode()" class="text-right">
+                  <td *ngIf="authState.isAdminMode()" class="text-right card-actions">
                     <button class="btn btn-danger btn-xs" (click)="removeManager(u)" title="Mudir vazifasidan ozod qilish">
                       ❌ Vazifadan olish
                     </button>
@@ -453,6 +453,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
               title="Buyurtmalar Holati"
               subtitle="Filial buyurtmalarining holat bo'yicha taqsimoti"
               [donutSlices]="branchOrderStatusSlices"
+              [donutTotal]="branchOrders.length"
             ></app-chart-card>
 
             <app-chart-card
@@ -468,6 +469,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
               title="Kategoriyalar Ulushi"
               subtitle="Filial omboridagi tovarlarning kategoriyalar bo'yicha ulushi"
               [donutSlices]="branchCategorySlices"
+              [donutTotal]="products.length"
             ></app-chart-card>
           </div>
         </div>
@@ -1225,20 +1227,18 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
     .dot-gray { background: #94a3b8; }
 
     /* Inventory Table Row Highlights */
-    .critical-stock-row td {
-      background: rgba(239, 68, 68, 0.04) !important;
-    }
     .critical-stock-row {
+      background: rgba(239, 68, 68, 0.04) !important;
       border-left: 3px solid #ef4444;
     }
-    .low-stock-row td {
-      background: rgba(245, 158, 11, 0.03) !important;
-    }
     .low-stock-row {
+      background: rgba(245, 158, 11, 0.03) !important;
       border-left: 3px solid #f59e0b;
     }
+    .out-of-stock-row {
+      background: rgba(100, 116, 139, 0.06) !important;
+    }
     .out-of-stock-row td {
-      background: rgba(100, 116, 139, 0.04) !important;
       opacity: 0.8;
     }
 
@@ -2071,30 +2071,34 @@ export class BranchDetailComponent implements OnInit {
     const total = this.branchOrders.length || 1;
     const pending = this.branchOrders.filter(o => o.status === OrderStatus.Pending).length;
     const confirmed = this.branchOrders.filter(o => o.status === OrderStatus.Confirmed).length;
+    const assigned = this.branchOrders.filter(o => o.status === OrderStatus.AssignedToCourier).length;
     const shipped = this.branchOrders.filter(o => o.status === OrderStatus.Shipped).length;
     const delivered = this.branchOrders.filter(o => o.status === OrderStatus.Delivered).length;
     const cancelled = this.branchOrders.filter(o => o.status === OrderStatus.Cancelled).length;
+    const failed = this.branchOrders.filter(o => o.status === OrderStatus.DeliveryFailed).length;
 
     return [
       { label: 'Kutilmoqda', value: pending, percent: Math.round((pending / total) * 100), color: '#f59e0b' },
       { label: 'Tasdiqlangan', value: confirmed, percent: Math.round((confirmed / total) * 100), color: '#3b82f6' },
+      ...(assigned > 0 ? [{ label: 'Kuryerda', value: assigned, percent: Math.round((assigned / total) * 100), color: '#6366f1' }] : []),
       { label: "Jo'natilgan", value: shipped, percent: Math.round((shipped / total) * 100), color: '#8b5cf6' },
       { label: 'Yetkazilgan', value: delivered, percent: Math.round((delivered / total) * 100), color: '#10b981' },
-      { label: 'Bekor qilingan', value: cancelled, percent: Math.round((cancelled / total) * 100), color: '#ef4444' }
+      { label: 'Bekor qilingan', value: cancelled, percent: Math.round((cancelled / total) * 100), color: '#ef4444' },
+      ...(failed > 0 ? [{ label: "Yetkazib bo'lmadi", value: failed, percent: Math.round((failed / total) * 100), color: '#dc2626' }] : [])
     ];
   }
 
+  /** Oxirgi 7 kun, buyurtmalarning haqiqiy sanasi bo'yicha */
   get branchRevenueBarData(): BarDataPoint[] {
-    const days = ['Dush', 'Sesh', 'Chor', 'Pay', 'Jum', 'Shan', 'Yak'];
-    const total = this.branchRevenue || 12500000;
-    const weights = [0.12, 0.15, 0.18, 0.10, 0.22, 0.14, 0.09];
-    return days.map((day, idx) => {
-      const val = Math.round(total * weights[idx]);
-      return {
-        label: day,
-        value: val,
-        formattedValue: (val / 1_000_000).toFixed(1) + ' mln'
-      };
+    const dayNames = ['Yak', 'Dush', 'Sesh', 'Chor', 'Pay', 'Jum', 'Shan'];
+
+    return [6, 5, 4, 3, 2, 1, 0].map(daysAgo => {
+      const day = new Date();
+      day.setDate(day.getDate() - daysAgo);
+      const value = this.branchOrders
+        .filter(o => o.createdAt && new Date(o.createdAt).toDateString() === day.toDateString())
+        .reduce((sum, o) => sum + (o.totalPrice || 0), 0);
+      return { label: dayNames[day.getDay()], value, formattedValue: `${value.toLocaleString()} so'm` };
     });
   }
 

@@ -64,7 +64,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
 
       <!-- Categories Table (Matching UI Spec Table) -->
       <div class="card table-card" *ngIf="!isLoading && filteredCategories.length > 0">
-        <table class="data-table">
+        <table class="data-table cards-table">
           <thead>
             <tr>
               <th>ID</th>
@@ -76,18 +76,18 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
           </thead>
           <tbody>
             <tr *ngFor="let cat of filteredCategories">
-              <td class="cat-id">#{{ cat.id }}</td>
-              <td class="cat-title">
+              <td class="cat-id" data-label="ID">#{{ cat.id }}</td>
+              <td class="cat-title card-title">
                 <span class="title-text">{{ cat.title }}</span>
               </td>
-              <td class="cat-desc">{{ cat.description || '—' }}</td>
-              <td>
+              <td class="cat-desc" data-label="Tavsif">{{ cat.description || '—' }}</td>
+              <td data-label="Holat">
                 <span class="status-pill" [class.status-active]="cat.isActive" [class.status-inactive]="!cat.isActive">
                   <span class="status-dot"></span>
                   {{ cat.isActive ? 'Faol' : 'Faol emas' }}
                 </span>
               </td>
-              <td class="text-right actions-cell">
+              <td class="text-right actions-cell card-actions">
                 <button class="btn btn-secondary btn-sm" (click)="openEditModal(cat)" title="Tahrirlash">
                   ✏️ Tahrirlash
                 </button>

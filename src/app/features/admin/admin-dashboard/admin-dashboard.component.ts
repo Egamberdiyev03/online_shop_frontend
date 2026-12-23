@@ -134,7 +134,7 @@ export interface TopProductItem {
       <div class="widgets-grid">
         <!-- Low Stock Widget -->
         <div class="widget-col">
-          <app-low-stock-widget [items]="lowStockProducts"></app-low-stock-widget>
+          <app-low-stock-widget [items]="lowStockProducts" [state]="lowStockState"></app-low-stock-widget>
         </div>
 
         <!-- Top Selling Products Widget -->
@@ -184,7 +184,7 @@ export interface TopProductItem {
           </div>
 
           <div class="table-responsive">
-            <table class="dash-table">
+            <table class="dash-table cards-table">
               <thead>
                 <tr>
                   <th>ID</th>
@@ -196,13 +196,13 @@ export interface TopProductItem {
               </thead>
               <tbody>
                 <tr *ngFor="let order of recentOrders">
-                  <td class="order-id-cell">#{{ order.id }}</td>
-                  <td class="customer-cell">Mijoz #{{ order.customerId }}</td>
-                  <td class="price-cell">{{ order.totalPrice | number:'1.0-0' }} so'm</td>
-                  <td>
+                  <td class="order-id-cell card-title">#{{ order.id }}</td>
+                  <td class="customer-cell" data-label="Mijoz">Mijoz #{{ order.customerId }}</td>
+                  <td class="price-cell" data-label="Summa">{{ order.totalPrice | number:'1.0-0' }} so'm</td>
+                  <td data-label="Holat">
                     <app-status-badge [status]="order.status" [showIcon]="true"></app-status-badge>
                   </td>
-                  <td class="text-right">
+                  <td class="text-right card-actions">
                     <a [routerLink]="['/orders']" [queryParams]="{ orderId: order.id }" class="table-action-btn" title="Ko'rish">
                       👁️ Ko'rish
                     </a>
@@ -226,6 +226,24 @@ export interface TopProductItem {
               <div class="item-text">
                 <span class="item-head">Kompaniyalar & Filiallar</span>
                 <span class="item-sub">Kompaniyalar va filiallar boshqaruvi</span>
+              </div>
+              <span class="item-arrow">&rarr;</span>
+            </a>
+
+            <!-- Kategoriyalar va mijozlar (SuperAdmin): telefonda boshqa havolasi yo'q -->
+            <a *ngIf="authState.isSuperAdmin()" routerLink="/categories" class="action-item">
+              <span class="item-icon">🏷️</span>
+              <div class="item-text">
+                <span class="item-head">Kategoriyalar</span>
+                <span class="item-sub">Mahsulot kategoriyalari boshqaruvi</span>
+              </div>
+              <span class="item-arrow">&rarr;</span>
+            </a>
+            <a *ngIf="authState.isSuperAdmin()" routerLink="/customers" class="action-item">
+              <span class="item-icon">👥</span>
+              <div class="item-text">
+                <span class="item-head">Mijozlar</span>
+                <span class="item-sub">Foydalanuvchilar ro'yxati va rollari</span>
               </div>
               <span class="item-arrow">&rarr;</span>
             </a>
@@ -838,6 +856,7 @@ export class AdminDashboardComponent implements OnInit {
   recentOrders: Order[] = [];
   allOrders: Order[] = [];
   lowStockProducts: LowStockItemDto[] = [];
+  lowStockState: 'loading' | 'ready' | 'error' = 'loading';
   topProducts: TopProductItem[] = [];
 
   donutSlices: DonutSlice[] = [];
@@ -948,7 +967,7 @@ export class AdminDashboardComponent implements OnInit {
         this.extractLowStockProducts(list);
         if (this.allOrders.length > 0) this.calculateTopProducts(this.allOrders);
       },
-      error: () => {}
+      error: () => (this.lowStockState = 'error')
     });
 
     this.companyService.getAllCompanies().subscribe({
@@ -979,7 +998,7 @@ export class AdminDashboardComponent implements OnInit {
             this.extractLowStockProducts(companyProducts);
             if (this.allOrders.length > 0) this.calculateTopProducts(this.allOrders);
           },
-          error: () => {}
+          error: () => (this.lowStockState = 'error')
         });
 
         this.orderService.getAll().subscribe({
@@ -990,7 +1009,7 @@ export class AdminDashboardComponent implements OnInit {
           error: () => {}
         });
       },
-      error: () => {}
+      error: () => (this.lowStockState = 'error')
     });
   }
 
@@ -1015,7 +1034,7 @@ export class AdminDashboardComponent implements OnInit {
         this.extractLowStockProducts(list);
         if (this.allOrders.length > 0) this.calculateTopProducts(this.allOrders);
       },
-      error: () => {}
+      error: () => (this.lowStockState = 'error')
     });
 
     this.orderService.getOrdersByBranchId(branchId).subscribe({
@@ -1038,12 +1057,12 @@ export class AdminDashboardComponent implements OnInit {
         name: p.name,
         quantity: p.quantity,
         price: p.price,
-        branchName: p.companyBranchId ? `Filial #${p.companyBranchId}` : undefined
+        categoryName: p.categoryTitle,
+        branchName: p.branchName || (p.companyBranchId ? `Filial #${p.companyBranchId}` : undefined)
       }));
 
-    if (low.length > 0) {
-      this.lowStockProducts = low.slice(0, 5);
-    }
+    this.lowStockProducts = low.slice(0, 5);
+    this.lowStockState = 'ready';
   }
 
   private processOrders(orders: Order[]): void {

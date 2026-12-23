@@ -239,7 +239,7 @@ import { PaymentStatusBadgeComponent } from '../../../shared/components/payment-
 
         <!-- Payments Table -->
         <div class="table-responsive" *ngIf="!isLoading && !hasError && payments.length > 0">
-          <table class="payments-table">
+          <table class="payments-table cards-table">
             <thead>
               <tr>
                 <th class="th-id">To‘lov ID</th>
@@ -264,19 +264,19 @@ import { PaymentStatusBadgeComponent } from '../../../shared/components/payment-
                 title="Tafsilotlarni ko'rish uchun bosing"
               >
                 <!-- To'lov ID -->
-                <td class="td-id">
+                <td class="td-id" data-label="To‘lov ID">
                   <span class="id-badge">#{{ p.id }}</span>
                 </td>
 
                 <!-- Buyurtma -->
-                <td class="td-order" (click)="$event.stopPropagation()">
+                <td class="td-order" data-label="Buyurtma" (click)="$event.stopPropagation()">
                   <a [routerLink]="['/orders']" [queryParams]="{ orderId: p.orderId }" class="order-link" title="Buyurtmani ko'rish">
                     #{{ p.orderId }}
                   </a>
                 </td>
 
                 <!-- Mijoz -->
-                <td class="td-customer">
+                <td class="td-customer" data-label="Mijoz">
                   <div class="customer-info-box">
                     <span class="cust-name">{{ p.customerName || 'Mijoz #' + p.customerId }}</span>
                     <span class="cust-phone" *ngIf="p.customerPhone">{{ p.customerPhone }}</span>
@@ -284,7 +284,7 @@ import { PaymentStatusBadgeComponent } from '../../../shared/components/payment-
                 </td>
 
                 <!-- Filial -->
-                <td class="td-branch">
+                <td class="td-branch" data-label="Filial">
                   <div class="branch-info-box">
                     <span class="branch-name">{{ p.branchName || 'Filial #' + p.branchId }}</span>
                     <span class="company-name" *ngIf="p.companyName">{{ p.companyName }}</span>
@@ -292,18 +292,18 @@ import { PaymentStatusBadgeComponent } from '../../../shared/components/payment-
                 </td>
 
                 <!-- Summa -->
-                <td class="td-amount">
+                <td class="td-amount" data-label="Summa">
                   <span class="amount-val">{{ p.amount | number:'1.0-0' }}</span>
                   <span class="amount-cur">so‘m</span>
                 </td>
 
                 <!-- Holat -->
-                <td class="td-status">
+                <td class="td-status" data-label="Holat">
                   <app-payment-status-badge [status]="p.status"></app-payment-status-badge>
                 </td>
 
                 <!-- Sana -->
-                <td class="td-date">
+                <td class="td-date" data-label="Sana">
                   <div class="date-box" *ngIf="isValidDate(p.createdAt); else invalidCreatedDate">
                     <span class="date-main">{{ p.createdAt | date:'dd.MM.yyyy' }}</span>
                     <span class="date-time">{{ p.createdAt | date:'HH:mm' }}</span>
@@ -314,7 +314,7 @@ import { PaymentStatusBadgeComponent } from '../../../shared/components/payment-
                 </td>
 
                 <!-- Amallar -->
-                <td class="td-actions text-end" (click)="$event.stopPropagation()">
+                <td class="td-actions text-end card-actions" (click)="$event.stopPropagation()">
                   <div class="actions-btn-group">
                     <!-- Ko'rish (Tafsilot) -->
                     <button 
@@ -1029,7 +1029,7 @@ import { PaymentStatusBadgeComponent } from '../../../shared/components/payment-
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 1000;
+      z-index: 1050;
       padding: 1rem;
     }
     .modal-content {

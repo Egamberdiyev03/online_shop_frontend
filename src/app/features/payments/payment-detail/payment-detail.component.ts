@@ -6,6 +6,7 @@ import { PaymentService } from '../../../core/services/payment.service';
 import { AuthStateService } from '../../../core/services/auth-state.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { PaymentDetails, PaymentStatus, isValidDisplayDate } from '../../../core/models/payment.model';
+import { isPaidAtBranch } from '../../../core/utils/pickup.utils';
 import { OrderStatus } from '../../../core/models/order.model';
 import { PaymentStatusBadgeComponent } from '../../../shared/components/payment-status-badge/payment-status-badge.component';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
@@ -106,6 +107,11 @@ export class PaymentDetailComponent implements OnInit {
     return address && note === `Manzil: ${address}` ? '' : note;
   }
 
+  /** Olib ketish: pul filialda to'lanadi, kuryer qatnashmaydi */
+  get paidAtBranch(): boolean {
+    return isPaidAtBranch(this.payment, this.payment?.order);
+  }
+
   get branchDetails(): string {
     const branch = this.payment?.branch;
     return [branch?.companyName, branch?.address].filter(Boolean).join(' · ');
@@ -119,6 +125,7 @@ export class PaymentDetailComponent implements OnInit {
   }
 
   getPaymentMethodText(method?: string): string {
+    if (this.paidAtBranch) return 'Filialda to‘lash (naqd yoki karta)';
     if (!method) return 'Karta orqali o‘tkazma';
     if (method.toLowerCase().includes('cash')) return 'Naqd to‘lov';
     if (method.toLowerCase().includes('card')) return 'Karta orqali o‘tkazma';

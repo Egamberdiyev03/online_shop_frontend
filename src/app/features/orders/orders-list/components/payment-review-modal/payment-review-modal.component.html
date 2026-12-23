@@ -40,7 +40,7 @@
           <dd>{{ vm.adminReviewPayment?.transactionNote }}</dd>
         </div>
         <div *ngIf="vm.adminReviewPayment">
-          <dt>Chek yuborilgan vaqt</dt>
+          <dt>{{ paidAtBranch ? 'Buyurtma berilgan vaqt' : 'Chek yuborilgan vaqt' }}</dt>
           <dd>{{ vm.formatPaymentDate(vm.adminReviewPayment.createdAt, vm.adminReviewOrder.createdAt) }}</dd>
         </div>
         <div *ngIf="vm.adminReviewPayment?.confirmedAt">
@@ -52,6 +52,11 @@
           <dd class="danger">{{ vm.adminReviewPayment?.rejectionReason }}</dd>
         </div>
       </dl>
+
+      <!-- Olib ketish: pulni xodim filialda oladi -->
+      <div class="hint" *ngIf="paidAtBranch && vm.isPaymentPending(vm.adminReviewPayment!)">
+        Mijoz filialga kelib to‘lagach, naqd pulni yoki terminal to‘lovini qabul qilib tasdiqlang.
+      </div>
 
       <!-- Chek yuklangan -->
       <div class="field" *ngIf="vm.adminReviewPayment?.chekUrl">
@@ -120,8 +125,8 @@
     </div>
 
     <div class="modal-footer">
-      <!-- Karta to'lovi kutilmoqda: rad etish yoki tasdiqlash (Cash uchun yashirin) -->
-      <ng-container *ngIf="vm.adminReviewPayment && vm.isPaymentPending(vm.adminReviewPayment) && vm.adminReviewPayment.paymentMethod !== 'Cash'; else closeOnly">
+      <!-- Karta to'lovi kutilmoqda: rad etish yoki tasdiqlash (kuryer yig'adigan naqd pul uchun yashirin) -->
+      <ng-container *ngIf="vm.adminReviewPayment && vm.isPaymentPending(vm.adminReviewPayment) && (vm.adminReviewPayment.paymentMethod !== 'Cash' || paidAtBranch); else closeOnly">
         @if (vm.showRejectReasonInput) {
           <button type="button" class="btn btn-secondary" (click)="vm.cancelRejectMode()" [disabled]="vm.isAdminProcessingPayment">
             Orqaga
@@ -136,9 +141,15 @@
             {{ vm.isAdminProcessingPayment ? 'Bajarilmoqda...' : 'Rad etishni tasdiqlash' }}
           </button>
         } @else {
-          <button type="button" class="btn btn-secondary reject-btn" (click)="vm.startRejectMode()" [disabled]="vm.isAdminProcessingPayment">
-            Rad etish
-          </button>
+          @if (paidAtBranch) {
+            <button type="button" class="btn btn-secondary" (click)="vm.closeAdminPaymentModal()" [disabled]="vm.isAdminProcessingPayment">
+              Yopish
+            </button>
+          } @else {
+            <button type="button" class="btn btn-secondary reject-btn" (click)="vm.startRejectMode()" [disabled]="vm.isAdminProcessingPayment">
+              Rad etish
+            </button>
+          }
           <button
             type="button"
             class="btn btn-success"
@@ -146,7 +157,7 @@
             [disabled]="vm.isAdminProcessingPayment"
             [attr.aria-busy]="vm.isAdminProcessingPayment"
           >
-            {{ vm.isAdminProcessingPayment ? 'Tasdiqlanmoqda...' : 'To‘lovni tasdiqlash' }}
+            {{ vm.isAdminProcessingPayment ? 'Tasdiqlanmoqda...' : (paidAtBranch ? 'To‘lov olindi' : 'To‘lovni tasdiqlash') }}
           </button>
         }
       </ng-container>

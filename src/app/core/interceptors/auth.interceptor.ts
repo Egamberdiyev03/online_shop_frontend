@@ -107,9 +107,21 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     !req.context.get(RETRIED_WITH_REFRESH)
   ) {
     const staleToken = authState.token();
-    return from(tokenRefresh.refreshSingleFlight(staleToken)).pipe(
-      switchMap(freshToken => next(cloneWithBearer(req, freshToken, true))),
-      catchError(err => throwError(() => err))
+    // Vaqtinchalik xatoda (internet, 5xx) ochiq sahifalar va offline kesh ishlayversin deb so'rov eski token
+    // bilan ketadi. Unga 401 kelsa, sessiya o'chib ketmasligi uchun refresh xatosini qaytaramiz.
+    const refreshed = tokenRefresh.refreshSingleFlight(staleToken).then(
+      token => ({ token, refreshErr: null as unknown }),
+      refreshErr => {
+        if (refreshErr?._refreshSessionHandled) throw refreshErr;
+        return { token: staleToken, refreshErr };
+      }
+    );
+    return from(refreshed).pipe(
+      switchMap(({ token, refreshErr }) =>
+        next(cloneWithBearer(req, token, true)).pipe(
+          catchError(err => throwError(() => (refreshErr && err?.status === 401 ? refreshErr : err)))
+        )
+      )
     );
   }
 

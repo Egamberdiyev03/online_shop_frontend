@@ -5,17 +5,13 @@ import { Customer } from '../models/customer.model';
 /**
  * AuthStateService — sessiya va tokenlarni boshqarish.
  *
- * Xavfsizlik qarori (saqlash joyi):
- * - Loyiha sof client-side Angular SPA + Telegram Mini App bo'lib, backend JWT va
- *   bir martalik (rotated) refreshToken'ni JSON body orqali qaytaradi (HttpOnly cookie
- *   endpointlari mavjud emas).
- * - Shu sababli localStorage'dan voz kechib, tokenlar va foydalanuvchi sessiyasi
- *   sessionStorage'da saqlanadi:
- *   1) Brauzer tab/Mini App WebView yopilganda avtomatik tozalanadi (umumiy qurilmalarda
- *      7 kunlik refreshToken doimiy saqlanib qolish xavfini kamaytiradi).
- *   2) Har bir tab alohida izolyatsiyalangan bo'lgani uchun bir martalik (rotation)
- *      refreshToken'ni parallel tablar o'rtasida bexosdan qayta ishlatib qo'yish xavfi yo'q.
- *   3) F5 / sahifa yangilanganda sessiya saqlanib qoladi va Angular guardlari sinxron ishlaydi.
+ * Saqlash joyi:
+ * - Brauzer va o'rnatilgan PWA: localStorage. Ilova yopilib qayta ochilganda ham sessiya
+ *   saqlanadi va refresh token muddati tugaguncha foydalanuvchi qayta login qilmaydi.
+ * - Telegram Mini App: sessionStorage. U yerda har ochilishda initData orqali avtomatik kiriladi,
+ *   doimiy saqlash esa Telegram akkaunti almashtirilganda eski foydalanuvchini qoldirib qo'yardi.
+ * - localStorage barcha tablar uchun umumiy, shuning uchun boshqa tabdagi o'zgarish
+ *   `storage` hodisasi orqali shu tabga ham o'tkaziladi.
  */
 @Injectable({
   providedIn: 'root'
@@ -26,6 +22,20 @@ export class AuthStateService {
   private readonly USER_KEY = 'online_shop_user';
   private readonly CUSTOMER_ID_KEY = 'online_shop_active_customer_id';
   private readonly ADMIN_MODE_KEY = 'online_shop_admin_mode';
+
+  private readonly sessionKeys = [
+    this.TOKEN_KEY,
+    this.REFRESH_TOKEN_KEY,
+    this.USER_KEY,
+    this.CUSTOMER_ID_KEY,
+    this.ADMIN_MODE_KEY
+  ];
+
+  // Signallardan oldin turishi shart: ularning boshlang'ich qiymati shu yerdan o'qiladi
+  private readonly store: Storage | null = this.openStore();
+  // Xotiraga yozib bo'lmasa (masalan, joy tugagan), bo'sh xotirani "chiqib ketilgan" deb tushunmaslik uchun
+  private isPersisted = !!this.readSession(this.REFRESH_TOKEN_KEY);
+  private syncTimer: ReturnType<typeof setTimeout> | null = null;
 
   // Har safar clearSession() chaqirilganda oshiriladi — in-flight refresh logout'ni bekor qilmasligi uchun
   private sessionEpoch = 0;
@@ -103,44 +113,107 @@ export class AuthStateService {
 
   constructor() {
     this.syncSessionOnStartup();
+    this.listenToOtherTabs();
   }
 
   getSessionEpoch(): number {
     return this.sessionEpoch;
   }
 
-  private readSession(key: string): string | null {
-    if (typeof window === 'undefined' || !window.sessionStorage) return null;
+  private openStore(): Storage | null {
+    if (typeof window === 'undefined') return null;
     try {
-      return window.sessionStorage.getItem(key);
+      const isMiniApp =
+        !!(window as any).Telegram?.WebApp?.initData || window.location.hash.includes('tgWebAppData=');
+      if (isMiniApp) return window.sessionStorage;
+
+      this.moveSessionToLocalStorage();
+      return window.localStorage;
     } catch {
       return null;
     }
   }
 
-  private writeSession(key: string, value: string): void {
-    if (typeof window === 'undefined' || !window.sessionStorage) return;
+  /** Oldingi versiyada kirgan foydalanuvchi yangilanishdan keyin chiqib ketmasligi uchun */
+  private moveSessionToLocalStorage(): void {
+    const hasOldSession = !!window.sessionStorage.getItem(this.REFRESH_TOKEN_KEY);
+    const hasNewSession = !!window.localStorage.getItem(this.REFRESH_TOKEN_KEY);
+
+    if (hasOldSession && !hasNewSession) {
+      for (const key of this.sessionKeys) {
+        const value = window.sessionStorage.getItem(key);
+        if (value !== null) window.localStorage.setItem(key, value);
+      }
+    }
+    this.sessionKeys.forEach(key => window.sessionStorage.removeItem(key));
+  }
+
+  private readSession(key: string): string | null {
     try {
-      window.sessionStorage.setItem(key, value);
-    } catch {}
+      return this.store?.getItem(key) ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  private writeSession(key: string, value: string): boolean {
+    try {
+      this.store?.setItem(key, value);
+      return !!this.store;
+    } catch {
+      return false;
+    }
   }
 
   private removeSession(key: string): void {
-    if (typeof window === 'undefined' || !window.sessionStorage) return;
     try {
-      window.sessionStorage.removeItem(key);
+      this.store?.removeItem(key);
     } catch {}
   }
 
-  private clearLegacyLocalAuth(): void {
-    if (typeof window === 'undefined' || !window.localStorage) return;
-    try {
-      window.localStorage.removeItem(this.TOKEN_KEY);
-      window.localStorage.removeItem(this.REFRESH_TOKEN_KEY);
-      window.localStorage.removeItem(this.USER_KEY);
-      window.localStorage.removeItem(this.CUSTOMER_ID_KEY);
-      window.localStorage.removeItem(this.ADMIN_MODE_KEY);
-    } catch {}
+  private listenToOtherTabs(): void {
+    if (typeof window === 'undefined') return;
+    window.addEventListener('storage', event => {
+      if (event.storageArea !== this.store) return;
+      if (event.key !== null && !this.sessionKeys.includes(event.key)) return;
+      // Kalitlar ketma-ket yoziladi, hammasi yozilib bo'lgach bir marta o'qiymiz
+      if (this.syncTimer) clearTimeout(this.syncTimer);
+      this.syncTimer = setTimeout(() => this.syncFromStorage(), 100);
+    });
+  }
+
+  /**
+   * Boshqa tab saqlagan yangi tokenlarni shu tabga oladi.
+   * Boshqa tabda chiqilgan yoki akkaunt almashgan bo'lsa, sessionEpoch oshadi va sahifa qayta
+   * yuklanadi: eski foydalanuvchi ma'lumotlari ekranda qolmasin.
+   */
+  syncFromStorage(): void {
+    const storedRefreshToken = this.getInitialRefreshToken();
+    if (storedRefreshToken === this.refreshToken()) return;
+
+    if (!storedRefreshToken) {
+      if (this.isPersisted) {
+        this.clearSession();
+        window.location.reload();
+      }
+      return;
+    }
+
+    const storedUser = this.getInitialUser();
+    if (!storedUser) return;
+
+    const current = this.currentUser();
+    if (current && current.userId !== storedUser.userId) {
+      this.sessionEpoch++;
+      window.location.reload();
+      return;
+    }
+    this.isPersisted = true;
+    this.token.set(this.getInitialToken());
+    this.refreshToken.set(storedRefreshToken);
+    this.currentUser.set(storedUser);
+    this.currentCustomerId.set(this.getInitialCustomerId());
+    this.isAdminMode.set(this.getInitialAdminMode());
   }
 
   private getInitialToken(): string | null {
@@ -211,8 +284,6 @@ export class AuthStateService {
   }
 
   private syncSessionOnStartup(): void {
-    this.clearLegacyLocalAuth();
-
     const currentToken = this.token();
     const currentRefreshToken = this.refreshToken();
 
@@ -308,8 +379,6 @@ export class AuthStateService {
   saveSession(auth: AuthResponseDto): void {
     if (!auth || !auth.token) return;
 
-    this.clearLegacyLocalAuth();
-
     let userId = auth.userId;
     let companyId = auth.companyId;
     let companyBranchId = auth.companyBranchId;
@@ -356,7 +425,7 @@ export class AuthStateService {
 
     if (auth.refreshToken) {
       this.refreshToken.set(auth.refreshToken);
-      this.writeSession(this.REFRESH_TOKEN_KEY, auth.refreshToken);
+      this.isPersisted = this.writeSession(this.REFRESH_TOKEN_KEY, auth.refreshToken);
     } else if (!this.refreshToken()) {
       this.removeSession(this.REFRESH_TOKEN_KEY);
     }
@@ -379,17 +448,13 @@ export class AuthStateService {
 
   clearSession(): void {
     this.sessionEpoch++;
+    this.isPersisted = false;
     this.token.set(null);
     this.refreshToken.set(null);
     this.currentUser.set(null);
     this.currentCustomer.set(null);
 
-    this.removeSession(this.TOKEN_KEY);
-    this.removeSession(this.REFRESH_TOKEN_KEY);
-    this.removeSession(this.USER_KEY);
-    this.removeSession(this.CUSTOMER_ID_KEY);
-    this.removeSession(this.ADMIN_MODE_KEY);
-    this.clearLegacyLocalAuth();
+    this.sessionKeys.forEach(key => this.removeSession(key));
 
     this.currentCustomerId.set(0);
     this.isAdminMode.set(false);

@@ -56,8 +56,8 @@ import { BackButtonService } from '../../../core/services/back-button.service';
 
     .back-btn:hover {
       background: var(--primary-light, #eef2ff);
-      border-color: var(--primary, #4f46e5);
-      color: var(--primary, #4f46e5);
+      border-color: var(--primary-text);
+      color: var(--primary-text);
     }
 
     .back-btn:active {
@@ -68,18 +68,6 @@ import { BackButtonService } from '../../../core/services/back-button.service';
       width: 22px;
       height: 22px;
       display: block;
-    }
-
-    :host-context(body.dark-theme) .back-btn {
-      background: #1e293b;
-      border-color: #334155;
-      color: #f8fafc;
-    }
-
-    :host-context(body.dark-theme) .back-btn:hover {
-      background: #312e81;
-      border-color: #6366f1;
-      color: #a5b4fc;
     }
   `]
 })

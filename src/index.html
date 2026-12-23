@@ -6,6 +6,7 @@
   <title>OnlineShop — Clean Architecture E-Commerce</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
   <meta name="description" content="OnlineShop .NET 8 Web API + PostgreSQL backend bilan ishlaydigan zamonaviy Angular frontend ilovasi">
   <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <link rel="preconnect" href="https://images.unsplash.com">
@@ -31,6 +32,24 @@
   </script>
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script>
+    // Angular yuklanguncha to'g'ri temani ko'rsatish (qoida ThemeService bilan bir xil)
+    (function () {
+      var dark = false;
+      try {
+        var tg = window.Telegram && window.Telegram.WebApp;
+        if (tg && tg.initData) {
+          var scheme = tg.colorScheme || 'light';
+          var saved = (localStorage.getItem('online_shop_theme_tg') || '').split(':');
+          dark = (saved[1] === scheme ? saved[0] : scheme) === 'dark';
+        } else {
+          var mode = localStorage.getItem('online_shop_theme');
+          dark = mode ? mode === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        }
+      } catch (e) { /* localStorage yopiq bo'lsa kunduzgi rejim */ }
+      document.documentElement.classList.toggle('dark-theme', dark);
+    })();
+  </script>
 
   <style>
     /* Dastlabki tezkor loader (Oppoq ekranni oldini olish uchun) */
@@ -89,21 +108,22 @@
     @keyframes boot-spin {
       to { transform: rotate(360deg); }
     }
-    @media (prefers-color-scheme: dark) {
-      .app-boot-loader {
-        background: #0b1120;
-        color: #f8fafc;
-      }
-      .boot-brand {
-        color: #f8fafc;
-      }
-      .boot-spinner {
-        border-color: #1e293b;
-        border-top-color: #6366f1;
-      }
-      .boot-text {
-        color: #94a3b8;
-      }
+    .dark-theme .app-boot-loader {
+      background: #0b0f19;
+      color: #f8fafc;
+    }
+    .dark-theme .boot-brand {
+      color: #f8fafc;
+    }
+    .dark-theme .boot-spinner {
+      border-color: #22304d;
+      border-top-color: #a5b4fc;
+    }
+    .dark-theme .boot-brand strong {
+      color: #a5b4fc;
+    }
+    .dark-theme .boot-text {
+      color: #a3b1c6;
     }
   </style>
   <link rel="manifest" href="manifest.webmanifest">

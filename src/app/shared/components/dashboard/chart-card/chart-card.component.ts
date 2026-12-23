@@ -404,74 +404,74 @@ export interface BarDataPoint {
     /* Dark Mode */
     :host-context(body.dark-theme) .chart-card,
     :host-context(.dark-theme) .chart-card {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
 
     :host-context(body.dark-theme) .chart-title,
     :host-context(.dark-theme) .chart-title {
-      color: #f8fafc;
+      color: var(--text-main);
     }
 
     :host-context(body.dark-theme) .chart-subtitle,
     :host-context(.dark-theme) .chart-subtitle {
-      color: #94a3b8;
+      color: var(--text-muted);
     }
 
     :host-context(body.dark-theme) .period-toggle,
     :host-context(.dark-theme) .period-toggle {
-      background: #0f172a;
+      background: var(--bg-chrome);
     }
 
     :host-context(body.dark-theme) .toggle-chip,
     :host-context(.dark-theme) .toggle-chip {
-      color: #94a3b8;
+      color: var(--text-muted);
     }
 
     :host-context(body.dark-theme) .toggle-chip.active,
     :host-context(.dark-theme) .toggle-chip.active {
-      background: #1e293b;
-      color: #818cf8;
+      background: var(--bg-subtle);
+      color: var(--primary-text);
     }
 
     :host-context(body.dark-theme) .donut-total-num,
     :host-context(.dark-theme) .donut-total-num {
-      color: #f8fafc;
+      color: var(--text-main);
     }
 
     :host-context(body.dark-theme) .legend-name,
     :host-context(.dark-theme) .legend-name {
-      color: #cbd5e1;
+      color: var(--text-muted);
     }
 
     :host-context(body.dark-theme) .legend-count,
     :host-context(.dark-theme) .legend-count {
-      color: #f8fafc;
+      color: var(--text-main);
     }
 
     :host-context(body.dark-theme) .bar-track,
     :host-context(.dark-theme) .bar-track {
-      background: #0f172a;
+      background: var(--bg-chrome);
     }
 
     :host-context(body.dark-theme) .bar-label-text,
     :host-context(.dark-theme) .bar-label-text {
-      color: #94a3b8;
+      color: var(--text-muted);
     }
 
     :host-context(body.dark-theme) .prog-label,
     :host-context(.dark-theme) .prog-label {
-      color: #cbd5e1;
+      color: var(--text-muted);
     }
 
     :host-context(body.dark-theme) .prog-val,
     :host-context(.dark-theme) .prog-val {
-      color: #f8fafc;
+      color: var(--text-main);
     }
 
     :host-context(body.dark-theme) .prog-track,
     :host-context(.dark-theme) .prog-track {
-      background: #0f172a;
+      background: var(--bg-chrome);
     }
   `]
 })

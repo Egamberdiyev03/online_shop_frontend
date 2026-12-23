@@ -483,26 +483,26 @@ interface PanelPositionStyle {
     /* Dark Mode Overrides */
     :host-context(body.dark-theme) .bell-btn,
     :host-context(.dark-theme) .bell-btn {
-      background: #151e32;
-      border-color: #22304d;
-      color: #f8fafc;
+      background: var(--bg-card);
+      border-color: var(--border);
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .bell-btn:hover,
     :host-context(.dark-theme) .bell-btn:hover {
-      background: #1e293b;
+      background: var(--bg-subtle);
     }
     :host-context(body.dark-theme) .dropdown-panel,
     :host-context(.dark-theme) .dropdown-panel {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
     }
     :host-context(body.dark-theme) .panel-header,
     :host-context(.dark-theme) .panel-header,
     :host-context(body.dark-theme) .panel-footer,
     :host-context(.dark-theme) .panel-footer {
-      background: #0f172a;
-      border-color: #22304d;
+      background: var(--bg-chrome);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .panel-title,
     :host-context(.dark-theme) .panel-title,
@@ -510,15 +510,15 @@ interface PanelPositionStyle {
     :host-context(.dark-theme) .item-title,
     :host-context(body.dark-theme) .empty-title,
     :host-context(.dark-theme) .empty-title {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .notification-item,
     :host-context(.dark-theme) .notification-item {
-      border-color: #1e293b;
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .notification-item:hover,
     :host-context(.dark-theme) .notification-item:hover {
-      background: #1e293b;
+      background: var(--bg-subtle);
     }
     :host-context(body.dark-theme) .notification-item.unread,
     :host-context(.dark-theme) .notification-item.unread {
@@ -526,7 +526,7 @@ interface PanelPositionStyle {
     }
     :host-context(body.dark-theme) .item-icon-wrapper,
     :host-context(.dark-theme) .item-icon-wrapper {
-      background: #1e293b;
+      background: var(--bg-subtle);
     }
 
     @media (max-width: 640px) {

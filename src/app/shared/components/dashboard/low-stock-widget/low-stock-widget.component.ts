@@ -283,7 +283,7 @@ export interface LowStockItemDto {
     :host-context(body.dark-theme) .count-badge,
     :host-context(.dark-theme) .count-badge {
       background: #3b141e;
-      color: #fca5a5;
+      color: var(--danger-text);
       border-color: #5c1d28;
     }
 
@@ -300,13 +300,13 @@ export interface LowStockItemDto {
 
     :host-context(body.dark-theme) .product-name-link,
     :host-context(.dark-theme) .product-name-link {
-      color: #f8fafc;
+      color: var(--text-main);
     }
 
     :host-context(body.dark-theme) .stock-alert-pill,
     :host-context(.dark-theme) .stock-alert-pill {
       background: #181622;
-      color: #fca5a5;
+      color: var(--danger-text);
       border-color: #5c1d28;
     }
   `]

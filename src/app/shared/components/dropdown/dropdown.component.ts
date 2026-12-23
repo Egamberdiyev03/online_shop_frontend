@@ -313,21 +313,21 @@ export interface DropdownOption {
     /* Dark theme */
     :host-context(body.dark-theme) .dropdown-trigger,
     :host-context(.dark-theme) .dropdown-trigger {
-      background: #1e293b;
-      border-color: #334155;
-      color: #f8fafc;
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+      color: var(--text-main);
     }
 
     :host-context(body.dark-theme) .dropdown-trigger:hover,
     :host-context(.dark-theme) .dropdown-trigger:hover {
-      background: #334155;
-      border-color: #6366f1;
+      background: var(--border-strong);
+      border-color: var(--primary-text);
     }
 
     :host-context(body.dark-theme) .dropdown-wrapper.active .dropdown-trigger,
     :host-context(.dark-theme) .dropdown-wrapper.active .dropdown-trigger {
       background: #1d1b4b;
-      border-color: #6366f1;
+      border-color: var(--primary-text);
       color: #e0e7ff;
     }
 
@@ -339,30 +339,30 @@ export interface DropdownOption {
     :host-context(body.dark-theme) .clear-btn,
     :host-context(.dark-theme) .clear-btn {
       background: #312e81;
-      color: #a5b4fc;
+      color: var(--primary-text);
     }
 
     :host-context(body.dark-theme) .dropdown-menu,
     :host-context(.dark-theme) .dropdown-menu {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
       box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
     }
 
     :host-context(body.dark-theme) .dropdown-option,
     :host-context(.dark-theme) .dropdown-option {
-      color: #e2e8f0;
+      color: var(--text-main);
     }
 
     :host-context(body.dark-theme) .dropdown-option:hover,
     :host-context(.dark-theme) .dropdown-option:hover {
-      background: #1e293b;
+      background: var(--bg-subtle);
     }
 
     :host-context(body.dark-theme) .dropdown-option.selected,
     :host-context(.dark-theme) .dropdown-option.selected {
       background: #312e81;
-      color: #a5b4fc;
+      color: var(--primary-text);
     }
 
     /* Mobile responsive */

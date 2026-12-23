@@ -196,49 +196,49 @@ import { TelegramService } from '../../core/services/telegram.service';
     /* Dark theme */
     :host-context(body.dark-theme) .footer,
     :host-context(.dark-theme) .footer {
-      background: #151e32;
-      border-color: #22304d;
-      color: #94a3b8;
+      background: var(--bg-card);
+      border-color: var(--border);
+      color: var(--text-muted);
     }
 
     :host-context(body.dark-theme) .support-modal,
     :host-context(.dark-theme) .support-modal {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
 
     :host-context(body.dark-theme) .support-modal-header,
     :host-context(.dark-theme) .support-modal-header,
     :host-context(body.dark-theme) .support-modal-footer,
     :host-context(.dark-theme) .support-modal-footer {
-      border-color: #22304d;
+      border-color: var(--border);
     }
 
     :host-context(body.dark-theme) .support-modal-header h3,
     :host-context(.dark-theme) .support-modal-header h3 {
-      color: #f8fafc;
+      color: var(--text-main);
     }
 
     :host-context(body.dark-theme) .support-desc,
     :host-context(.dark-theme) .support-desc,
     :host-context(body.dark-theme) .support-hours,
     :host-context(.dark-theme) .support-hours {
-      color: #cbd5e1;
+      color: var(--text-muted);
     }
 
     :host-context(body.dark-theme) .support-contact-box,
     :host-context(.dark-theme) .support-contact-box {
-      background: #0f172a;
-      border-color: #22304d;
+      background: var(--bg-chrome);
+      border-color: var(--border);
     }
 
     :host-context(body.dark-theme) .support-copy-btn,
     :host-context(.dark-theme) .support-copy-btn,
     :host-context(body.dark-theme) .support-btn-sec,
     :host-context(.dark-theme) .support-btn-sec {
-      background: #1e293b;
-      border-color: #334155;
-      color: #e2e8f0;
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+      color: var(--text-main);
     }
 
     /* Mobile */

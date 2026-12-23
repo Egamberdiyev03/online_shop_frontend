@@ -457,29 +457,29 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
 
     :host-context(body.dark-theme) .stat-card,
     :host-context(.dark-theme) .stat-card {
-      background: #151e32 !important;
-      border-color: #22304d !important;
+      background: var(--bg-card) !important;
+      border-color: var(--border) !important;
     }
     :host-context(body.dark-theme) .stat-num,
     :host-context(.dark-theme) .stat-num {
-      color: #f8fafc !important;
+      color: var(--text-main) !important;
     }
     :host-context(body.dark-theme) .stat-num.company-count-val,
     :host-context(.dark-theme) .stat-num.company-count-val {
-      color: #a5b4fc !important;
+      color: var(--primary-text) !important;
     }
     :host-context(body.dark-theme) .stat-num.branch-count-val,
     :host-context(.dark-theme) .stat-num.branch-count-val {
-      color: #6ee7b7 !important;
+      color: var(--success-text) !important;
     }
     :host-context(body.dark-theme) .stat-name,
     :host-context(.dark-theme) .stat-name {
-      color: #94a3b8 !important;
+      color: var(--text-muted) !important;
     }
     :host-context(body.dark-theme) .company-stat-icon,
     :host-context(.dark-theme) .company-stat-icon {
-      background: #1e1b4b !important;
-      border-color: #3730a3 !important;
+      background: var(--primary-light) !important;
+      border-color: var(--primary-light) !important;
     }
     :host-context(body.dark-theme) .branch-stat-icon,
     :host-context(.dark-theme) .branch-stat-icon {

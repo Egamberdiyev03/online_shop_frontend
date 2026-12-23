@@ -915,7 +915,7 @@ tbody tr:hover {
 :host-context(.dark-theme) .order-card,
 :host-context(body.dark-theme) .orders-tabs,
 :host-context(.dark-theme) .orders-tabs {
-  background: #0f172a;
+  background: var(--bg-chrome);
 }
 
 /* Responsive */

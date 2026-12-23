@@ -14,8 +14,12 @@
     [class.with-bottom-nav]="showBottomNav()"
     [class.admin-main]="authState.isAdminRole()"
   >
+    <app-offline-notice></app-offline-notice>
     <router-outlet></router-outlet>
   </main>
+
+  <app-update-prompt></app-update-prompt>
+  <app-pwa-install-prompt></app-pwa-install-prompt>
 
   <app-bottom-nav
     *ngIf="showBottomNav()"
@@ -24,4 +28,3 @@
 </div>
 
 <app-toast></app-toast>
-<app-pwa-install-prompt></app-pwa-install-prompt>

@@ -28,7 +28,7 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
           <!-- Admin Desktop Bar (>= 769px): keng kompyuter boshqaruv paneli -->
           <div class="admin-desktop-container">
             <a routerLink="/admin" class="brand-logo">
-              <div class="logo-icon">🛍️</div>
+              <img class="logo-icon" src="icons/icon.svg" alt="" width="38" height="38" />
               <div class="logo-text">
                 <span class="brand-name">Online<strong>Shop</strong></span>
                 <span class="brand-tag">ADMIN PANEL</span>
@@ -131,7 +131,7 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
             } @else {
               <div class="nav-container">
                 <a routerLink="/admin" class="brand-logo">
-                  <div class="logo-icon">🛍️</div>
+                  <img class="logo-icon" src="icons/icon.svg" alt="" width="38" height="38" />
                   <div class="logo-text">
                     <span class="brand-name">Online<strong>Shop</strong></span>
                     <span class="brand-tag">ADMIN</span>
@@ -152,7 +152,7 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
                   <app-back-button></app-back-button>
                 }
                 <a routerLink="/products" class="brand-logo" aria-label="OnlineShop, bosh sahifa">
-                  <span class="logo-icon" aria-hidden="true">🛍️</span>
+                  <img class="logo-icon" src="icons/icon.svg" alt="" width="38" height="38" />
                   <span class="brand-name">Online<strong>Shop</strong></span>
                 </a>
               </div>
@@ -218,7 +218,7 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
           } @else {
             <div class="nav-container">
               <a [routerLink]="authState.isCurier() ? '/curier/dashboard' : '/products'" class="brand-logo">
-                <div class="logo-icon">🛍️</div>
+                <img class="logo-icon" src="icons/icon.svg" alt="" width="38" height="38" />
                 <div class="logo-text">
                   <span class="brand-name">Online<strong>Shop</strong></span>
                   <span class="brand-tag">E-COMMERCE</span>
@@ -278,13 +278,13 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
       min-height: var(--app-header-height, 62px);
       display: flex;
       align-items: center;
-      padding: calc(0.5rem + var(--safe-top)) 0.85rem 0.5rem;
+      padding: calc(0.5rem + var(--safe-top)) calc(var(--page-gutter) + var(--safe-right)) 0.5rem calc(var(--page-gutter) + var(--safe-left));
     }
 
     /* Mijozlar uchun kompyuter paneli */
     .shop-desktop {
       width: 100%;
-      max-width: 1248px;
+      max-width: 1232px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: 1fr auto 1fr;
@@ -545,15 +545,8 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
     }
 
     .logo-icon {
-      font-size: 1.35rem;
-      background: var(--primary-light);
-      border: 1px solid var(--border);
       width: 38px;
       height: 38px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 10px;
       flex-shrink: 0;
     }
 

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <title>Internet yo'q | OnlineShop</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8fafc">
+  <style>
+    :root { color-scheme: light; --bg: #f8fafc; --text: #0f172a; --muted: #475569; --primary: #4f46e5; }
+    :root.dark { color-scheme: dark; --bg: #0b0f19; --text: #f8fafc; --muted: #a3b1c6; --primary: #6062ee; }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(1.5rem, env(safe-area-inset-top)) 1.5rem max(1.5rem, env(safe-area-inset-bottom));
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      text-align: center;
+    }
+    svg { color: var(--muted); }
+    h1 { margin: 1.25rem 0 0.5rem; font-size: 1.375rem; }
+    p { max-width: 32ch; color: var(--muted); line-height: 1.5; }
+    button {
+      min-height: 48px;
+      margin-top: 1.5rem;
+      padding: 0 1.5rem;
+      border: 0;
+      border-radius: 0.625rem;
+      background: var(--primary);
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  </style>
+  <script>
+    (function () {
+      var mode = null;
+      try { mode = localStorage.getItem('online_shop_theme'); } catch (e) { /* tizim temasi */ }
+      if (mode ? mode === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.classList.add('dark');
+        document.querySelector('meta[name="theme-color"]').content = '#0b0f19';
+      }
+      // Internet qaytishi bilan so'ralgan sahifa o'zi ochiladi
+      addEventListener('online', function () { location.reload(); });
+    })();
+  </script>
+</head>
+<body>
+  <svg viewBox="0 0 24 24" width="72" height="72" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M1 1l22 22M16.72 11.06A10.94 10.94 0 0 1 19 12.55M5 12.55a10.94 10.94 0 0 1 5.17-2.39M10.71 5.05A16 16 0 0 1 22.58 9M1.42 9a15.91 15.91 0 0 1 4.7-2.88M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01"/>
+  </svg>
+  <h1>Internet aloqasi yo'q</h1>
+  <p>Aloqa tiklanishi bilan sahifa o'zi ochiladi.</p>
+  <button type="button" onclick="location.reload()">Qayta urinish</button>
+</body>
+</html>

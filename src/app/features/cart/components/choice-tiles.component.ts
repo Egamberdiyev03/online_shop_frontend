@@ -1,24 +1,29 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-export type CheckoutMode = 'cash_delivery' | 'card' | 'pickup';
+export interface ChoiceTile {
+  value: string;
+  title: string;
+  hint: string;
+  icon: string;
+}
 
-/** Qabul qilish va to'lov usuli: uchta yirik tanlov bitta qatorda. */
+/** Yonma-yon turgan yirik tanlovlar (bittasi tanlanadi). */
 @Component({
-  selector: 'app-checkout-method-picker',
+  selector: 'app-choice-tiles',
   standalone: true,
   imports: [CommonModule],
   template: `
     <fieldset>
-      <legend>Qabul qilish va to'lov usuli</legend>
+      <legend>{{ legend }}</legend>
       <div class="options">
-        <label *ngFor="let option of options" [class.selected]="mode === option.value">
+        <label *ngFor="let option of options" [class.selected]="value === option.value">
           <input
             type="radio"
-            name="checkoutMode"
+            [name]="name"
             [value]="option.value"
-            [checked]="mode === option.value"
-            (change)="modeChange.emit(option.value)"
+            [checked]="value === option.value"
+            (change)="valueChange.emit(option.value)"
           />
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path [attr.d]="option.icon" />
@@ -41,7 +46,8 @@ export type CheckoutMode = 'cash_delivery' | 'card' | 'pickup';
     }
     .options {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
       gap: 0.5rem;
     }
     label {
@@ -86,28 +92,10 @@ export type CheckoutMode = 'cash_delivery' | 'card' | 'pickup';
     }
   `]
 })
-export class CheckoutMethodPickerComponent {
-  @Input({ required: true }) mode!: CheckoutMode;
-  @Output() modeChange = new EventEmitter<CheckoutMode>();
-
-  readonly options: { value: CheckoutMode; title: string; hint: string; icon: string }[] = [
-    {
-      value: 'cash_delivery',
-      title: 'Yetkazish',
-      hint: 'Naqd pul',
-      icon: 'M2 6h12v10H2zM14 9h4l4 4v3h-8M8.5 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM19.5 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0z'
-    },
-    {
-      value: 'card',
-      title: 'Karta',
-      hint: 'Chek yuklab',
-      icon: 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM2 10h20M6 15h4'
-    },
-    {
-      value: 'pickup',
-      title: 'Olib ketish',
-      hint: 'Filialdan',
-      icon: 'M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-5h4v5'
-    }
-  ];
+export class ChoiceTilesComponent {
+  @Input({ required: true }) legend!: string;
+  @Input({ required: true }) name!: string;
+  @Input({ required: true }) options!: ChoiceTile[];
+  @Input() value: string | null = null;
+  @Output() valueChange = new EventEmitter<string>();
 }

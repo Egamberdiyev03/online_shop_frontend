@@ -52,10 +52,16 @@
         </section>
 
         <section class="panel checkout" aria-label="Buyurtmani rasmiylashtirish">
-          <app-checkout-method-picker [(mode)]="checkoutMode"></app-checkout-method-picker>
+          <app-choice-tiles
+            legend="Qabul qilish usuli"
+            name="fulfilment"
+            [options]="fulfilmentOptions"
+            [value]="isDelivery ? 'delivery' : 'pickup'"
+            (valueChange)="selectFulfilment($event)"
+          ></app-choice-tiles>
 
-          <!-- Naqd pul: yetkazib berish manzili -->
-          <div class="block" *ngIf="checkoutMode === 'cash_delivery'">
+          <!-- Yetkazish: manzil -->
+          <div class="block" *ngIf="isDelivery">
             <h2>Yetkazib berish manzili</h2>
             <button type="button" class="address" [class.empty]="!deliveryLocation" (click)="openLocationPicker()">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -69,12 +75,24 @@
               <span>{{ deliveryFeeError }}</span>
               <button type="button" (click)="retryDeliveryFee()">Qayta urinish</button>
             </div>
-            <p class="hint">Pulni buyurtma yetkazilganda kuryerga naqd berasiz.</p>
+          </div>
+
+          <!-- Yetkazish: to'lov usuli -->
+          <div class="block" *ngIf="isDelivery">
+            <app-choice-tiles
+              legend="To'lov usuli"
+              name="payment"
+              [options]="paymentOptions"
+              [value]="checkoutMode"
+              (valueChange)="selectPayment($event)"
+            ></app-choice-tiles>
+            <p class="hint" *ngIf="checkoutMode === 'cash_delivery'">Pulni buyurtma yetkazilganda kuryerga naqd berasiz.</p>
           </div>
 
           <!-- Karta: karta raqami va chek -->
           <div class="block" *ngIf="checkoutMode === 'card'">
             <app-card-payment
+              [amount]="deliveryFeeResult?.isAvailable ? displayGrandTotal : null"
               [file]="selectedReceiptFile"
               [preview]="selectedReceiptPreview"
               (copyCard)="copyCardNumber($event)"
@@ -83,11 +101,11 @@
             ></app-card-payment>
           </div>
 
-          <!-- Karta yoki olib ketish: filial manzili -->
-          <div class="block" *ngIf="checkoutMode === 'card' || checkoutMode === 'pickup'">
+          <!-- Olib ketish: filial manzili, to'lov filialda -->
+          <div class="block" *ngIf="!isDelivery">
             <h2>Filial manzili</h2>
             <app-pickup-branches [branches]="cartBranches" (openMap)="openBranchOnMap($event)"></app-pickup-branches>
-            <p class="hint" *ngIf="checkoutMode === 'pickup'">Buyurtmani shu filialdan olib ketasiz, to'lov ham filialda.</p>
+            <p class="hint">Buyurtmani shu filialdan olib ketasiz. To'lovni o'sha yerda naqd yoki plastik karta bilan qilasiz.</p>
           </div>
 
           <div class="block">
@@ -98,7 +116,7 @@
               class="form-control"
               autocomplete="off"
               [(ngModel)]="paymentNote"
-              [placeholder]="checkoutMode === 'cash_delivery' ? 'Masalan: 2-podyezd, 3-qavat' : checkoutMode === 'card' ? 'Masalan: karta egasi ismi' : 'Masalan: soat 18:00 da boraman'"
+              [placeholder]="isDelivery ? 'Masalan: 2-podyezd, 3-qavat' : 'Masalan: soat 18:00 da boraman'"
             />
           </div>
         </section>
@@ -115,7 +133,7 @@
             <div>
               <dt>
                 Yetkazib berish
-                <small *ngIf="checkoutMode === 'cash_delivery' && deliveryFeeResult?.isAvailable">{{ deliveryFeeResult!.distanceKm | number:'1.1-1' }} km</small>
+                <small *ngIf="isDelivery && deliveryFeeResult?.isAvailable">{{ deliveryFeeResult!.distanceKm | number:'1.1-1' }} km</small>
               </dt>
               <dd [ngSwitch]="deliveryState">
                 <span *ngSwitchCase="'free'" class="free">Bepul</span>

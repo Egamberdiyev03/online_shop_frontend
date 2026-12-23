@@ -350,7 +350,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
     :host-context(body.dark-theme) .status-inactive,
     :host-context(.dark-theme) .status-inactive {
       background: #450a0a;
-      color: #fca5a5;
+      color: var(--danger-text);
       border-color: #7f1d1d;
     }
 

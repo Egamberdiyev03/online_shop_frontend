@@ -2,7 +2,7 @@ import { Injectable, signal, computed, PLATFORM_ID, inject } from '@angular/core
 import { isPlatformBrowser } from '@angular/common';
 
 
-interface TelegramThemeParams {
+export interface TelegramThemeParams {
   bg_color?: string;
   text_color?: string;
   hint_color?: string;
@@ -93,6 +93,7 @@ export class TelegramService {
   private _isMiniApp = signal(false);
   private _platform = signal<string>('unknown');
   private _colorScheme = signal<'light' | 'dark'>('light');
+  private _themeParams = signal<TelegramThemeParams>({});
   private _viewportHeight = signal(typeof window !== 'undefined' ? window.innerHeight : 0);
   private _isExpanded = signal(false);
 
@@ -100,6 +101,7 @@ export class TelegramService {
   readonly isMiniApp = this._isMiniApp.asReadonly();
   readonly platform = this._platform.asReadonly();
   readonly colorScheme = this._colorScheme.asReadonly();
+  readonly themeParams = this._themeParams.asReadonly();
   readonly viewportHeight = this._viewportHeight.asReadonly();
   readonly isExpanded = this._isExpanded.asReadonly();
 
@@ -139,6 +141,7 @@ export class TelegramService {
         this._isMiniApp.set(true);
         this._platform.set(this.tg.platform || 'unknown');
         this._colorScheme.set(this.tg.colorScheme || 'light');
+        this._themeParams.set({ ...this.tg.themeParams });
         this._viewportHeight.set(this.tg.viewportHeight || window.innerHeight);
         this._isExpanded.set(this.tg.isExpanded || false);
 
@@ -155,24 +158,10 @@ export class TelegramService {
           document.body.classList.add('tg-android');
         }
 
-        // Apply theme
-        if (this.tg.colorScheme === 'dark') {
-          document.body.classList.add('dark-theme');
-        }
-
-        // Apply Telegram theme colors as CSS variables
-        this.applyThemeColors();
-
-        // Listen for theme changes
+        // Tema bu yerda faqat o'qiladi; klass va ranglarni ThemeService qo'llaydi
         this.tg.onEvent('themeChanged', () => {
           this._colorScheme.set(this.tg!.colorScheme);
-          this.applyThemeColors();
-
-          if (this.tg!.colorScheme === 'dark') {
-            document.body.classList.add('dark-theme');
-          } else {
-            document.body.classList.remove('dark-theme');
-          }
+          this._themeParams.set({ ...this.tg!.themeParams });
         });
 
         // Listen for viewport changes
@@ -193,24 +182,15 @@ export class TelegramService {
     }
   }
 
-  private applyThemeColors(): void {
-    if (!this.tg?.themeParams) return;
-
-    const tp = this.tg.themeParams;
-    const root = document.documentElement;
-
-    // Map Telegram theme params to CSS variables
-    if (tp.bg_color) root.style.setProperty('--tg-bg', tp.bg_color);
-    if (tp.text_color) root.style.setProperty('--tg-text', tp.text_color);
-    if (tp.hint_color) root.style.setProperty('--tg-hint', tp.hint_color);
-    if (tp.link_color) root.style.setProperty('--tg-link', tp.link_color);
-    if (tp.button_color) root.style.setProperty('--tg-button', tp.button_color);
-    if (tp.button_text_color) root.style.setProperty('--tg-button-text', tp.button_text_color);
-    if (tp.secondary_bg_color) root.style.setProperty('--tg-secondary-bg', tp.secondary_bg_color);
-    if (tp.header_bg_color) root.style.setProperty('--tg-header-bg', tp.header_bg_color);
-    if (tp.accent_text_color) root.style.setProperty('--tg-accent', tp.accent_text_color);
-    if (tp.section_bg_color) root.style.setProperty('--tg-section-bg', tp.section_bg_color);
-    if (tp.destructive_text_color) root.style.setProperty('--tg-destructive', tp.destructive_text_color);
+  /** Telegram sarlavhasi va foni ilova foniga mos bo'lishi uchun */
+  setChromeColors(color: string): void {
+    if (!this._isMiniApp() || !this.tg) return;
+    try {
+      this.tg.setHeaderColor(color);
+      this.tg.setBackgroundColor(color);
+    } catch {
+      // Eski Telegram versiyalari buni qo'llamaydi
+    }
   }
 
   // Haptic Feedback

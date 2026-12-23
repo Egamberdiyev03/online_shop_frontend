@@ -459,40 +459,40 @@ import { Company } from '../../../core/models/company.model';
     :host-context(body.dark-theme) .filter-panel-card,
     :host-context(.dark) .filter-panel-card,
     :host-context([data-theme='dark']) .filter-panel-card {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
 
     :host-context(body.dark-theme) .filter-panel-header,
     :host-context(.dark) .filter-panel-header,
     :host-context([data-theme='dark']) .filter-panel-header {
-      background: #0f172a;
-      border-color: #22304d;
+      background: var(--bg-chrome);
+      border-color: var(--border);
     }
 
     :host-context(body.dark-theme) .filter-panel-header:hover,
     :host-context(.dark) .filter-panel-header:hover,
     :host-context([data-theme='dark']) .filter-panel-header:hover {
-      background: #151e32;
+      background: var(--bg-card);
     }
 
     :host-context(body.dark-theme) .filter-header-title,
     :host-context(.dark) .filter-header-title,
     :host-context([data-theme='dark']) .filter-header-title {
-      color: #f8fafc;
+      color: var(--text-main);
     }
 
     :host-context(body.dark-theme) .collapse-toggle-btn,
     :host-context(.dark) .collapse-toggle-btn,
     :host-context([data-theme='dark']) .collapse-toggle-btn {
-      border-color: #22304d;
-      color: #94a3b8;
+      border-color: var(--border);
+      color: var(--text-muted);
     }
 
     :host-context(body.dark-theme) .field-label,
     :host-context(.dark) .field-label,
     :host-context([data-theme='dark']) .field-label {
-      color: #94a3b8;
+      color: var(--text-muted);
     }
 
     :host-context(body.dark-theme) .filter-input,
@@ -501,15 +501,15 @@ import { Company } from '../../../core/models/company.model';
     :host-context(body.dark-theme) .filter-select,
     :host-context(.dark) .filter-select,
     :host-context([data-theme='dark']) .filter-select {
-      background: #0b0f19;
-      border-color: #22304d;
-      color: #f8fafc;
+      background: var(--bg-input);
+      border-color: var(--border);
+      color: var(--text-main);
     }
 
     :host-context(body.dark-theme) .filter-input:focus,
     :host-context(body.dark-theme) .filter-select:focus {
-      border-color: #6366f1;
-      background: #0f172a;
+      border-color: var(--primary-text);
+      background: var(--bg-chrome);
     }
 
     :host-context(body.dark-theme) .filter-input::placeholder {
@@ -517,21 +517,21 @@ import { Company } from '../../../core/models/company.model';
     }
 
     :host-context(body.dark-theme) .search-input-wrap .search-icon {
-      color: #64748b;
+      color: var(--text-light);
     }
 
     :host-context(body.dark-theme) .search-clear-btn {
-      color: #94a3b8;
+      color: var(--text-muted);
     }
 
     :host-context(body.dark-theme) .active-filters-strip {
-      border-top-color: #22304d;
+      border-top-color: var(--border);
     }
 
     :host-context(body.dark-theme) .active-tag {
-      background: #1e1b4b;
+      background: var(--primary-light);
       color: #c7d2fe;
-      border-color: #3730a3;
+      border-color: var(--primary-light);
     }
 
     :host-context(body.dark-theme) .active-tag button {
@@ -541,7 +541,7 @@ import { Company } from '../../../core/models/company.model';
     :host-context(body.dark-theme) .reset-btn {
       background: rgba(239, 68, 68, 0.15);
       border-color: rgba(239, 68, 68, 0.35);
-      color: #fca5a5;
+      color: var(--danger-text);
     }
     :host-context(body.dark-theme) .reset-btn:hover {
       background: rgba(239, 68, 68, 0.25);

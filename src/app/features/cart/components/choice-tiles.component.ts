@@ -8,7 +8,7 @@ export interface ChoiceTile {
   icon: string;
 }
 
-/** Yonma-yon turgan yirik tanlovlar (bittasi tanlanadi). */
+/** Yonma-yon turgan ixcham tanlovlar: ikonka matn yonida (bittasi tanlanadi). */
 @Component({
   selector: 'app-choice-tiles',
   standalone: true,
@@ -25,11 +25,13 @@ export interface ChoiceTile {
             [checked]="value === option.value"
             (change)="valueChange.emit(option.value)"
           />
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path [attr.d]="option.icon" />
           </svg>
-          <strong>{{ option.title }}</strong>
-          <small>{{ option.hint }}</small>
+          <span class="text">
+            <strong>{{ option.title }}</strong>
+            <small>{{ option.hint }}</small>
+          </span>
         </label>
       </div>
     </fieldset>
@@ -40,7 +42,7 @@ export interface ChoiceTile {
       border: 0;
     }
     legend {
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.5rem;
       font-size: 1rem;
       font-weight: 700;
     }
@@ -53,11 +55,10 @@ export interface ChoiceTile {
     label {
       position: relative;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 0.125rem;
-      padding: 0.75rem 0.25rem;
-      text-align: center;
+      gap: 0.5rem;
+      min-height: 3rem;
+      padding: 0.375rem 0.5rem 0.375rem 0.625rem;
       color: var(--text-muted);
       border: 1.5px solid var(--border);
       border-radius: var(--radius-lg);
@@ -78,8 +79,15 @@ export interface ChoiceTile {
       opacity: 0;
       pointer-events: none;
     }
+    svg {
+      flex-shrink: 0;
+    }
+    .text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
     strong {
-      margin-top: 0.25rem;
       font-size: 0.8125rem;
       font-weight: 700;
       line-height: 1.2;

@@ -1,12 +1,20 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpBackend, HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpBackend, HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, of, firstValueFrom, map, catchError, timeout } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthResponseDto, LogoutDto, RefreshTokenDto } from '../models/auth.model';
-import { ResponseModel, unwrapOrThrow } from '../models/response.model';
+import { ResponseModel, isErrorResponse, unwrapOrThrow } from '../models/response.model';
 import { AuthStateService } from './auth-state.service';
 import { NotificationService } from './notification.service';
+
+const REFRESH_TIMEOUT_MS = 20_000;
+const REFRESH_LOCK = 'online_shop_refresh';
+const REJECTED_STATUSES = [400, 401, 403, 404];
+const REJECTED_STATUS_NAMES = ['badrequest', 'unauthorized', 'forbidden', 'notfound'];
+
+/** Server refresh tokenni aniq rad etdi. Tarmoq xatosi, timeout va 5xx bunga kirmaydi. */
+class RefreshRejectedError extends Error {}
 
 /**
  * TokenRefreshService — single-flight refresh va interceptor'larsiz raw logout chaqiruvi.
@@ -54,27 +62,8 @@ export class TokenRefreshService {
     }
 
     const epochAtStart = this.authState.getSessionEpoch();
-    const payload: RefreshTokenDto = { refreshToken: rt };
 
-    this.inFlightRefreshPromise = firstValueFrom(
-      this.rawHttp.post<ResponseModel<AuthResponseDto> | AuthResponseDto>(
-        `${this.authBaseUrl}/refresh`,
-        payload
-      ).pipe(
-        map(res => unwrapOrThrow(res, "Sessiyani yangilab bo'lmadi.")),
-        map(auth => {
-          if (!auth || !auth.token || !auth.refreshToken) {
-            throw new Error("Refresh javobi noto'g'ri.");
-          }
-          if (this.authState.getSessionEpoch() !== epochAtStart) {
-            throw new Error('Sessiya bekor qilingan.');
-          }
-          // Yangi access va bir martalik rotated refresh tokenni darhol saqlash
-          this.authState.saveSession(auth);
-          return auth.token;
-        })
-      )
-    )
+    this.inFlightRefreshPromise = this.withCrossTabLock(() => this.refreshOnce(currentToken, epochAtStart))
       .catch(err => {
         throw this.handleRefreshFailure(err, epochAtStart);
       })
@@ -83,6 +72,82 @@ export class TokenRefreshService {
       });
 
     return this.inFlightRefreshPromise;
+  }
+
+  /** Bir martalik refresh tokenni ikki tab bir vaqtda ishlatmasligi uchun navbat */
+  private async withCrossTabLock(refresh: () => Promise<string>): Promise<string> {
+    if (typeof navigator === 'undefined' || !navigator.locks) return refresh();
+    return await navigator.locks.request(REFRESH_LOCK, refresh);
+  }
+
+  private async refreshOnce(staleToken: string | null, epochAtStart: number): Promise<string> {
+    // Navbat kutilayotganda boshqa tab tokenni yangilab qo'ygan bo'lishi mumkin
+    const alreadyRefreshed = this.adoptTokenFromOtherTab(staleToken, epochAtStart);
+    if (alreadyRefreshed) return alreadyRefreshed;
+
+    try {
+      const auth = await this.requestRefresh(this.authState.refreshToken()!);
+      // Javob kutilayotganda boshqa tabda chiqilgan bo'lsa, sessiyani qayta tiklamaymiz
+      this.authState.syncFromStorage();
+      this.assertSameSession(epochAtStart);
+      // Yangi access va bir martalik rotated refresh tokenni darhol saqlash
+      this.authState.saveSession(auth);
+      return auth.token;
+    } catch (err) {
+      if (err instanceof RefreshRejectedError) {
+        // Tokenni boshqa tab ishlatib bo'lgan bo'lsa, uning natijasi saqlanishini qisqa kutamiz
+        await new Promise(resolve => setTimeout(resolve, 300));
+        const fromOtherTab = this.adoptTokenFromOtherTab(staleToken, epochAtStart);
+        if (fromOtherTab) return fromOtherTab;
+      }
+      throw err;
+    }
+  }
+
+  private adoptTokenFromOtherTab(staleToken: string | null, epochAtStart: number): string | null {
+    this.authState.syncFromStorage();
+    this.assertSameSession(epochAtStart);
+    const token = this.authState.token();
+    return token && token !== staleToken && !this.authState.isAccessTokenExpiredOrExpiringSoon() ? token : null;
+  }
+
+  private assertSameSession(epochAtStart: number): void {
+    if (this.authState.getSessionEpoch() !== epochAtStart) {
+      throw new Error('Sessiya bekor qilingan.');
+    }
+  }
+
+  private requestRefresh(refreshToken: string): Promise<AuthResponseDto & { refreshToken: string }> {
+    const payload: RefreshTokenDto = { refreshToken };
+    return firstValueFrom(
+      this.rawHttp.post<ResponseModel<AuthResponseDto> | AuthResponseDto>(`${this.authBaseUrl}/refresh`, payload).pipe(
+        timeout(REFRESH_TIMEOUT_MS),
+        map(res => {
+          if (this.isRejected(res)) throw new RefreshRejectedError('Refresh token rad etildi.');
+          const auth = unwrapOrThrow(res, "Sessiyani yangilab bo'lmadi.");
+          if (!auth?.token || !auth.refreshToken) {
+            throw new Error("Refresh javobi noto'g'ri.");
+          }
+          return { ...auth, refreshToken: auth.refreshToken };
+        }),
+        catchError(err => {
+          if (err instanceof HttpErrorResponse && REJECTED_STATUSES.includes(err.status)) {
+            throw new RefreshRejectedError('Refresh token rad etildi.');
+          }
+          throw err;
+        })
+      )
+    );
+  }
+
+  /** Backend xatoni HTTP 200 ichidagi statusCode orqali ham qaytarishi mumkin */
+  private isRejected(res: unknown): boolean {
+    if (!isErrorResponse(res)) return false;
+    const status = (res as ResponseModel<unknown>).statusCode;
+    return (
+      REJECTED_STATUSES.includes(Number(status)) ||
+      REJECTED_STATUS_NAMES.includes(String(status).trim().toLowerCase())
+    );
   }
 
   /**
@@ -107,7 +172,13 @@ export class TokenRefreshService {
   }
 
   private handleRefreshFailure(err: any, epochAtStart?: number): any {
-    const stillSameSession = epochAtStart === undefined || this.authState.getSessionEpoch() === epochAtStart;
+    // Internet uzilishi yoki server xatosi: sessiya saqlanadi, keyingi so'rov yangilashni qayta urinadi
+    const sessionChanged = epochAtStart !== undefined && this.authState.getSessionEpoch() !== epochAtStart;
+    if (epochAtStart !== undefined && !sessionChanged && !(err instanceof RefreshRejectedError)) {
+      return err;
+    }
+
+    const stillSameSession = !sessionChanged;
 
     if (stillSameSession) {
       this.authState.clearSession();

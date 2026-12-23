@@ -10,7 +10,7 @@
     <div class="modal-body" *ngIf="vm.currentOrderForPay">
       <div class="amount">
         <span>To‘lanadigan summa</span>
-        <strong>{{ vm.currentOrderForPay.totalPrice | number:'1.0-0' }} so‘m</strong>
+        <strong>{{ vm.currentOrderForPay.grandTotal | number:'1.0-0' }} so‘m</strong>
       </div>
 
       <div class="field" role="radiogroup" aria-labelledby="pay-method-label">

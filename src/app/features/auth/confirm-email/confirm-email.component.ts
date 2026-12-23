@@ -110,6 +110,7 @@ import { NotificationService } from '../../../core/services/notification.service
   styles: [`
     .auth-page {
       min-height: calc(100vh - 180px);
+      min-height: calc(100dvh - 180px);
       display: flex;
       align-items: center;
       justify-content: center;

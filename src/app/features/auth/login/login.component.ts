@@ -659,6 +659,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
     .auth-page {
 
       min-height: calc(100vh - 180px);
+      min-height: calc(100dvh - 180px);
 
       display: flex;
 

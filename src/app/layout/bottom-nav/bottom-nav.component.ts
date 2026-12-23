@@ -46,7 +46,7 @@ import { NavIconComponent } from '../nav-icon/nav-icon.component';
       width: 100%;
       max-width: var(--app-shell-width, 480px);
       height: calc(var(--bottom-nav-height) + var(--safe-bottom));
-      padding-bottom: var(--safe-bottom);
+      padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
       background: var(--bg-chrome);
       border-top: 1px solid var(--border);
       z-index: 1000;

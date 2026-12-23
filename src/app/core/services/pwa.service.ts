@@ -17,6 +17,7 @@ export class PwaService {
   public canInstall = signal<boolean>(false);
   public isInstalled = signal<boolean>(false);
   public isOnline = signal<boolean>(navigator.onLine);
+  private needsFullReload = false;
   public hasUpdate = signal<boolean>(false);
 
   // PWA platform detection
@@ -33,7 +34,7 @@ export class PwaService {
 
   private detectPlatform(): void {
     const ua = navigator.userAgent.toLowerCase();
-    if (/iphone|ipad|ipod/.test(ua)) {
+    if (/iphone|ipad|ipod/.test(ua) || (/macintosh/.test(ua) && navigator.maxTouchPoints > 1)) {
       this.platform.set('ios');
     } else if (/android/.test(ua)) {
       this.platform.set('android');
@@ -104,8 +105,13 @@ export class PwaService {
       .pipe(filter((evt): evt is VersionReadyEvent => evt.type === 'VERSION_READY'))
       .subscribe(() => {
         this.hasUpdate.set(true);
-        this.notification.info('Yangi versiya mavjud! Yangilash uchun bosing.', 'Yangilanish');
       });
+
+    // Kesh buzilgan bo'lsa ilova faqat qayta yuklanganda tiklanadi
+    this.swUpdate.unrecoverable.subscribe(() => {
+      this.needsFullReload = true;
+      this.hasUpdate.set(true);
+    });
   }
 
   /**
@@ -146,7 +152,7 @@ export class PwaService {
     if (!this.swUpdate.isEnabled) return;
 
     try {
-      await this.swUpdate.activateUpdate();
+      if (!this.needsFullReload) await this.swUpdate.activateUpdate();
       this.hasUpdate.set(false);
       window.location.reload();
     } catch (err) {

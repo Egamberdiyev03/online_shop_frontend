@@ -1657,22 +1657,6 @@ h1, h2, h3, h4, h5, h6, p, span, a, label {
     gap: 0.75rem !important;
   }
 
-  .active-customer-banner {
-    flex-direction: column !important;
-    text-align: center !important;
-    align-items: center !important;
-    padding: 1.25rem 1rem !important;
-  }
-
-  .banner-left {
-    flex-direction: column !important;
-    align-items: center !important;
-  }
-
-  .active-details {
-    justify-content: center !important;
-  }
-
   /* 8. Admin Dashboard */
   .dash-container {
     padding: 1rem 0.75rem 2rem !important;

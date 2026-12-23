@@ -2,7 +2,7 @@ import { Component, ElementRef, inject, OnInit, OnDestroy, ViewChild } from '@an
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { switchMap, of, forkJoin, catchError, Subject, debounceTime, distinctUntilChanged } from 'rxjs';
+import { switchMap, of, forkJoin, catchError, Subject, Subscription, debounceTime } from 'rxjs';
 import { Cart, CartItem } from '../../../core/models/cart.model';
 import { Product } from '../../../core/models/product.model';
 import { CompanyBranch } from '../../../core/models/company-branch.model';
@@ -110,6 +110,7 @@ export class CartViewComponent implements OnInit, OnDestroy {
   deliveryFeeResult: DeliveryFeeResult | null = null;
   isCalculatingDelivery = false;
   deliveryFeeError: string | null = null;
+  private deliveryFeeRequest?: Subscription;
   private calculateDeliveryFee$ = new Subject<{ lat: number; lon: number }>();
 
   // Branch map modal state
@@ -125,8 +126,7 @@ export class CartViewComponent implements OnInit, OnDestroy {
 
   private setupDeliveryFeeCalculation(): void {
     this.calculateDeliveryFee$.pipe(
-      debounceTime(300),
-      distinctUntilChanged((prev, curr) => prev.lat === curr.lat && prev.lon === curr.lon)
+      debounceTime(300)
     ).subscribe(({ lat, lon }) => {
       this.fetchDeliveryFee(lat, lon);
     });
@@ -136,7 +136,8 @@ export class CartViewComponent implements OnInit, OnDestroy {
     this.isCalculatingDelivery = true;
     this.deliveryFeeError = null;
 
-    this.orderService.getDeliveryFee(lat, lon).subscribe({
+    this.deliveryFeeRequest?.unsubscribe();
+    this.deliveryFeeRequest = this.orderService.getDeliveryFee(lat, lon).subscribe({
       next: (result) => {
         this.isCalculatingDelivery = false;
         this.deliveryFeeResult = result;
@@ -153,7 +154,10 @@ export class CartViewComponent implements OnInit, OnDestroy {
   }
 
   triggerDeliveryFeeCalculation(): void {
-    if (this.checkoutMode === 'cash_delivery' && this.deliveryLocation) {
+    if (this.checkoutMode === 'cash_delivery' && this.deliveryLocation && this.enrichedItems.length > 0) {
+      // Eski summa yangi javobgacha ko'rinib turmasligi uchun
+      this.clearDeliveryFeeState();
+      this.isCalculatingDelivery = true;
       this.calculateDeliveryFee$.next({
         lat: this.deliveryLocation.latitude,
         lon: this.deliveryLocation.longitude
@@ -162,6 +166,7 @@ export class CartViewComponent implements OnInit, OnDestroy {
   }
 
   private clearDeliveryFeeState(): void {
+    this.deliveryFeeRequest?.unsubscribe();
     this.deliveryFeeResult = null;
     this.deliveryFeeError = null;
     this.isCalculatingDelivery = false;
@@ -172,6 +177,7 @@ export class CartViewComponent implements OnInit, OnDestroy {
       this.branchMap.remove();
       this.branchMap = undefined;
     }
+    this.deliveryFeeRequest?.unsubscribe();
     this.calculateDeliveryFee$.complete();
   }
 
@@ -457,6 +463,10 @@ export class CartViewComponent implements OnInit, OnDestroy {
   get orderAction(): { step: 'address' | 'fee' | 'receipt' | 'order'; label: string; busy: boolean } {
     if (this.isPlacingOrder) {
       return { step: 'order', label: 'Yuborilmoqda...', busy: true };
+    }
+    // Miqdor serverda saqlanguncha eski summa bilan buyurtma berilmasin
+    if (this.checkoutMode === 'cash_delivery' && this.deliveryLocation && (this.updatingProductId !== null || this.removingProductId !== null)) {
+      return { step: 'fee', label: 'Hisoblanmoqda...', busy: true };
     }
     if (!this.isCheckoutDisabled) {
       return { step: 'order', label: 'Buyurtma berish', busy: false };

@@ -31,11 +31,11 @@ import { CommonModule } from '@angular/common';
     }
     .star {
       font-size: 1.125rem;
-      color: #cbd5e1;
+      color: var(--border-strong);
       transition: color 0.15s ease;
     }
     .star.filled {
-      color: #f59e0b;
+      color: var(--warning);
     }
     .interactive .star {
       cursor: pointer;

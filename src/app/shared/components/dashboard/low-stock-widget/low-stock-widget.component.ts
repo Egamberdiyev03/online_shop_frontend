@@ -25,7 +25,7 @@ export interface LowStockItemDto {
             <p class="widget-subtitle">Zudlik bilan to'ldirish tavsiya etiladigan tovarlar</p>
           </div>
         </div>
-        <span class="count-badge">{{ displayItems.length }} ta tovar</span>
+        <span *ngIf="displayItems.length > 0" class="count-badge">{{ displayItems.length }} ta tovar</span>
       </div>
 
       <div class="items-list">
@@ -37,7 +37,7 @@ export interface LowStockItemDto {
                 {{ item.name }}
               </a>
               <span class="product-meta">
-                {{ item.categoryName || 'Texnika' }} &bull; {{ item.branchName || 'Markaziy filial' }}
+                {{ getMeta(item) }}
               </span>
             </div>
           </div>
@@ -50,7 +50,13 @@ export interface LowStockItemDto {
           </div>
         </div>
 
-        <div *ngIf="displayItems.length === 0" class="empty-low-stock">
+        <div *ngIf="state === 'loading'" class="empty-low-stock" role="status">
+          <p>Yuklanmoqda...</p>
+        </div>
+        <div *ngIf="state === 'error'" class="empty-low-stock" role="alert">
+          <p>Mahsulotlarni yuklab bo'lmadi</p>
+        </div>
+        <div *ngIf="state === 'ready' && displayItems.length === 0" class="empty-low-stock">
           <span class="check-icon">✅</span>
           <p>Hozirda barcha mahsulotlar yetarli miqdorda mavjud!</p>
         </div>
@@ -313,18 +319,14 @@ export interface LowStockItemDto {
 })
 export class LowStockWidgetComponent {
   @Input() items: LowStockItemDto[] = [];
-
-  // Default featured low-stock items as per prompt specifications
-  private defaultItems: LowStockItemDto[] = [
-    { id: 101, name: 'Canon EOS R50 Mirrorless', categoryName: 'Kameralar', quantity: 2, branchName: 'Chilonzor filiali' },
-    { id: 102, name: 'Asus TUF Gaming F15', categoryName: 'Noutbuklar', quantity: 1, branchName: 'Chilonzor filiali' },
-    { id: 103, name: 'Dyson V12 Detect Slim', categoryName: 'Maishiy texnika', quantity: 3, branchName: 'Yunusobod filiali' }
-  ];
+  /** Yuklanib bo'lmasdan turib "hammasi yetarli" deb ko'rsatmaslik uchun */
+  @Input() state: 'loading' | 'ready' | 'error' = 'ready';
 
   get displayItems(): LowStockItemDto[] {
-    if (this.items && this.items.length > 0) {
-      return this.items.slice(0, 5);
-    }
-    return this.defaultItems;
+    return (this.items || []).slice(0, 5);
+  }
+
+  getMeta(item: LowStockItemDto): string {
+    return [item.categoryName, item.branchName].filter(Boolean).join(' • ');
   }
 }

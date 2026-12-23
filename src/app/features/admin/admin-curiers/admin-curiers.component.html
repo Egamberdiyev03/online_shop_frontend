@@ -75,7 +75,7 @@
       } @else {
         <div class="table-container">
           <div class="table-wrapper">
-            <table>
+            <table class="cards-table">
               <thead>
                 <tr>
                   <th>Ism</th>
@@ -91,7 +91,7 @@
               <tbody>
                 @for (c of applications; track c.id) {
                   <tr>
-                    <td>
+                    <td class="card-title">
                       <div class="curier-cell">
                         <div class="applicant-avatar">{{ (c.name || 'K')[0] }}</div>
                         <button type="button" class="applicant-link" (click)="openDetails(c.id)">
@@ -99,19 +99,19 @@
                         </button>
                       </div>
                     </td>
-                    <td>{{ c.phoneNumber || '—' }}</td>
-                    <td>
+                    <td data-label="Telefon">{{ c.phoneNumber || '—' }}</td>
+                    <td data-label="Transport">
                       <span class="transport-badge">
                         {{ getTransportIcon(c.vehicleType) }} {{ getTransportLabel(c.vehicleType) }}
                       </span>
                     </td>
-                    <td>{{ c.license || '—' }}</td>
-                    <td>{{ getCompanyBranchLabel(c) }}</td>
-                    <td>{{ c.createdAt ? (c.createdAt | date:'dd.MM.yyyy HH:mm') : '—' }}</td>
-                    <td>
+                    <td data-label="Guvohnoma">{{ c.license || '—' }}</td>
+                    <td data-label="Filial">{{ getCompanyBranchLabel(c) }}</td>
+                    <td data-label="Sana">{{ c.createdAt ? (c.createdAt | date:'dd.MM.yyyy HH:mm') : '—' }}</td>
+                    <td data-label="Holat">
                       <span class="pending-badge">Kutilmoqda</span>
                     </td>
-                    <td>
+                    <td class="card-actions">
                       <div class="application-actions">
                         <button
                           type="button"
@@ -240,7 +240,7 @@
       } @else {
         <div class="table-container">
           <div class="table-wrapper">
-            <table>
+            <table class="cards-table">
               <thead>
                 <tr>
                   <th>Kuryer</th>
@@ -256,19 +256,19 @@
               <tbody>
                 @for (c of activeCuriers; track c.id) {
                   <tr>
-                    <td>
+                    <td class="card-title">
                       <div class="curier-cell">
                         <div class="curier-avatar">{{ (c.name || 'K')[0] }}</div>
                         <span>{{ c.name }}</span>
                       </div>
                     </td>
-                    <td>{{ c.phoneNumber }}</td>
-                    <td>
+                    <td data-label="Telefon">{{ c.phoneNumber }}</td>
+                    <td data-label="Transport">
                       <span class="transport-badge">
                         {{ getTransportIcon(c.vehicleType) }} {{ getTransportLabel(c.vehicleType) }}
                       </span>
                     </td>
-                    <td>
+                    <td data-label="Holat">
                       <div class="status-cell">
                         <span class="status-dot" [class.online]="c.isOnline"></span>
                         <span class="status-text" [class.online]="c.isOnline" [class.offline]="!c.isOnline">
@@ -277,7 +277,7 @@
                       </div>
                     </td>
                     @if (canViewCurierOrders) {
-                      <td>
+                      <td data-label="Buyurtmalar">
                         @if (loadingOrders()) {
                           <span class="orders-pill muted">Yuklanmoqda...</span>
                         } @else {
@@ -305,7 +305,7 @@
                         }
                       </td>
                     }
-                    <td>
+                    <td class="card-actions">
                       <div class="row-actions">
                         @if (canViewCurierOrders) {
                           <button

@@ -416,7 +416,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: 1050; /* pastki menyudan (1000) yuqori */
   animation: fadeIn 0.2s ease-out;
 }
 
@@ -1205,6 +1205,95 @@ h1, h2, h3, h4, h5, h6, p, span, a, label {
   margin-bottom: 1rem;
 }
 
+/* Telefonda jadval qatorlari kartochkaga aylanadi:
+   <table class="cards-table">, kataklarda data-label, .card-title (sarlavha) va .card-actions (tugmalar) */
+@media (max-width: 768px) {
+  .cards-table,
+  .cards-table tbody {
+    display: block !important;
+    width: 100%;
+    min-width: 0 !important;
+  }
+
+  .cards-table thead {
+    display: none !important;
+  }
+
+  .cards-table tr {
+    display: flex !important;
+    flex-direction: column;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--border) !important;
+  }
+
+  .cards-table tr:last-child {
+    border-bottom: none !important;
+  }
+
+  .cards-table td {
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.35rem;
+    width: auto !important;
+    max-width: none !important;
+    padding: 0.3rem 0 !important;
+    border: none !important;
+    background: transparent !important;
+    text-align: right !important;
+    overflow-wrap: anywhere;
+  }
+
+  .cards-table td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    margin-right: auto;
+    padding-right: 0.65rem;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .cards-table .card-title {
+    order: -1;
+    justify-content: flex-start;
+    padding-bottom: 0.5rem !important;
+    font-size: 1rem !important;
+    font-weight: 700;
+    text-align: left !important;
+  }
+
+  .cards-table .card-actions {
+    padding-top: 0.75rem !important;
+  }
+
+  .cards-table .card-actions:empty {
+    display: none !important;
+  }
+
+  .cards-table .card-actions,
+  .cards-table .card-actions > div {
+    display: flex !important;
+    flex-flow: row wrap !important;
+    gap: 0.5rem;
+    width: 100% !important;
+  }
+
+  .cards-table .card-actions :is(a, button) {
+    display: inline-flex;
+    flex: 1 1 0 !important;
+    align-items: center;
+    justify-content: center;
+    width: auto !important;
+    white-space: nowrap;
+    min-height: 44px;
+  }
+
+  .cards-table .card-actions .btn-outline-primary {
+    border: 1px solid var(--border-strong);
+  }
+}
+
 /* Global Mobile Modal Optimization */
 @media (max-width: 768px) {
   .modal-overlay {
@@ -1368,7 +1457,7 @@ h1, h2, h3, h4, h5, h6, p, span, a, label {
     flex: 1 1 100% !important;
   }
 
-  .price-cell {
+  .cart-item-row .price-cell {
     display: none !important;
   }
 
@@ -1526,7 +1615,7 @@ h1, h2, h3, h4, h5, h6, p, span, a, label {
     -webkit-overflow-scrolling: touch !important;
   }
 
-  .admin-payments-table, .dash-table {
+  .admin-payments-table {
     min-width: 550px !important;
   }
 

@@ -514,6 +514,7 @@ export class ChartCardComponent {
 
   getBarHeightPercent(val: number): number {
     if (!this.barData || this.barData.length === 0) return 0;
+    if (!val) return 0;
     const max = Math.max(...this.barData.map(d => d.value), 1);
     return Math.max(12, Math.round((val / max) * 100));
   }

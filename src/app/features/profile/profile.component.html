@@ -105,6 +105,17 @@
           <a routerLink="/admin/curiers" class="menu-item" (click)="onMenuClick()">
             <app-profile-row icon="bike" tone="warning" label="Kuryerlar" [value]="authState.isSuperAdmin() ? 'Boshqaruv' : 'Ro\'yxat'" />
           </a>
+          @if (authState.isSuperAdmin()) {
+            <a routerLink="/companies" class="menu-item" (click)="onMenuClick()">
+              <app-profile-row icon="store" tone="info" label="Kompaniyalar" value="Boshqaruv" />
+            </a>
+            <a routerLink="/categories" class="menu-item" (click)="onMenuClick()">
+              <app-profile-row icon="box" label="Kategoriyalar" value="Boshqaruv" />
+            </a>
+            <a routerLink="/customers" class="menu-item" (click)="onMenuClick()">
+              <app-profile-row icon="user" tone="violet" label="Mijozlar" value="Ro'yxat" />
+            </a>
+          }
           @if (authState.isSuperAdmin() || authState.userRole() === 'BranchManager') {
             <a routerLink="/admin/curier-applications" class="menu-item" (click)="onMenuClick()">
               <app-profile-row icon="file" tone="warning" label="Kuryer arizalari" value="Tasdiqlash" />

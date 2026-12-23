@@ -1,0 +1,187 @@
+@if (isLoading) {
+  <div class="detail" role="status" aria-label="Mahsulot yuklanmoqda">
+    <div class="detail-main" aria-hidden="true">
+      <div class="detail-media skeleton"></div>
+      <div class="detail-info">
+        <span class="skeleton line" style="width: 85%; height: 1.75rem"></span>
+        <span class="skeleton line" style="width: 45%; height: 2rem"></span>
+        <span class="skeleton line" style="width: 60%"></span>
+        <span class="skeleton line" style="width: 100%; margin-top: 1.5rem"></span>
+        <span class="skeleton line" style="width: 95%"></span>
+        <span class="skeleton line" style="width: 70%"></span>
+      </div>
+    </div>
+  </div>
+} @else if (product) {
+  <div class="detail" [class.has-buybar]="authState.canUseCart()">
+    <div class="detail-main">
+      <div class="detail-media">
+        @if (product.image) {
+          <img
+            class="detail-img"
+            [src]="product.image | imageUrl"
+            [alt]="product.name"
+            width="800"
+            height="800"
+            fetchpriority="high"
+            decoding="async"
+            (error)="product.image = ''"
+          />
+        } @else {
+          <span class="detail-letter" aria-hidden="true">{{ product.name.charAt(0).toUpperCase() }}</span>
+        }
+      </div>
+
+      <div class="detail-info">
+        <h1 class="detail-title">{{ product.name }}</h1>
+
+        @if (totalCommentsCount > 0) {
+          <a class="detail-rating" href="#sharhlar" (click)="scrollToComments($event)">
+            <app-star-rating [rating]="averageRating"></app-star-rating>
+            <strong>{{ averageRating | number:'1.1-1' }}</strong>
+            <span>{{ totalCommentsCount }} ta sharh</span>
+          </a>
+        }
+
+        <p class="detail-price">{{ product.price | number:'1.0-0' }} <span>so'm</span></p>
+
+        <ul class="detail-facts">
+          <li [class.ok]="product.quantity > 0" [class.out]="product.quantity <= 0">
+            <span class="dot" aria-hidden="true"></span>
+            {{ product.quantity > 0 ? 'Omborda ' + product.quantity + ' dona bor' : 'Omborda tugagan' }}
+          </li>
+          @if (product.branchName || product.companyBranchId) {
+            <li>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>
+              </svg>
+              {{ product.branchName || ('Filial #' + product.companyBranchId) }}
+            </li>
+          }
+        </ul>
+
+        <section class="detail-about">
+          <h2>Tavsif</h2>
+          <p>{{ product.description || "Ushbu mahsulot uchun qo'shimcha tavsif berilmagan." }}</p>
+        </section>
+
+        @if (authState.canUseCart()) {
+          <div class="buybar">
+            <div class="stepper" role="group" aria-label="Miqdor">
+              <button
+                type="button"
+                aria-label="Kamaytirish"
+                [disabled]="selectedQuantity <= 1"
+                (click)="selectedQuantity = selectedQuantity - 1"
+              >−</button>
+              <span aria-live="polite">{{ selectedQuantity }}</span>
+              <button
+                type="button"
+                aria-label="Ko'paytirish"
+                [disabled]="selectedQuantity >= product.quantity"
+                (click)="selectedQuantity = selectedQuantity + 1"
+              >+</button>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-primary buybar-add"
+              [disabled]="product.quantity <= 0 || isAddingToCart"
+              (click)="addToCart()"
+            >{{ product.quantity <= 0 ? 'Mavjud emas' : addToCartBtnText }}</button>
+
+            <!-- Telegram ichida yuqori panel yo'q, savatga shu yerdan o'tiladi -->
+            <a
+              routerLink="/cart"
+              class="buybar-cart"
+              [class.always]="tg.isMiniApp()"
+              [attr.aria-label]="'Savatga o\'tish, ' + cartService.cartCount() + ' ta mahsulot'"
+            >
+              <app-nav-icon name="cart"></app-nav-icon>
+              @if (cartService.cartCount() > 0) {
+                <span class="buybar-badge">{{ cartService.cartCount() > 99 ? '99+' : cartService.cartCount() }}</span>
+              }
+            </a>
+          </div>
+        } @else {
+          <p class="detail-notice">
+            <strong>Boshqaruvchi rejimi.</strong>
+            Savat va xarid qilish faqat mijozlar uchun ishlaydi.
+          </p>
+        }
+      </div>
+    </div>
+
+    <section class="reviews" id="sharhlar" #reviews>
+      <header class="reviews-head">
+        <h2>Xaridorlar sharhlari</h2>
+        @if (totalCommentsCount > 0) {
+          <span>{{ totalCommentsCount }} ta</span>
+        }
+      </header>
+
+      @if (isLoadingComments) {
+        <div role="status" aria-label="Sharhlar yuklanmoqda">
+          @for (i of [1, 2]; track i) {
+            <div class="review" aria-hidden="true">
+              <span class="skeleton line" style="width: 40%"></span>
+              <span class="skeleton line" style="width: 90%"></span>
+            </div>
+          }
+        </div>
+      } @else if (hasCommentsError) {
+        <div class="reviews-error" role="alert">
+          <p>Sharhlarni yuklab bo'lmadi.</p>
+          <button type="button" class="btn btn-secondary" (click)="loadComments(product.id)">Qayta urinish</button>
+        </div>
+      } @else {
+        @if (comments.length === 0) {
+          <p class="reviews-empty">Hali sharhlar yo'q.</p>
+        }
+
+        @for (comment of comments; track comment.id || $index) {
+          <article class="review">
+            <div class="review-head">
+              <span class="review-avatar" aria-hidden="true">{{ (comment.userName || 'M').charAt(0).toUpperCase() }}</span>
+              <div class="review-who">
+                <strong>{{ comment.userName || ('Mijoz #' + comment.userId) }}</strong>
+                <span>{{ comment.createdAt | date:'dd.MM.yyyy' }}</span>
+              </div>
+              <app-star-rating [rating]="comment.starRating" [attr.aria-label]="comment.starRating + ' yulduz'" role="img"></app-star-rating>
+            </div>
+            <p>{{ comment.content }}</p>
+            @if (canDeleteComment(comment)) {
+              <button type="button" class="review-delete" (click)="deleteComment(comment)">Sharhni o'chirish</button>
+            }
+          </article>
+        }
+
+        @if (hasMoreComments) {
+          <button type="button" class="btn btn-secondary reviews-more" [disabled]="isLoadingMoreComments" (click)="loadMoreComments()">
+            {{ isLoadingMoreComments ? 'Yuklanmoqda...' : "Yana ko'rsatish" }}
+          </button>
+        }
+
+        <p class="reviews-hint">Mahsulotni sotib olib, buyurtmani qabul qilganingizdan so'ng "Buyurtmalarim" sahifasida sharh yozishingiz mumkin.</p>
+      }
+    </section>
+  </div>
+} @else {
+  <div class="detail detail-message">
+    @if (notFound) {
+      <app-empty-state
+        icon="🔍"
+        title="Mahsulot topilmadi"
+        description="Bu mahsulot sotuvdan olingan yoki havola eskirgan bo'lishi mumkin."
+        actionText="Mahsulotlarni ko'rish"
+        (actionClick)="goToCatalog()"
+      ></app-empty-state>
+    } @else {
+      <app-error-state
+        title="Mahsulotni yuklab bo'lmadi"
+        description="Internet aloqangizni tekshirib, qayta urinib ko'ring."
+        (retry)="retryLoad()"
+      ></app-error-state>
+    }
+  </div>
+}

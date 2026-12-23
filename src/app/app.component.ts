@@ -1,7 +1,8 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, computed, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { NavbarComponent } from './layout/navbar/navbar.component';
+import { LayoutService } from './layout/layout.service';
 import { ToastComponent } from './shared/components/toast/toast.component';
 import { BottomNavComponent } from './layout/bottom-nav/bottom-nav.component';
 import { PwaInstallPromptComponent } from './shared/components/pwa-install-prompt/pwa-install-prompt.component';
@@ -30,6 +31,8 @@ export class AppComponent implements OnInit {
   private cartService = inject(CartService); // Global savat sinxronizatsiyasi (F5, login, Mini App)
   tg = inject(TelegramService);
   backButton = inject(BackButtonService); // Telegram va ichki sahifalar navigatsiya boshqaruvi
+  layout = inject(LayoutService); // Ekran kengligi va rolga mos qobiq
+  showBottomNav = computed(() => !this.backButton.hideBottomNav() && !this.layout.hasDesktopHeader());
   private userNotification = inject(UserNotificationService); // Global SignalR va kuryer ovozli xabarlari
   private curierLocation = inject(CurierLocationService); // Kuryer Online bo'lganda barcha sahifalarda GPS yuborish
   private pwa = inject(PwaService); // PWA install prompt va update boshqaruvi

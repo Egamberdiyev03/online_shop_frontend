@@ -13,15 +13,17 @@ import { UserNotificationService } from '../../core/services/user-notification.s
 import { BackButtonService } from '../../core/services/back-button.service';
 import { PaymentStatus } from '../../core/models/payment.model';
 import { NotificationBellComponent } from '../../shared/components/notification-bell/notification-bell.component';
+import { LayoutService } from '../layout.service';
+import { NavIconComponent } from '../nav-icon/nav-icon.component';
 import { BackButtonComponent } from '../../shared/components/back-button/back-button.component';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [CommonModule, RouterModule, NotificationBellComponent, BackButtonComponent],
+  imports: [CommonModule, RouterModule, NotificationBellComponent, BackButtonComponent, NavIconComponent],
   template: `
     <header class="navbar-wrapper">
-      <nav class="main-nav">
+      <nav class="main-nav" aria-label="Yuqori panel">
         @if (authState.isAdminRole()) {
           <!-- Admin Desktop Bar (>= 769px): keng kompyuter boshqaruv paneli -->
           <div class="admin-desktop-container">
@@ -101,24 +103,7 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
             </div>
 
             <div class="nav-actions">
-              <button
-                type="button"
-                class="theme-toggle-btn"
-                (click)="toggleTheme()"
-                [attr.aria-label]="themeService.isDarkMode() ? 'Kunduzgi rejimga o\\'tish' : 'Tungi rejimga o\\'tish'"
-                [attr.title]="themeService.isDarkMode() ? 'Kunduzgi rejim' : 'Tungi rejim'"
-              >
-                @if (themeService.isDarkMode()) {
-                  <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="5"/>
-                    <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
-                  </svg>
-                } @else {
-                  <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
-                  </svg>
-                }
-              </button>
+              <ng-container [ngTemplateOutlet]="themeToggle"></ng-container>
 
               <app-notification-bell></app-notification-bell>
 
@@ -159,8 +144,46 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
             }
           </div>
         } @else {
-          <!-- Mijoz / Mehmon / Kuryer uchun Mobile-First PWA header -->
-          @if (backButtonService.showBack()) {
+          <!-- Kompyuterda mijoz va mehmon: havolalar yuqori panelda -->
+          @if (layout.hasDesktopHeader()) {
+            <div class="shop-desktop" [class.with-back]="backButtonService.showBack()">
+              <div class="shop-desktop-start">
+                @if (backButtonService.showBack()) {
+                  <app-back-button></app-back-button>
+                }
+                <a routerLink="/products" class="brand-logo" aria-label="OnlineShop, bosh sahifa">
+                  <span class="logo-icon" aria-hidden="true">🛍️</span>
+                  <span class="brand-name">Online<strong>Shop</strong></span>
+                </a>
+              </div>
+
+              <div class="shop-links">
+                @for (item of layout.navItems(); track item.path) {
+                  <a
+                    class="shop-link"
+                    [routerLink]="item.path"
+                    routerLinkActive="active"
+                    [routerLinkActiveOptions]="layout.activeOptions(item)"
+                    ariaCurrentWhenActive="page"
+                  >
+                    <app-nav-icon [name]="item.icon"></app-nav-icon>
+                    {{ item.label }}
+                    @if (item.showCartCount && cartService.cartCount() > 0) {
+                      <span class="nav-count-badge">{{ cartService.cartCount() > 99 ? '99+' : cartService.cartCount() }}</span>
+                    }
+                  </a>
+                }
+              </div>
+
+              <div class="nav-actions">
+                <ng-container [ngTemplateOutlet]="themeToggle"></ng-container>
+                @if (authState.isAuthenticated()) {
+                  <app-notification-bell></app-notification-bell>
+                }
+              </div>
+            </div>
+          } @else if (backButtonService.showBack()) {
+            <!-- Mijoz / Mehmon / Kuryer uchun Mobile-First PWA header -->
             <div class="inner-nav-container">
               <div class="inner-nav-left">
                 <app-back-button></app-back-button>
@@ -175,7 +198,7 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
                   <a
                     routerLink="/cart"
                     class="cart-icon-btn"
-                    aria-label="Savat"
+                    [attr.aria-label]="'Savat, ' + cartService.cartCount() + ' ta mahsulot'"
                     title="Savatcha"
                   >
                     <svg class="cart-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -214,6 +237,27 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
         }
       </nav>
     </header>
+
+    <ng-template #themeToggle>
+      <button
+        type="button"
+        class="theme-toggle-btn"
+        (click)="toggleTheme()"
+        [attr.aria-label]="themeService.isDarkMode() ? 'Kunduzgi rejimga o\\'tish' : 'Tungi rejimga o\\'tish'"
+        [attr.title]="themeService.isDarkMode() ? 'Kunduzgi rejim' : 'Tungi rejim'"
+      >
+        @if (themeService.isDarkMode()) {
+          <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+        } @else {
+          <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+        }
+      </button>
+    </ng-template>
   `,
   styles: [`
     :host {
@@ -225,15 +269,74 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
     }
 
     .navbar-wrapper {
-      background: var(--bg-card, #ffffff);
-      border-bottom: 1px solid var(--border, #e2e8f0);
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      background: var(--bg-chrome);
+      border-bottom: 1px solid var(--border);
       width: 100%;
     }
 
     .main-nav {
-      padding: calc(0.55rem + env(safe-area-inset-top, 0px)) 0.85rem 0.55rem;
+      min-height: var(--app-header-height, 62px);
+      display: flex;
+      align-items: center;
+      padding: calc(0.5rem + var(--safe-top)) 0.85rem 0.5rem;
     }
+
+    /* Mijozlar uchun kompyuter paneli */
+    .shop-desktop {
+      width: 100%;
+      max-width: 1248px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .shop-desktop-start {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .shop-desktop .nav-actions {
+      justify-self: end;
+    }
+
+    .shop-links {
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    .shop-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 44px;
+      padding: 0 0.875rem;
+      border-radius: var(--radius-lg);
+      color: var(--text-muted);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .shop-link:hover {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .shop-link.active {
+      background: var(--primary-light);
+      color: var(--primary-text);
+    }
+
+    @media (max-width: 900px) {
+      .shop-link app-nav-icon,
+      .with-back .brand-name { display: none; }
+    }
+
+
 
     .nav-container {
       width: 100%;
@@ -251,10 +354,12 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
 
     .admin-mobile-header {
       display: block;
+      width: 100%;
     }
 
     @media (min-width: 769px) {
       .admin-desktop-container {
+        width: 100%;
         max-width: 1360px;
         margin: 0 auto;
         display: flex;
@@ -286,7 +391,7 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
       padding: 0.45rem 0.68rem;
       font-size: 0.85rem;
       font-weight: 600;
-      color: var(--text-muted, #475569);
+      color: var(--text-muted);
       text-decoration: none;
       border-radius: 8px;
       white-space: nowrap;
@@ -294,13 +399,13 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
     }
 
     .nav-link:hover {
-      color: var(--primary, #4f46e5);
-      background-color: var(--bg-subtle, #f1f5f9);
+      color: var(--primary-text);
+      background-color: var(--bg-subtle);
     }
 
     .nav-link.active {
-      color: var(--primary, #4f46e5);
-      background-color: var(--primary-light, #eef2ff);
+      color: var(--primary-text);
+      background-color: var(--primary-light);
       font-weight: 700;
     }
 
@@ -311,8 +416,8 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
       min-width: 19px;
       height: 19px;
       padding: 0 5px;
-      border-radius: 9999px;
-      background: #ef4444;
+      border-radius: var(--radius-full);
+      background: var(--danger-solid);
       color: #ffffff;
       font-size: 0.7rem;
       font-weight: 800;
@@ -323,20 +428,20 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 40px;
-      height: 40px;
-      background: var(--bg-subtle, #f1f5f9);
-      border: 1px solid var(--border, #e2e8f0);
+      width: 44px;
+      height: 44px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
       border-radius: 10px;
       cursor: pointer;
-      color: var(--text-muted, #64748b);
+      color: var(--text-muted);
       transition: all 0.2s ease;
     }
 
     .theme-toggle-btn:hover {
-      background: var(--primary-light, #eef2ff);
-      border-color: var(--primary, #4f46e5);
-      color: var(--primary, #4f46e5);
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-text);
     }
 
     .theme-icon {
@@ -349,24 +454,24 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
       align-items: center;
       gap: 0.45rem;
       padding: 0.3rem 0.7rem 0.3rem 0.3rem;
-      background: var(--bg-subtle, #f1f5f9);
-      border: 1px solid var(--border, #e2e8f0);
-      border-radius: 9999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-full);
       text-decoration: none;
       transition: all 0.2s ease;
     }
 
     .profile-link:hover,
     .profile-link.active {
-      background: var(--primary-light, #eef2ff);
-      border-color: var(--primary, #4f46e5);
+      background: var(--primary-light);
+      border-color: var(--primary);
     }
 
     .profile-avatar {
       width: 30px;
       height: 30px;
       border-radius: 50%;
-      background: var(--primary, #4f46e5);
+      background: var(--primary);
       color: #ffffff;
       font-size: 0.78rem;
       font-weight: 700;
@@ -378,7 +483,7 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
     .profile-text {
       font-size: 0.85rem;
       font-weight: 600;
-      color: var(--text-main, #0f172a);
+      color: var(--text-main);
     }
 
     /* Inner Page Header: [←] [Sahifa nomi] [Savat/Spacer] */
@@ -410,7 +515,7 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
     .inner-page-title {
       font-size: 1.02rem;
       font-weight: 700;
-      color: var(--text-main, #0f172a);
+      color: var(--text-main);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -441,8 +546,8 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
 
     .logo-icon {
       font-size: 1.35rem;
-      background: var(--primary-light, #eef2ff);
-      border: 1px solid #c7d2fe;
+      background: var(--primary-light);
+      border: 1px solid var(--border);
       width: 38px;
       height: 38px;
       display: flex;
@@ -460,13 +565,13 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
     .brand-name {
       font-size: 1.2rem;
       font-weight: 700;
-      color: var(--text-main, #0f172a);
+      color: var(--text-main);
       letter-spacing: -0.03em;
       line-height: 1.1;
     }
 
     .brand-name strong {
-      color: var(--primary, #4f46e5);
+      color: var(--primary-text);
       font-weight: 900;
     }
 
@@ -474,7 +579,7 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
       font-size: 0.58rem;
       font-weight: 800;
       letter-spacing: 0.12em;
-      color: var(--text-light, #64748b);
+      color: var(--text-light);
       margin-top: 2px;
     }
 
@@ -493,7 +598,7 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
       min-height: 44px;
       padding: 0 1rem;
       border-radius: 12px;
-      background: var(--primary, #4f46e5);
+      background: var(--primary);
       color: #ffffff;
       font-size: 0.875rem;
       font-weight: 700;
@@ -502,7 +607,7 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
     }
 
     .login-pill-btn:hover {
-      background: var(--primary-hover, #4338ca);
+      background: var(--primary-hover);
     }
 
     .cart-icon-btn {
@@ -515,17 +620,17 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
       align-items: center;
       justify-content: center;
       border-radius: 12px;
-      border: 1px solid var(--border, #e2e8f0);
-      background: var(--bg-subtle, #f1f5f9);
-      color: var(--text-main, #0f172a);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
       text-decoration: none;
       transition: all 0.2s ease;
     }
 
     .cart-icon-btn:hover {
-      background: var(--primary-light, #eef2ff);
-      border-color: var(--primary, #4f46e5);
-      color: var(--primary, #4f46e5);
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary-text);
     }
 
     .cart-svg {
@@ -540,8 +645,8 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
       min-width: 18px;
       height: 18px;
       padding: 0 5px;
-      border-radius: 9999px;
-      background: var(--primary, #4f46e5);
+      border-radius: var(--radius-full);
+      background: var(--danger-solid);
       color: #ffffff;
       font-size: 0.65rem;
       font-weight: 800;
@@ -551,56 +656,6 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
       line-height: 1;
     }
 
-    /* Dark theme */
-    :host-context(body.dark-theme) .navbar-wrapper {
-      background: #0f172a;
-      border-bottom-color: #1e293b;
-    }
-
-    :host-context(body.dark-theme) .brand-name,
-    :host-context(body.dark-theme) .inner-page-title,
-    :host-context(body.dark-theme) .profile-text {
-      color: #f8fafc;
-    }
-
-    :host-context(body.dark-theme) .logo-icon {
-      background: #1e1b4b;
-      border-color: #3730a3;
-    }
-
-    :host-context(body.dark-theme) .nav-link {
-      color: #cbd5e1;
-    }
-
-    :host-context(body.dark-theme) .nav-link:hover {
-      background: #1e293b;
-      color: #818cf8;
-    }
-
-    :host-context(body.dark-theme) .nav-link.active {
-      background: #1e1b4b;
-      color: #a5b4fc;
-    }
-
-    :host-context(body.dark-theme) .theme-toggle-btn,
-    :host-context(body.dark-theme) .profile-link,
-    :host-context(body.dark-theme) .cart-icon-btn {
-      background: #1e293b;
-      border-color: #334155;
-      color: #f8fafc;
-    }
-
-    :host-context(body.dark-theme) .theme-icon {
-      color: #fbbf24;
-    }
-
-    :host-context(body.dark-theme) .profile-link:hover,
-    :host-context(body.dark-theme) .profile-link.active,
-    :host-context(body.dark-theme) .cart-icon-btn:hover {
-      background: #312e81;
-      border-color: #6366f1;
-      color: #a5b4fc;
-    }
   `]
 })
 export class NavbarComponent implements OnInit, OnDestroy {
@@ -612,6 +667,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
   private userNotification = inject(UserNotificationService);
   backButtonService = inject(BackButtonService);
   themeService = inject(ThemeService);
+  layout = inject(LayoutService);
   private router = inject(Router);
 
   pendingOrdersCount = 0;

@@ -1,0 +1,151 @@
+<div class="auth-page">
+  <div class="auth-card card">
+    <div class="auth-header">
+      <h1 class="auth-title">Yangi hisob yaratish</h1>
+    </div>
+
+    @if (step() === 1) {
+      <app-telegram-button
+        label="Telegram orqali ochish"
+        caption="Parolsiz va tasdiqlash kodisiz"
+      />
+      <div class="auth-divider"><span>Yoki</span></div>
+    }
+
+    <div class="steps">
+      <div class="steps-bar" aria-hidden="true">
+        <span class="on"></span>
+        <span [class.on]="step() === 2"></span>
+      </div>
+      <p class="steps-text" role="status">
+        <strong>{{ step() === 1 ? "Hisob ma'lumotlari" : 'Aloqa va manzil' }}</strong>
+        <span>{{ step() }}/2-qadam</span>
+      </p>
+    </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+      @if (step() === 1) {
+        <div class="step">
+          <div class="form-group">
+            <label class="form-label" for="name">To'liq ismingiz</label>
+            <div class="input-wrapper">
+              <app-line-icon class="input-icon" name="user" />
+              <input id="name" type="text" class="form-control" autocomplete="name"
+                placeholder="Masalan: Ali Valiyev" formControlName="name"
+                [class.is-invalid]="isInvalid('name')" [attr.aria-invalid]="isInvalid('name')" />
+            </div>
+            @if (isInvalid('name')) {
+              <div class="form-error">
+                {{ f['name'].errors?.['required'] ? 'Ism kiritilishi shart.' : "Ism kamida 3 belgidan iborat bo'lishi kerak." }}
+              </div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="email">Email manzil</label>
+            <div class="input-wrapper">
+              <app-line-icon class="input-icon" name="mail" />
+              <input id="email" type="email" class="form-control" autocomplete="email"
+                placeholder="misol@gmail.com" formControlName="email"
+                [class.is-invalid]="isInvalid('email')" [attr.aria-invalid]="isInvalid('email')" />
+            </div>
+            @if (isInvalid('email')) {
+              <div class="form-error">
+                {{ f['email'].errors?.['required'] ? 'Email kiritilishi shart.' : 'Yaroqli email manzil kiriting.' }}
+              </div>
+            }
+            <span class="form-hint">Tasdiqlash kodi aynan shu emailga yuboriladi.</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="password">Parol</label>
+            <div class="input-wrapper">
+              <app-line-icon class="input-icon" name="lock" />
+              <input id="password" [type]="showPassword ? 'text' : 'password'" class="form-control password-input"
+                autocomplete="new-password" placeholder="Kamida 6 belgi" formControlName="password"
+                [class.is-invalid]="isInvalid('password')" [attr.aria-invalid]="isInvalid('password')" />
+              <button type="button" class="toggle-pwd-btn" (click)="showPassword = !showPassword"
+                [attr.aria-label]="showPassword ? 'Parolni yashirish' : 'Parolni ko\'rsatish'">
+                <app-line-icon [name]="showPassword ? 'eyeOff' : 'eye'" [size]="20" />
+              </button>
+            </div>
+            @if (isInvalid('password')) {
+              <div class="form-error">
+                {{ f['password'].errors?.['required'] ? 'Parol kiritilishi shart.' : "Kamida 6 belgi bo'lishi kerak." }}
+              </div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="confirmPassword">Parolni takrorlang</label>
+            <div class="input-wrapper">
+              <app-line-icon class="input-icon" name="lock" />
+              <input id="confirmPassword" [type]="showPassword ? 'text' : 'password'" class="form-control"
+                autocomplete="new-password" placeholder="Qayta kiriting" formControlName="confirmPassword"
+                [class.is-invalid]="confirmError" [attr.aria-invalid]="!!confirmError" />
+            </div>
+            @if (confirmError) {
+              <div class="form-error">{{ confirmError }}</div>
+            }
+          </div>
+
+          <div class="step-actions">
+            <button type="submit" class="btn btn-primary">Davom etish</button>
+          </div>
+        </div>
+      } @else {
+        <div class="step">
+          <div class="form-group">
+            <label class="form-label" for="phoneNumber">Telefon raqam</label>
+            <div class="input-wrapper">
+              <app-line-icon class="input-icon" name="phone" />
+              <input id="phoneNumber" type="tel" class="form-control" autocomplete="tel"
+                placeholder="+998901234567" formControlName="phoneNumber"
+                [class.is-invalid]="isInvalid('phoneNumber')" [attr.aria-invalid]="isInvalid('phoneNumber')" />
+            </div>
+            @if (isInvalid('phoneNumber')) {
+              <div class="form-error">Telefon raqam kiritilishi shart.</div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="location">Shahar yoki viloyat</label>
+            <div class="input-wrapper">
+              <app-line-icon class="input-icon" name="pin" />
+              <input id="location" type="text" class="form-control" autocomplete="address-level1"
+                placeholder="Toshkent sh." formControlName="location"
+                [class.is-invalid]="isInvalid('location')" [attr.aria-invalid]="isInvalid('location')" />
+            </div>
+            @if (isInvalid('location')) {
+              <div class="form-error">Shahar yoki viloyat kiritilishi shart.</div>
+            }
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="address">Yetkazib berish manzili</label>
+            <div class="input-wrapper">
+              <app-line-icon class="input-icon" name="home" />
+              <input id="address" type="text" class="form-control" autocomplete="street-address"
+                placeholder="Chilonzor, 9-mavze, 12-uy" formControlName="address"
+                [class.is-invalid]="isInvalid('address')" [attr.aria-invalid]="isInvalid('address')" />
+            </div>
+            @if (isInvalid('address')) {
+              <div class="form-error">Yetkazib berish manzili kiritilishi shart.</div>
+            }
+          </div>
+
+          <div class="step-actions">
+            <button type="button" class="btn btn-secondary" [disabled]="isLoading" (click)="goToStep(1)">Orqaga</button>
+            <button type="submit" class="btn btn-primary" [disabled]="isLoading" [attr.aria-busy]="isLoading">
+              {{ isLoading ? 'Yuborilmoqda...' : "Ro'yxatdan o'tish" }}
+            </button>
+          </div>
+        </div>
+      }
+    </form>
+
+    <div class="auth-footer">
+      Profilingiz bormi? <a routerLink="/login" class="auth-link">Kirish</a>
+    </div>
+  </div>
+</div>

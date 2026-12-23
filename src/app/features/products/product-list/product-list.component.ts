@@ -419,9 +419,9 @@ export class ProductListComponent implements OnInit {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
-  setQuantity(product: Product, quantity: number): void {
+  changeQuantity(product: Product, step: number): void {
     this.tg.hapticImpact('light');
-    this.quickCart.setQuantity(product.id, quantity);
+    this.quickCart.change(product, step);
   }
 
   openCreateModal(): void {

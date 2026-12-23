@@ -97,53 +97,79 @@
   color: var(--text-muted);
 }
 
+/* Savat belgisi bosilgach, o'rnida son boshqaruvi chiqadi.
+   min-height: telefonda hamma tugmaga beriladigan 44px ko'rinishni cho'zmasin,
+   bosish maydoni esa ::before bilan 44px bo'lib qoladi */
 .pcard-buy {
   position: relative;
   z-index: 1;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 36px;
-  min-height: 0;
+  min-width: 40px;
+  height: 40px;
+  min-height: 0 !important;
+  padding: 0;
+  margin-left: auto;
   border-radius: var(--radius-full);
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary, #fff);
 }
 
 .pcard-add {
-  gap: 0.375rem;
-  padding: 0 0.75rem;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  transition: transform 0.12s ease;
+  transition: transform 0.12s ease, background-color 0.2s ease;
 }
 
-.pcard-add::before { content: ''; position: absolute; inset: -4px; }
-.pcard-add:active { transform: scale(0.94); }
-.pcard-buy.open { justify-content: space-between; min-width: 104px; }
+.pcard-add:active {
+  transform: scale(0.9);
+}
 
 .pcard-step {
   position: relative;
   width: 36px;
-  height: 36px;
-  min-height: 0;
+  height: 40px;
+  min-height: 0 !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  padding: 0;
+  border-radius: var(--radius-full);
   color: inherit;
 }
 
-.pcard-step::before { content: ''; position: absolute; inset: -4px; }
-.pcard-step:disabled { opacity: 0.45; }
-.pcard-qty { min-width: 1.25rem; text-align: center; font-size: 0.9375rem; font-weight: 800; }
+.pcard-add::before,
+.pcard-step::before {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+}
 
-:host([data-look='photo']) .pcard-buy { position: absolute; right: 0.5rem; bottom: 0.5rem; box-shadow: var(--shadow-md); }
-:host([data-look='below']) .pcard-buy { align-self: flex-start; margin-top: 0.625rem; }
-:host([data-look='below']) .pcard-add { background: var(--primary-light); color: var(--primary-text); }
-:host([data-look='icon']) .pcard-buy { margin-left: auto; flex-shrink: 0; height: 40px; }
-:host([data-look='icon']) .pcard-add { width: 40px; padding: 0; }
-:host([data-look='icon']) .pcard-add-text { display: none; }
-:host([data-look='icon']) .pcard-shop:has(.open) .pcard-shop-name { display: none; }
+.pcard-step:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pcard-step:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -4px;
+}
+
+.pcard-qty {
+  min-width: 1.75rem;
+  text-align: center;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Son chiqqanda joy yetishi uchun do'konning faqat rangli belgisi qoladi */
+.pcard-shop:has(.open) .pcard-shop-name {
+  display: none;
+}
 
 .sold-out .pcard-img,
 .sold-out .pcard-letter {
@@ -167,6 +193,7 @@
   font-weight: 800;
   line-height: 1.3;
   letter-spacing: -0.01em;
+  white-space: nowrap;
   color: var(--primary-text);
 }
 
@@ -178,7 +205,7 @@
 }
 
 .pcard-name {
-  margin: 0.125rem 0 0.5rem;
+  margin: 0.125rem 0 0.375rem;
   font-size: 0.875rem;
   font-weight: 500;
   line-height: 1.35;
@@ -204,6 +231,7 @@
   display: flex;
   align-items: center;
   gap: 0.375rem;
+  min-height: 40px;
   margin-top: auto;
   font-size: 0.75rem;
   color: var(--text-muted);
@@ -279,7 +307,31 @@
   }
 }
 
+@media (max-width: 359px) {
+  .pcard-body,
+  :host(.wide) .pcard-body {
+    padding-inline: 0.625rem;
+  }
+
+  .pcard-price,
+  :host(.wide) .pcard-price {
+    font-size: 1rem;
+  }
+
+  .pcard-step {
+    width: 32px;
+  }
+
+  .pcard-qty {
+    min-width: 1.375rem;
+  }
+}
+
 @media (hover: hover) {
+  .pcard-add:hover {
+    background: var(--primary-hover);
+  }
+
   .pcard:hover {
     box-shadow: var(--shadow-md);
   }

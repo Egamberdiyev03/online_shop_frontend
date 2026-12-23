@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { Product } from '../../core/models/product.model';
 import { AuthStateService } from '../../core/services/auth-state.service';
 import { CartService } from '../../core/services/cart.service';
 
@@ -25,10 +26,15 @@ export class QuickCartService {
     return result;
   });
 
-  setQuantity(productId: number, quantity: number): void {
-    this.setWanted(productId, Math.max(0, quantity));
-    clearTimeout(this.timers.get(productId));
-    this.timers.set(productId, setTimeout(() => this.sync(productId), QuickCartService.DELAY_MS));
+  /** Sonni bittaga o'zgartiradi: 0 dan kam ham, ombordagi qoldiqdan ko'p ham bo'lmaydi */
+  change(product: Product, step: number): void {
+    const current = this.quantities().get(product.id) ?? 0;
+    const next = step > 0 ? Math.max(current, Math.min(current + step, product.quantity)) : Math.max(0, current + step);
+    if (next === current) return;
+
+    this.setWanted(product.id, next);
+    clearTimeout(this.timers.get(product.id));
+    this.timers.set(product.id, setTimeout(() => this.sync(product.id), QuickCartService.DELAY_MS));
   }
 
   /** Sahifadan chiqishda kutib turgan o'zgarishlar darhol yuboriladi */

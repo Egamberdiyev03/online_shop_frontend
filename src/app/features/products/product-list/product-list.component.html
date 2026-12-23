@@ -117,7 +117,7 @@
           [canManage]="canManage()"
           [lowStockThreshold]="LOW_STOCK_THRESHOLD"
           (opened)="tg.hapticImpact('light')"
-          (quantityChange)="setQuantity(product, $event)"
+          (step)="changeQuantity(product, $event)"
           (edit)="openEditModal(product)"
           (remove)="deleteProduct(product)"
         ></app-product-card>

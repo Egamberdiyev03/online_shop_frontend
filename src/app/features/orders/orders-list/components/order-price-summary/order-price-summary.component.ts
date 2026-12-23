@@ -11,5 +11,5 @@ import { Order } from '../../../../../core/models/order.model';
   styleUrls: ['../orders-common.css', './order-price-summary.component.css']
 })
 export class OrderPriceSummaryComponent {
-  @Input({ required: true }) order!: Order;
+  @Input({ required: true }) order!: Pick<Order, 'totalPrice' | 'distanceKm' | 'deliveryFee' | 'grandTotal'>;
 }

@@ -1,0 +1,342 @@
+<div class="pay-page">
+  @if (isLoading) {
+    <div class="pay-layout" role="status">
+      <span class="sr-only">To‘lov ma‘lumotlari yuklanmoqda...</span>
+      <div class="pay-main">
+        <app-skeleton height="190px" />
+        <app-skeleton height="320px" />
+      </div>
+      <div class="pay-side">
+        <app-skeleton height="200px" />
+      </div>
+    </div>
+  } @else if (!payment) {
+    <app-empty-state
+      icon="🔍"
+      title="To‘lov topilmadi"
+      description="Siz qidirayotgan to‘lov mavjud emas yoki uni ko‘rish uchun sizda yetarli huquq yo‘q."
+      actionText="Orqaga qaytish"
+      (actionClick)="goBack()"
+    ></app-empty-state>
+  } @else {
+    <button type="button" class="back-link" (click)="goBack()">
+      &larr; {{ isAdminView ? 'Barcha to‘lovlar ro‘yxati' : 'Mening to‘lovlarim' }}
+    </button>
+
+    <div class="pay-layout">
+      <div class="pay-main">
+        <!-- 1. Summa, holat va to'lov usuli -->
+        <section class="panel" aria-labelledby="pay-title">
+          <header class="panel-head">
+            <div>
+              <h1 class="pay-title" id="pay-title">To‘lov #{{ payment.id }}</h1>
+              @if (isValidDate(payment.createdAt)) {
+                <p class="sub">{{ payment.createdAt | date:'dd.MM.yyyy HH:mm' }}</p>
+              }
+            </div>
+            <app-payment-status-badge [status]="payment.status"></app-payment-status-badge>
+          </header>
+
+          <p class="amount">{{ payment.amount | number:'1.0-0' }} <span>so‘m</span></p>
+
+          <ul class="meta">
+            <li>
+              <app-line-icon [name]="payment.paymentMethod === 'Cash' ? 'cash' : 'card'" />
+              <span>
+                {{ getPaymentMethodText(payment.paymentMethod) }}
+                @if (payment.paymentMethod === 'Cash' && payment.status === PaymentStatus.Pending) {
+                  <small>
+                    {{ isAdminView ? 'Buyurtma yetkazilganda kuryer pulni yig‘adi.' : 'Buyurtma yetkazilganda pulni kuryerga topshirasiz.' }}
+                  </small>
+                }
+              </span>
+            </li>
+            @if (visibleNote; as note) {
+              <li>
+                <app-line-icon name="note" />
+                <span><span class="sr-only">Izoh:</span> {{ note }}</span>
+              </li>
+            }
+          </ul>
+
+          @if (payment.status === PaymentStatus.Failed && payment.rejectionReason) {
+            <p class="notice" role="alert">
+              <app-line-icon name="alert" />
+              <span><strong>To‘lov rad etilgan.</strong> Sabab: {{ payment.rejectionReason }}</span>
+            </p>
+          }
+
+          <!-- Naqd to'lovni kuryer yig'adi, shuning uchun bu yerda tasdiqlanmaydi -->
+          @if (isAdminView && payment.status === PaymentStatus.Pending && payment.paymentMethod !== 'Cash') {
+            <div class="actions">
+              <button type="button" class="btn btn-secondary reject-btn" [disabled]="isActionSubmitting" (click)="openRejectModal()">
+                <app-line-icon name="close" />
+                Rad etish
+              </button>
+              <button type="button" class="btn btn-primary" [disabled]="isActionSubmitting" (click)="openConfirmModal()">
+                <app-line-icon name="check" />
+                Tasdiqlash
+              </button>
+            </div>
+          }
+        </section>
+
+        <!-- 2. Chek: naqd to'lovda chek bo'lmaydi -->
+        @if (payment.chekUrl || payment.paymentMethod !== 'Cash') {
+          <section class="panel" aria-labelledby="receipt-title">
+            <h2 class="panel-title" id="receipt-title">To‘lov cheki</h2>
+
+            @if (payment.chekUrl) {
+              @if (isPdfReceipt(payment.chekUrl)) {
+                <a [href]="getFullImageUrl(payment.chekUrl)" target="_blank" rel="noopener" class="btn btn-secondary">
+                  <app-line-icon name="file" />
+                  PDF chekni ochish
+                </a>
+              } @else {
+                <button type="button" class="receipt" aria-label="Chekni kattalashtirib ko‘rish" (click)="openImageModal()">
+                  <img [src]="getFullImageUrl(payment.chekUrl)" alt="To‘lov cheki" />
+                  <span class="receipt-zoom"><app-line-icon name="zoom" /></span>
+                </button>
+              }
+            } @else {
+              <p class="sub">Ushbu to‘lov uchun chek fayli biriktirilmagan.</p>
+
+              @if (canUploadReceipt) {
+                <input
+                  type="file"
+                  id="receiptFileInput"
+                  class="file-input sr-only"
+                  accept=".jpg,.jpeg,.png,.pdf"
+                  (change)="onFileSelected($event)"
+                />
+                <label for="receiptFileInput" class="file-label">
+                  <app-line-icon name="file" [size]="24" />
+                  <span class="file-name">{{ selectedFile ? selectedFile.name : 'Chek faylini tanlang' }}</span>
+                  <small>JPG, PNG yoki PDF, 5 MB gacha</small>
+                </label>
+                @if (fileError) {
+                  <p class="form-error" role="alert">{{ fileError }}</p>
+                }
+                <button
+                  type="button"
+                  class="btn btn-primary"
+                  [disabled]="!selectedFile || isUploadingReceipt"
+                  [attr.aria-busy]="isUploadingReceipt"
+                  (click)="submitCustomerReceipt()"
+                >
+                  {{ isUploadingReceipt ? 'Yuklanmoqda...' : 'Chekni yuborish' }}
+                </button>
+              }
+            }
+          </section>
+        }
+
+        <!-- 3. Buyurtma, manzil va filial -->
+        @if (payment.order; as order) {
+          <section class="panel" aria-labelledby="order-title">
+            <header class="panel-head">
+              <h2 class="panel-title" id="order-title">Buyurtma #{{ order.id }}</h2>
+              <app-status-badge [status]="order.status"></app-status-badge>
+            </header>
+
+            @if (order.orderItems.length > 0) {
+              <app-order-items-table [items]="order.orderItems"></app-order-items-table>
+            }
+            <app-order-price-summary [order]="order"></app-order-price-summary>
+
+            <ul class="meta">
+              @if (order.deliveryAddress) {
+                <li>
+                  <app-line-icon name="home" />
+                  <span><span class="sr-only">Yetkazish manzili:</span> {{ order.deliveryAddress }}</span>
+                </li>
+              }
+              @if (payment.branch; as branch) {
+                <li>
+                  <app-line-icon name="store" />
+                  <span>
+                    <a class="meta-link" [routerLink]="['/map']" [queryParams]="{ branch: branch.id }" [attr.aria-label]="branch.name + ', xaritada ko‘rish'">
+                      {{ branch.name }}
+                      <app-line-icon name="chevronRight" [size]="16" />
+                    </a>
+                    @if (branchDetails; as details) {
+                      <small>{{ details }}</small>
+                    }
+                  </span>
+                </li>
+                @if (branch.phoneNumber) {
+                  <li>
+                    <app-line-icon name="phone" />
+                    <a class="meta-link" [href]="'tel:' + branch.phoneNumber" [attr.aria-label]="'Filialga qo‘ng‘iroq qilish: ' + branch.phoneNumber">
+                      {{ branch.phoneNumber }}
+                    </a>
+                  </li>
+                }
+              }
+            </ul>
+
+            <a class="btn btn-secondary" [routerLink]="['/orders']" [queryParams]="{ orderId: order.id }">
+              Buyurtmaga o‘tish
+              <app-line-icon name="chevronRight" [size]="16" />
+            </a>
+          </section>
+        }
+      </div>
+
+      <div class="pay-side">
+        <!-- 4. Mijoz: faqat xodimlarga, mijozning o'ziga o'z ma'lumoti kerak emas -->
+        @if (isAdminView && payment.customer; as customer) {
+          <section class="panel" aria-labelledby="customer-title">
+            <h2 class="panel-title" id="customer-title">Mijoz</h2>
+            <ul class="meta">
+              <li>
+                <app-line-icon name="user" />
+                <span>
+                  {{ customer.name }}
+                  @if (customer.email) {
+                    <small>{{ customer.email }}</small>
+                  }
+                </span>
+              </li>
+              @if (customer.phoneNumber) {
+                <li>
+                  <app-line-icon name="phone" />
+                  <a class="meta-link" [href]="'tel:' + customer.phoneNumber">{{ customer.phoneNumber }}</a>
+                </li>
+              }
+              @if (customer.address) {
+                <li>
+                  <app-line-icon name="pin" />
+                  <span>{{ customer.address }}</span>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        <!-- 5. To'lov tarixi -->
+        <section class="panel" aria-labelledby="history-title">
+          <h2 class="panel-title" id="history-title">To‘lov tarixi</h2>
+          <ol class="steps">
+            <li class="done">
+              <strong>To‘lov yaratildi</strong>
+              @if (isValidDate(payment.createdAt)) {
+                <small>{{ payment.createdAt | date:'dd.MM.yyyy HH:mm' }}</small>
+              }
+            </li>
+
+            @if (payment.paymentMethod === 'Cash') {
+              <li [class.done]="payment.status === PaymentStatus.Completed">
+                <strong>{{ payment.status === PaymentStatus.Completed ? 'Naqd pul kuryerga topshirildi' : 'Kuryerga naqd to‘lov kutilmoqda' }}</strong>
+              </li>
+            } @else {
+              <li [class.done]="!!payment.chekUrl">
+                <strong>{{ payment.chekUrl ? 'To‘lov cheki biriktirildi' : 'To‘lov cheki kutilmoqda' }}</strong>
+              </li>
+            }
+
+            <li [class.done]="payment.status === PaymentStatus.Completed" [class.failed]="payment.status === PaymentStatus.Failed">
+              <strong>
+                {{ payment.status === PaymentStatus.Completed ? 'To‘lov tasdiqlandi' : (payment.status === PaymentStatus.Failed ? 'To‘lov rad etildi' : (payment.paymentMethod === 'Cash' ? 'Kuryer / mudir tasdig‘i kutilmoqda' : 'Moderatsiya kutilmoqda')) }}
+              </strong>
+              @if (isValidDate(payment.confirmedAt)) {
+                <small>{{ payment.confirmedAt | date:'dd.MM.yyyy HH:mm' }}</small>
+              }
+              @if (payment.confirmedByName) {
+                <small>Moderator: {{ payment.confirmedByName }}</small>
+              }
+              @if (payment.rejectionReason && payment.status !== PaymentStatus.Failed) {
+                <small>Sabab: {{ payment.rejectionReason }}</small>
+              }
+            </li>
+          </ol>
+        </section>
+      </div>
+    </div>
+  }
+</div>
+
+<!-- Chek rasmi -->
+@if (showImageModal) {
+  <div class="modal-overlay" (click)="closeImageModal()">
+    <div class="modal-content" appDialog aria-labelledby="receipt-modal-title" (dialogClose)="closeImageModal()" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title" id="receipt-modal-title">To‘lov cheki</h3>
+        <button type="button" class="modal-close btn btn-icon" aria-label="Yopish" (click)="closeImageModal()">
+          <app-line-icon name="close" [size]="20" />
+        </button>
+      </div>
+      <div class="modal-body">
+        <img [src]="getFullImageUrl(payment?.chekUrl)" alt="To‘lov cheki, to‘liq hajmda" class="receipt-full" />
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Tasdiqlash -->
+@if (showConfirmModal) {
+  <div class="modal-overlay" (click)="closeConfirmModal()">
+    <div class="modal-content" appDialog aria-labelledby="confirm-modal-title" (dialogClose)="closeConfirmModal()" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title" id="confirm-modal-title">To‘lovni tasdiqlaysizmi?</h3>
+        <button type="button" class="modal-close btn btn-icon" aria-label="Yopish" (click)="closeConfirmModal()">
+          <app-line-icon name="close" [size]="20" />
+        </button>
+      </div>
+      @if (payment) {
+        <div class="modal-body">
+          <p class="summary">
+            <span>To‘lov #{{ payment.id }}</span>
+            <strong>{{ payment.amount | number:'1.0-0' }} so‘m</strong>
+          </p>
+          <p>Buyurtma holati avtomatik ravishda <strong>Tasdiqlangan</strong>ga o‘zgaradi.</p>
+        </div>
+      }
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" [disabled]="isActionSubmitting" (click)="closeConfirmModal()">Bekor qilish</button>
+        <button type="button" class="btn btn-primary" [disabled]="isActionSubmitting" [attr.aria-busy]="isActionSubmitting" (click)="executeConfirm()">
+          {{ isActionSubmitting ? 'Tasdiqlanmoqda...' : 'Tasdiqlash' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Rad etish -->
+@if (showRejectModal) {
+  <div class="modal-overlay" (click)="closeRejectModal()">
+    <div class="modal-content" appDialog aria-labelledby="reject-modal-title" (dialogClose)="closeRejectModal()" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title" id="reject-modal-title">To‘lovni rad etish</h3>
+        <button type="button" class="modal-close btn btn-icon" aria-label="Yopish" (click)="closeRejectModal()">
+          <app-line-icon name="close" [size]="20" />
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="notice">
+          <app-line-icon name="alert" />
+          <span>To‘lov rad etilsa, buyurtma avtomatik bekor qilinadi va mahsulotlar omborga qaytariladi.</span>
+        </p>
+        <div class="field">
+          <label class="form-label" for="rejectReason">Rad etish sababi (mijozga ko‘rinadi)</label>
+          <textarea
+            id="rejectReason"
+            class="form-control"
+            rows="3"
+            placeholder="Masalan: Chek yaroqsiz yoki noto‘g‘ri summa..."
+            [(ngModel)]="rejectionReasonText"
+          ></textarea>
+          @if (rejectionErrorText) {
+            <p class="form-error" role="alert">{{ rejectionErrorText }}</p>
+          }
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" [disabled]="isActionSubmitting" (click)="closeRejectModal()">Bekor qilish</button>
+        <button type="button" class="btn btn-danger" [disabled]="isActionSubmitting" [attr.aria-busy]="isActionSubmitting" (click)="executeReject()">
+          {{ isActionSubmitting ? 'Rad etilmoqda...' : 'Rad etish' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

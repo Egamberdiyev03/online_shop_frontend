@@ -1,20 +1,30 @@
-<div class="app-shell" [class.admin-desktop-shell]="authState.isAdminRole()">
+<div
+  class="app-shell"
+  [class.admin-desktop-shell]="authState.isAdminRole()"
+  [class.customer-shell]="layout.isCustomerShell()"
+  [class.desktop-header]="layout.hasDesktopHeader()"
+  [class.tg-shell]="tg.isMiniApp()"
+  [class.no-bottom-nav]="!showBottomNav()"
+>
   <app-navbar *ngIf="!tg.isMiniApp()"></app-navbar>
 
   <main
     class="main-content"
     [class.tg-main]="tg.isMiniApp()"
-    [class.with-bottom-nav]="!backButton.hideBottomNav()"
+    [class.with-bottom-nav]="showBottomNav()"
     [class.admin-main]="authState.isAdminRole()"
   >
+    <app-offline-notice></app-offline-notice>
     <router-outlet></router-outlet>
   </main>
 
+  <app-update-prompt></app-update-prompt>
+  <app-pwa-install-prompt></app-pwa-install-prompt>
+
   <app-bottom-nav
-    *ngIf="!backButton.hideBottomNav()"
+    *ngIf="showBottomNav()"
     [class.admin-mobile-only-nav]="authState.isAdminRole()"
   ></app-bottom-nav>
 </div>
 
 <app-toast></app-toast>
-<app-pwa-install-prompt></app-pwa-install-prompt>

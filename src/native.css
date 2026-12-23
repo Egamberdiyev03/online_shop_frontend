@@ -1,0 +1,136 @@
+/* ========================================================
+   ILOVADEK HIS: teginish, aylantirish va sahifa o'tishlari
+   Ranglar va o'lchamlar styles.css dagi tokenlardan olinadi.
+   ======================================================== */
+
+/* Fluid o'lchamlar: 320px dan katta ekrangacha silliq o'sadi */
+:root {
+  --page-gutter: clamp(0.75rem, 0.45rem + 1.5vw, 1.5rem);
+  --title-fluid: clamp(1.3125rem, 1.1rem + 1vw, 1.875rem);
+  --price-fluid: clamp(1.625rem, 1.4rem + 1.1vw, 2.125rem);
+}
+
+/* Tortib yangilash va "rezina" sakrash o'chiriladi */
+html,
+body {
+  overscroll-behavior-y: none;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Boshqaruv elementlari: matn tanlanmaydi, bosilganda kulrang dog' chiqmaydi, ikki marta bosish kattalashtirmaydi */
+a,
+button,
+label,
+select,
+summary,
+[role='button'],
+[role='tab'],
+[role='option'] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button,
+nav,
+summary,
+[role='button'],
+[role='tab'],
+[role='option'] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* O'rnatilgan ilovada uzoq bosish brauzer menyusini ochmaydi */
+@media (display-mode: standalone) {
+  nav a,
+  button,
+  img {
+    -webkit-touch-callout: none;
+  }
+
+  img {
+    -webkit-user-drag: none;
+  }
+}
+
+/* --------------------------------------------------------
+   Sahifa o'tishlari (View Transitions). Yuqori panel va pastki
+   menyu joyida qoladi, faqat sahifa mazmuni almashadi.
+   html[data-nav]: forward (ichki sahifaga), back (orqaga), tab
+   -------------------------------------------------------- */
+app-navbar {
+  view-transition-name: app-header;
+}
+
+app-bottom-nav .tabbar {
+  view-transition-name: app-tabs;
+}
+
+::view-transition-group(app-header),
+::view-transition-group(app-tabs) {
+  z-index: 1;
+}
+
+::view-transition-old(root) {
+  animation: page-out 0.12s ease-in both;
+}
+
+::view-transition-new(root) {
+  animation: page-in 0.22s var(--ease-out) both;
+}
+
+html[data-nav='forward']::view-transition-new(root) {
+  animation-name: page-in-forward;
+}
+
+html[data-nav='back']::view-transition-new(root) {
+  animation-name: page-in-back;
+}
+
+::view-transition-old(app-tabs):only-child {
+  animation: tabs-out 0.18s ease-in both;
+}
+
+::view-transition-new(app-tabs):only-child {
+  animation: tabs-in 0.24s var(--ease-out) both;
+}
+
+@keyframes page-out {
+  to { opacity: 0; }
+}
+
+@keyframes page-in {
+  from { opacity: 0; }
+}
+
+@keyframes page-in-forward {
+  from { opacity: 0; transform: translateX(28px); }
+}
+
+@keyframes page-in-back {
+  from { opacity: 0; transform: translateX(-28px); }
+}
+
+@keyframes tabs-out {
+  to { transform: translateY(100%); }
+}
+
+@keyframes tabs-in {
+  from { transform: translateY(100%); }
+}
+
+/* Kirish sahifalaridagi matnli havolalar ham barmoq bilan bosishga qulay bo'lsin */
+.forgot-pwd-btn,
+.toggle-pwd-btn,
+.auth-link,
+.subtle-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+}

@@ -241,12 +241,14 @@ import { CompanyBranch } from '../../../core/models/company-branch.model';
       ::ng-deep body.map-active-page {
         overflow: hidden !important;
         height: 100vh !important;
+        height: 100dvh !important;
       }
 
       ::ng-deep body.map-active-page app-root {
         display: flex;
         flex-direction: column;
         height: 100vh;
+        height: 100dvh;
         overflow: hidden;
       }
 

@@ -27,6 +27,7 @@ export function onPageTransition({ transition, from, to }: ViewTransitionInfo): 
     (isBack && browserAnimatedBack) ||
     window.matchMedia('(prefers-reduced-motion: reduce)').matches
   ) {
+    transition.ready.catch(() => {}); // bekor qilingan animatsiya xato emas
     transition.skipTransition();
     return;
   }

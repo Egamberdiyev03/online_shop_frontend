@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { CartService } from '../../core/services/cart.service';
 import { TelegramService } from '../../core/services/telegram.service';
 import { LayoutService } from '../layout.service';
@@ -21,7 +21,7 @@ import { NavIconComponent } from '../nav-icon/nav-icon.component';
             [routerLinkActiveOptions]="layout.activeOptions(item)"
             ariaCurrentWhenActive="page"
             [attr.aria-label]="item.showCartCount && cartCount() ? item.label + ', ' + cartCount() + ' ta mahsulot' : null"
-            (click)="onNavClick()"
+            (click)="onNavClick(item.path, $event)"
           >
             <span class="tab-icon">
               <app-nav-icon [name]="item.icon"></app-nav-icon>
@@ -136,8 +136,13 @@ export class BottomNavComponent {
   layout = inject(LayoutService);
   cartCount = inject(CartService).cartCount;
   private tg = inject(TelegramService);
+  private router = inject(Router);
 
-  onNavClick(): void {
+  onNavClick(path: string, event: MouseEvent): void {
     this.tg.hapticImpact('light');
+    // Barmoq bilan bosilgach fokus ramkasi qolib ketmasin (klaviaturada detail = 0, ramka saqlanadi)
+    if (event.detail > 0) (event.currentTarget as HTMLElement).blur();
+    // Turgan bo'lim yana bosilsa, sahifa tepasiga qaytadi
+    if (this.router.url.split(/[?#]/)[0] === path) window.scrollTo({ top: 0, behavior: 'instant' });
   }
 }

@@ -1,15 +1,14 @@
 import { Component, inject, OnInit, DestroyRef, ChangeDetectionStrategy, signal, computed } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Params, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { Subject, debounceTime, distinctUntilChanged, switchMap, of, catchError, tap } from 'rxjs';
-import { Product, CreateProductDto, UpdateProductDto } from '../../../core/models/product.model';
+import { Subject, Subscription, debounceTime, fromEvent } from 'rxjs';
+import { Product, CreateProductDto, UpdateProductDto, PagedResult } from '../../../core/models/product.model';
 import { Category } from '../../../core/models/category.model';
 import { CompanyBranch } from '../../../core/models/company-branch.model';
 import { ProductService, ProductQuery } from '../../../core/services/product.service';
 import { CategoryService } from '../../../core/services/category.service';
 import { CompanyService } from '../../../core/services/company.service';
-import { CartService } from '../../../core/services/cart.service';
 import { AuthStateService } from '../../../core/services/auth-state.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { TelegramService } from '../../../core/services/telegram.service';
@@ -19,6 +18,9 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
 import { ErrorStateComponent } from '../../../shared/components/error-state/error-state.component';
 import { ProductCardComponent } from '../product-card/product-card.component';
 import { ProductCardSkeletonComponent } from '../product-card/product-card-skeleton.component';
+import { NearViewportDirective } from '../../../shared/directives/near-viewport.directive';
+import { QuickCartService } from '../quick-cart.service';
+import { ProductListMemoryService } from './product-list-memory.service';
 
 interface SortOption {
   value: string;
@@ -38,7 +40,8 @@ interface SortOption {
     ProductCardSkeletonComponent,
     DropdownComponent,
     EmptyStateComponent,
-    ErrorStateComponent
+    ErrorStateComponent,
+    NearViewportDirective
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './product-list.component.html',
@@ -50,11 +53,12 @@ export class ProductListComponent implements OnInit {
   private productService = inject(ProductService);
   private categoryService = inject(CategoryService);
   private companyService = inject(CompanyService);
-  private cartService = inject(CartService);
+  private memory = inject(ProductListMemoryService);
   private notification = inject(NotificationService);
   private destroyRef = inject(DestroyRef);
   tg = inject(TelegramService);
   authState = inject(AuthStateService);
+  quickCart = inject(QuickCartService);
 
   // Signals
   products = signal<Product[]>([]);
@@ -71,19 +75,26 @@ export class ProductListComponent implements OnInit {
   selectedBranchId = signal<number | null>(null);
   sortBy = signal('newest');
 
-  currentPage = signal(1);
-  pageSize = signal(12);
+  /** Oxirgi yuklangan sahifa. Keyingisi mijoz ro'yxat oxiriga yetmasdan so'raladi */
+  private page = 0;
+  private readonly PAGE_SIZE = 24;
   totalItems = signal(0);
-  totalPages = signal(1);
-  hasPrevious = signal(false);
   hasNext = signal(false);
+  isLoadingMore = signal(false);
+  loadMoreFailed = signal(false);
+  isFarDown = signal(false);
 
   showModal = signal(false);
   editingProduct = signal<Product | null>(null);
-  addingProductId = signal<number | null>(null);
 
-  private searchSubject = new Subject<string>();
+  private searchSubject = new Subject<void>();
+  private loadedSearch = '';
+  private urlKey: string | null = null;
+  private request?: Subscription;
+  /** Orqaga qaytib kelinganda oldingi ro'yxat tiklanadi */
+  private isReturning = this.router.getCurrentNavigation()?.trigger === 'popstate';
   skeletonItems = Array(8).fill(0);
+  moreSkeletonItems = Array(4).fill(0);
   readonly LOW_STOCK_THRESHOLD = 5;
 
   sortOptions: SortOption[] = [
@@ -114,89 +125,48 @@ export class ProductListComponent implements OnInit {
   });
 
   canManage = computed(() => this.authState.isAdminMode() || this.authState.isAdminRole());
-  showCardActions = computed(() => this.authState.canUseCart() || this.canManage());
-
-  visiblePages = computed(() => {
-    const current = this.currentPage();
-    const total = this.totalPages();
-    const pages: number[] = [];
-    const start = Math.max(1, current - 2);
-    const end = Math.min(total, current + 2);
-    for (let i = start; i <= end; i++) {
-      pages.push(i);
-    }
-    return pages;
-  });
-
   ngOnInit(): void {
-    // Setup debounced search
     this.searchSubject.pipe(
       debounceTime(300),
-      distinctUntilChanged(),
-      tap(() => {
-        this.currentPage.set(1);
-        this.updateUrlParams();
-      }),
-      switchMap(() => {
-        this.isLoading.set(true);
-        this.hasError.set(false);
-        return this.fetchProducts().pipe(
-          catchError(() => {
-            this.hasError.set(true);
-            this.isLoading.set(false);
-            this.isSearching.set(false);
-            return of(null);
-          })
-        );
-      }),
       takeUntilDestroyed(this.destroyRef)
-    ).subscribe((res) => {
-      this.isSearching.set(false);
-      if (res) {
-        this.handlePagedResult(res);
+    ).subscribe(() => {
+      if (this.searchQuery() === this.loadedSearch) {
+        this.isSearching.set(false);
+        return;
       }
-      this.isLoading.set(false);
+      this.updateUrlParams();
+      this.loadData();
     });
 
-    // Read query params
     this.route.queryParams.pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(params => {
-      let shouldLoad = false;
+      // O'zimiz yozgan manzil: ro'yxat allaqachon yuklanmoqda
+      if (this.urlKey === this.filterKey(params)) return;
 
-      if (params['search'] !== undefined && params['search'] !== this.searchQuery()) {
-        this.searchQuery.set(params['search'] || '');
-        shouldLoad = true;
-      }
-      if (params['categoryId'] !== undefined) {
-        const catId = params['categoryId'] ? Number(params['categoryId']) : null;
-        if (catId !== this.selectedCategoryId()) {
-          this.selectedCategoryId.set(catId);
-          shouldLoad = true;
-        }
-      }
-      if (params['branchId'] !== undefined) {
-        const branchId = params['branchId'] ? Number(params['branchId']) : null;
-        if (branchId !== this.selectedBranchId()) {
-          this.selectedBranchId.set(branchId);
-          shouldLoad = true;
-        }
-      }
-      if (params['sort'] !== undefined && params['sort'] !== this.sortBy()) {
-        this.sortBy.set(params['sort'] || 'newest');
-        shouldLoad = true;
-      }
-      if (params['page'] !== undefined) {
-        const page = Number(params['page']) || 1;
-        if (page !== this.currentPage()) {
-          this.currentPage.set(page);
-          shouldLoad = true;
-        }
-      }
+      const isFirst = this.urlKey === null;
+      this.urlKey = this.filterKey(params);
+      this.searchQuery.set(params['search'] || '');
+      this.selectedCategoryId.set(Number(params['categoryId']) || null);
+      this.selectedBranchId.set(Number(params['branchId']) || null);
+      this.sortBy.set(params['sort'] || 'newest');
 
-      if (shouldLoad || this.products().length === 0) {
+      if (!(isFirst && this.isReturning && this.restoreList())) {
         this.loadData();
       }
+    });
+
+    // Internet qaytsa, to'xtab qolgan yuklash o'zi davom etadi
+    fromEvent(window, 'online').pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(() => {
+      if (this.loadMoreFailed()) this.loadMore();
+    });
+
+    this.destroyRef.onDestroy(() => {
+      this.request?.unsubscribe();
+      this.quickCart.flush();
+      this.saveList();
     });
 
     // Load categories
@@ -220,11 +190,11 @@ export class ProductListComponent implements OnInit {
     });
   }
 
-  private fetchProducts() {
+  private fetchProducts(pageNumber: number) {
     const sortOption = this.sortOptions.find(o => o.value === this.sortBy());
     const query: ProductQuery = {
-      pageNumber: this.currentPage(),
-      pageSize: this.pageSize(),
+      pageNumber,
+      pageSize: this.PAGE_SIZE,
       search: this.searchQuery() || undefined,
       categoryId: this.selectedCategoryId() || undefined,
       companyBranchId: this.selectedBranchId() || (this.authState.isBranchManager() ? this.authState.userBranchId() || undefined : undefined),
@@ -235,36 +205,99 @@ export class ProductListComponent implements OnInit {
     return this.productService.getPaged(query);
   }
 
-  private handlePagedResult(res: any): void {
-    if (res && res.items) {
-      this.products.set(res.items);
-      this.totalItems.set(res.totalCount);
-      this.totalPages.set(res.totalPages || 1);
-      this.hasPrevious.set(res.hasPreviousPage);
-      this.hasNext.set(res.hasNextPage);
-    } else if (Array.isArray(res)) {
-      this.products.set(res);
-      this.totalItems.set(res.length);
-      this.totalPages.set(Math.ceil(res.length / this.pageSize()) || 1);
-    }
-  }
-
+  /** Ro'yxatni boshidan yuklaydi. Oldingi so'rov hali kelmagan bo'lsa, bekor qilinadi */
   loadData(): void {
+    this.request?.unsubscribe();
+    this.loadedSearch = this.searchQuery();
     this.isLoading.set(true);
     this.hasError.set(false);
+    this.isLoadingMore.set(false);
+    this.loadMoreFailed.set(false);
+    if (this.isFarDown()) this.scrollToTop();
 
-    this.fetchProducts().pipe(
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe({
-      next: (res) => {
-        this.handlePagedResult(res);
+    this.request = this.fetchProducts(1).subscribe({
+      next: res => {
+        this.products.set([]);
+        this.applyPage(res, 1);
         this.isLoading.set(false);
+        this.isSearching.set(false);
       },
       error: () => {
         this.hasError.set(true);
         this.isLoading.set(false);
+        this.isSearching.set(false);
       }
     });
+  }
+
+  loadMore(): void {
+    if (this.isLoading() || this.isLoadingMore() || !this.hasNext()) return;
+    this.isLoadingMore.set(true);
+    this.loadMoreFailed.set(false);
+
+    const next = this.page + 1;
+    this.request = this.fetchProducts(next).subscribe({
+      next: res => {
+        this.applyPage(res, next);
+        this.isLoadingMore.set(false);
+      },
+      error: () => {
+        this.loadMoreFailed.set(true);
+        this.isLoadingMore.set(false);
+      }
+    });
+  }
+
+  private applyPage(res: PagedResult<Product> | Product[] | null, page: number): void {
+    const items = (Array.isArray(res) ? res : res?.items) ?? [];
+    // Yuklash orasida yangi mahsulot qo'shilsa, sahifalar suriladi va bir mahsulot ikki marta kelishi mumkin
+    const known = new Set(this.products().map(p => p.id));
+    this.products.update(list => [...list, ...items.filter(p => !known.has(p.id))]);
+
+    this.page = page;
+    if (Array.isArray(res) || !res) {
+      this.totalItems.set(items.length);
+      this.hasNext.set(false);
+    } else {
+      this.totalItems.set(res.totalCount);
+      this.hasNext.set(items.length > 0 && (res.hasNextPage ?? page < res.totalPages));
+    }
+  }
+
+  private memoryKey(): string {
+    return `${this.authState.currentCustomerId()}|${this.authState.userRole()}|${this.urlKey}`;
+  }
+
+  private saveList(): void {
+    if (this.isLoading() || this.hasError() || !this.products().length) return;
+    this.memory.save(this.memoryKey(), {
+      products: this.products(),
+      totalItems: this.totalItems(),
+      page: this.page,
+      hasNext: this.hasNext(),
+      categories: this.categories(),
+      branches: this.branches()
+    });
+  }
+
+  private restoreList(): boolean {
+    const state = this.memory.restore(this.memoryKey());
+    if (!state) return false;
+
+    this.loadedSearch = this.searchQuery();
+    this.products.set(state.products);
+    this.totalItems.set(state.totalItems);
+    this.page = state.page;
+    this.hasNext.set(state.hasNext);
+    this.categories.set(state.categories);
+    this.categoriesLoaded.set(state.categories.length > 0);
+    this.branches.set(state.branches);
+    this.isLoading.set(false);
+    return true;
+  }
+
+  private filterKey(params: Params): string {
+    return ['search', 'categoryId', 'branchId', 'sort'].map(name => params[name] ?? '').join('|');
   }
 
   updateUrlParams(): void {
@@ -282,10 +315,8 @@ export class ProductListComponent implements OnInit {
     if (this.sortBy() !== 'newest') {
       queryParams['sort'] = this.sortBy();
     }
-    if (this.currentPage() > 1) {
-      queryParams['page'] = this.currentPage();
-    }
 
+    this.urlKey = this.filterKey(queryParams);
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams,
@@ -297,13 +328,12 @@ export class ProductListComponent implements OnInit {
   onSearchInput(value: string): void {
     this.searchQuery.set(value);
     this.isSearching.set(true);
-    this.searchSubject.next(value);
+    this.searchSubject.next();
   }
 
   clearSearch(): void {
     this.searchQuery.set('');
     this.isSearching.set(false);
-    this.currentPage.set(1);
     this.updateUrlParams();
     this.loadData();
   }
@@ -313,7 +343,6 @@ export class ProductListComponent implements OnInit {
     if (this.selectedCategoryId() === id) return;
     this.tg.hapticImpact('light');
     this.selectedCategoryId.set(id);
-    this.currentPage.set(1);
     this.updateUrlParams();
     this.loadData();
   }
@@ -323,7 +352,6 @@ export class ProductListComponent implements OnInit {
     if (this.selectedBranchId() === id) return;
     this.tg.hapticImpact('light');
     this.selectedBranchId.set(id);
-    this.currentPage.set(1);
     this.updateUrlParams();
     this.loadData();
   }
@@ -332,7 +360,6 @@ export class ProductListComponent implements OnInit {
     const sortValue = String(value || 'newest');
     if (this.sortBy() === sortValue) return;
     this.sortBy.set(sortValue);
-    this.currentPage.set(1);
     this.updateUrlParams();
     this.loadData();
   }
@@ -356,7 +383,7 @@ export class ProductListComponent implements OnInit {
 
   branchLabel(product: Product): string {
     if (this.selectedBranchId()) return this.getSelectedBranchName();
-    return product.companyBranchId ? this.getBranchName(product.companyBranchId) : "Filial ko'rsatilmagan";
+    return product.companyBranchId ? this.getBranchName(product.companyBranchId) : '';
   }
 
   getActiveFiltersDescription(): string {
@@ -384,55 +411,17 @@ export class ProductListComponent implements OnInit {
     this.selectedCategoryId.set(null);
     this.selectedBranchId.set(null);
     this.sortBy.set('newest');
-    this.currentPage.set(1);
     this.updateUrlParams();
     this.loadData();
   }
 
-  goToPage(p: number): void {
-    if (p < 1 || p > this.totalPages() || p === this.currentPage()) return;
+  scrollToTop(): void {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  setQuantity(product: Product, quantity: number): void {
     this.tg.hapticImpact('light');
-    this.currentPage.set(p);
-    this.updateUrlParams();
-    this.loadData();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  nextPage(): void {
-    if (this.hasNext()) {
-      this.goToPage(this.currentPage() + 1);
-    }
-  }
-
-  prevPage(): void {
-    if (this.hasPrevious()) {
-      this.goToPage(this.currentPage() - 1);
-    }
-  }
-
-  onPageSizeChange(newSize: string | number): void {
-    this.tg.hapticImpact('light');
-    this.pageSize.set(Number(newSize));
-    this.currentPage.set(1);
-    this.updateUrlParams();
-    this.loadData();
-  }
-
-  addToCart(product: Product): void {
-    const customerId = this.authState.currentCustomerId();
-    this.addingProductId.set(product.id);
-
-    this.cartService.addItem(customerId, product.id, 1).subscribe({
-      next: (success) => {
-        this.addingProductId.set(null);
-        if (success) {
-          this.notification.success(`"${product.name}" savatga qo'shildi!`);
-        }
-      },
-      error: () => {
-        this.addingProductId.set(null);
-      }
-    });
+    this.quickCart.setQuantity(product.id, quantity);
   }
 
   openCreateModal(): void {
@@ -456,7 +445,7 @@ export class ProductListComponent implements OnInit {
         next: () => {
           this.notification.success("Mahsulot muvaffaqiyatli yangilandi!");
           this.closeModal();
-          this.loadData();
+          this.refreshProduct(dto.id);
         },
         error: () => {
           this.closeModal();
@@ -484,8 +473,21 @@ export class ProductListComponent implements OnInit {
     this.productService.delete(product.id).subscribe({
       next: () => {
         this.notification.success(`"${product.name}" o'chirildi.`);
-        this.loadData();
+        this.products.update(list => list.filter(p => p.id !== product.id));
+        this.totalItems.update(total => Math.max(0, total - 1));
+        // Keyingi mahsulotlar bittaga surildi: oxirgi sahifa qayta so'ralsa, hech biri tushib qolmaydi
+        if (this.hasNext()) this.page = Math.max(0, this.page - 1);
       }
+    });
+  }
+
+  /** Tahrirlangan mahsulot o'z joyida yangilanadi, ro'yxat boshiga qaytmaydi */
+  private refreshProduct(id: number): void {
+    this.productService.getById(id).pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe({
+      next: fresh => this.products.update(list => list.map(p => (p.id === id ? { ...p, ...fresh } : p))),
+      error: () => this.loadData()
     });
   }
 }

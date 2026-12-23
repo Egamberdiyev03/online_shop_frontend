@@ -14,7 +14,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
           <span class="skeleton bar" style="width: 95%"></span>
           <span class="skeleton bar" style="width: 65%"></span>
         </div>
-        <div class="pcard-meta"><span class="skeleton bar" style="width: 50%"></span></div>
+        <div class="pcard-shop"><span class="skeleton pcard-shop-mark"></span><span class="skeleton bar" style="width: 50%"></span></div>
         @if (withAction()) {
           <div class="pcard-actions"><span class="skeleton pcard-btn"></span></div>
         }
@@ -30,5 +30,5 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   `]
 })
 export class ProductCardSkeletonComponent {
-  withAction = input(true);
+  withAction = input(false);
 }

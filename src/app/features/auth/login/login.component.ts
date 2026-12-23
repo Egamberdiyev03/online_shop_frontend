@@ -14,6 +14,12 @@ import { NotificationService } from '../../../core/services/notification.service
 
 import { ForgotPasswordDto, ResetPasswordDto } from '../../../core/models/auth.model';
 
+import { LineIconComponent } from '../../../shared/icons/line-icon.component';
+
+import { TelegramButtonComponent } from '../components/telegram-button.component';
+
+import { LoginReasonComponent } from '../components/login-reason.component';
+
 
 
 function passwordMatchValidator(group: AbstractControl): ValidationErrors | null {
@@ -36,7 +42,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
   standalone: true,
 
-  imports: [CommonModule, RouterModule, ReactiveFormsModule],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, LineIconComponent, TelegramButtonComponent, LoginReasonComponent],
 
   template: `
 
@@ -46,13 +52,17 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
         <div class="auth-header">
 
-          <div class="brand-badge">🛍 OnlineShop</div>
-
           <h1 class="auth-title">Xush kelibsiz</h1>
 
-          <p class="auth-subtitle">Platformaga kirish uchun emailingiz va parolingizni kiriting</p>
-
         </div>
+
+
+
+        @if (reasonUrl) {
+
+          <app-login-reason [returnUrl]="reasonUrl" />
+
+        }
 
 
 
@@ -60,7 +70,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
         <div class="unconfirmed-alert" *ngIf="unconfirmedEmail">
 
-          <div class="alert-icon">⚠️</div>
+          <app-line-icon class="alert-icon" name="alert" [size]="20" />
 
           <div class="alert-content">
 
@@ -78,6 +88,20 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
 
 
+        <app-telegram-button
+
+          label="Telegram orqali kirish"
+
+          caption="Parolsiz, bitta tugma bilan"
+
+        />
+
+
+
+        <div class="auth-divider"><span>Yoki email bilan</span></div>
+
+
+
         <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="auth-form">
 
           <!-- Email field -->
@@ -88,7 +112,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
             <div class="input-wrapper">
 
-              <span class="input-icon">✉️</span>
+              <app-line-icon class="input-icon" name="mail" />
 
               <input
 
@@ -150,7 +174,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
             <div class="input-wrapper">
 
-              <span class="input-icon">🔒</span>
+              <app-line-icon class="input-icon" name="lock" />
 
               <input
 
@@ -176,11 +200,11 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
                 class="toggle-pwd-btn" 
 
-                (click)="showPassword = !showPassword"
+                (click)="showPassword = !showPassword" [attr.aria-label]="showPassword ? 'Parolni yashirish' : 'Parolni ko‘rsatish'"
 
               >
 
-                {{ showPassword ? '👁️' : '🙈' }}
+                <app-line-icon [name]="showPassword ? 'eyeOff' : 'eye'" [size]="20" />
 
               </button>
 
@@ -222,32 +246,6 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
 
 
-        <!-- TELEGRAM LOGIN -->
-
-        <div class="auth-divider">
-
-          <span>Yoki</span>
-
-        </div>
-
-
-
-        <a href="https://t.me/XalqBozor_bot?start=auth" target="_blank" class="btn btn-telegram btn-block">
-
-          <svg class="tg-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.19-.08-.05-.19-.02-.27 0-.12.03-1.99 1.27-5.63 3.73-.53.36-1.02.54-1.45.53-.48-.01-1.4-.27-2.09-.49-.84-.27-1.51-.42-1.45-.89.03-.25.38-.51 1.07-.78 4.19-1.82 6.99-3.03 8.4-3.61 1.68-.7 2.86-.91 3.55-.64.39.15.6.46.58.65z"/>
-
-          </svg>
-
-          <span>Telegram orqali tezkor kirish</span>
-
-        </a>
-
-        <p class="tg-caption">Parolsiz, bitta tugma bilan kiring</p>
-
-
-
         <div class="auth-footer">
 
           <p>
@@ -262,7 +260,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
             <a [routerLink]="['/confirm-email']" class="subtle-link">
 
-              ✉️ Emailni tasdiqlash sahifasi
+              Email tasdiqlash kodini kiritish
 
             </a>
 
@@ -292,7 +290,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
             <div class="modal-title-wrap">
 
-              <span class="modal-pill">🔑 Xavfsizlik</span>
+              <span class="modal-pill">Xavfsizlik</span>
 
               <h3 class="modal-title">Parolni tiklash</h3>
 
@@ -330,7 +328,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
                   <div class="input-wrapper">
 
-                    <span class="input-icon">✉️</span>
+                    <app-line-icon class="input-icon" name="mail" />
 
                     <input 
 
@@ -396,7 +394,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
               <div class="email-sent-badge">
 
-                <span class="badge-text">✉️ Kod yuborildi: <strong>{{ targetForgotEmail }}</strong></span>
+                <span class="badge-text">Kod yuborildi: <strong>{{ targetForgotEmail }}</strong></span>
 
                 <button type="button" class="change-email-btn" (click)="changeEmailStep()">O‘zgartirish</button>
 
@@ -460,7 +458,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
                   <div class="input-wrapper">
 
-                    <span class="input-icon">🔒</span>
+                    <app-line-icon class="input-icon" name="lock" />
 
                     <input 
 
@@ -486,11 +484,11 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
                       class="toggle-pwd-btn" 
 
-                      (click)="showNewPassword = !showNewPassword"
+                      (click)="showNewPassword = !showNewPassword" [attr.aria-label]="showNewPassword ? 'Parolni yashirish' : 'Parolni ko‘rsatish'"
 
                     >
 
-                      {{ showNewPassword ? '👁️' : '🙈' }}
+                      <app-line-icon [name]="showNewPassword ? 'eyeOff' : 'eye'" [size]="20" />
 
                     </button>
 
@@ -516,7 +514,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
                   <div class="input-wrapper">
 
-                    <span class="input-icon">🔒</span>
+                    <app-line-icon class="input-icon" name="lock" />
 
                     <input 
 
@@ -542,11 +540,11 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
                       class="toggle-pwd-btn" 
 
-                      (click)="showConfirmPassword = !showConfirmPassword"
+                      (click)="showConfirmPassword = !showConfirmPassword" [attr.aria-label]="showConfirmPassword ? 'Parolni yashirish' : 'Parolni ko‘rsatish'"
 
                     >
 
-                      {{ showConfirmPassword ? '👁️' : '🙈' }}
+                      <app-line-icon [name]="showConfirmPassword ? 'eyeOff' : 'eye'" [size]="20" />
 
                     </button>
 
@@ -586,7 +584,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
                   >
 
-                    🔄 Kodni qaytadan yuborish
+                    Kodni qaytadan yuborish
 
                   </button>
 
@@ -783,7 +781,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
       font-weight: 700;
 
-      color: var(--primary);
+      color: var(--primary-text);
 
       text-decoration: underline;
 
@@ -871,21 +869,17 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
       position: absolute;
 
-      right: 0.625rem;
+      right: 0.25rem;
 
-      padding: 0.375rem;
+      display: grid;
 
-      font-size: 1rem;
+      place-items: center;
 
-      background: transparent;
+      width: var(--touch-target);
 
-      border: none;
+      height: var(--touch-target);
 
-      cursor: pointer;
-
-      opacity: 0.6;
-
-      transition: opacity 0.2s;
+      color: var(--text-light);
 
     }
 
@@ -1017,7 +1011,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
     .auth-link {
 
-      color: var(--primary);
+      color: var(--primary-text);
 
       font-weight: 700;
 
@@ -1547,6 +1541,10 @@ export class LoginComponent implements OnDestroy {
 
   private returnUrl: string = '/products';
 
+  /** Guard yo'naltirgan sahifa; sababi shu sahifaning o'zida ko'rsatiladi */
+
+  reasonUrl: string | null = null;
+
 
 
   loginForm: FormGroup = this.fb.group({
@@ -1643,6 +1641,10 @@ export class LoginComponent implements OnDestroy {
 
         this.returnUrl = params['returnUrl'];
 
+        this.reasonUrl = this.returnUrl;
+
+        this.hideGuardToast();
+
       }
 
       if (params['email']) {
@@ -1652,6 +1654,20 @@ export class LoginComponent implements OnDestroy {
       }
 
     });
+
+  }
+
+
+
+  /** Sabab sahifada yozilgani uchun guard'ning xuddi shu mazmundagi xabari havolalarni to'smasin */
+
+  private hideGuardToast(): void {
+
+    this.notification.toasts()
+
+      .filter(toast => toast.type === 'warning' && toast.message.includes('avval tizimga kiring'))
+
+      .forEach(toast => this.notification.remove(toast.id));
 
   }
 

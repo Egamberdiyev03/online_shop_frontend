@@ -43,6 +43,7 @@ export class ThemeService {
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
       this.initTheme();
+      effect(() => this.dropStaleTelegramChoice());
       effect(() => this.apply());
     }
   }
@@ -74,6 +75,14 @@ export class ThemeService {
     const query = window.matchMedia?.('(prefers-color-scheme: dark)');
     this.systemDark.set(!!query?.matches);
     query?.addEventListener?.('change', e => this.systemDark.set(e.matches));
+  }
+
+  /** Telegram temasi almashgach eski tanlov bekor bo'ladi va qaytib tiklanmaydi */
+  private dropStaleTelegramChoice(): void {
+    if (this.tg.isMiniApp() && this.choice() && this.tgChoiceScheme() !== this.tg.colorScheme()) {
+      this.choice.set(null);
+      this.write(this.TG_THEME_KEY, '');
+    }
   }
 
   private apply(): void {

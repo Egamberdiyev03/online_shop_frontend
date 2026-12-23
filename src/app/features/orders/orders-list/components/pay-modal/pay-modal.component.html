@@ -1,0 +1,128 @@
+<div class="modal-overlay" *ngIf="vm.showPayModal" (click)="vm.closePayModal()">
+  <div class="modal-content pay-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">💳 To‘lov qilish (#{{ vm.currentOrderForPay?.id }}-buyurtma)</h3>
+      <button class="modal-close" (click)="vm.closePayModal()">&times;</button>
+    </div>
+
+    <div class="modal-body" *ngIf="vm.currentOrderForPay">
+      <!-- Payment Method Selector -->
+      <div class="form-group-compact" style="margin-bottom: 12px;">
+        <label class="form-sub-label">To‘lov usulini tanlang *</label>
+        <div class="payment-method-radios" style="display: flex; gap: 10px;">
+          <label class="radio-option" style="flex: 1;">
+            <input type="radio" name="customerPayMethod" [(ngModel)]="vm.customerPaymentMethod" value="CardTransfer" />
+            <span>💳 Karta orqali</span>
+          </label>
+          <label class="radio-option" style="flex: 1;">
+            <input type="radio" name="customerPayMethod" [(ngModel)]="vm.customerPaymentMethod" value="Cash" />
+            <span>💵 Naqd (Kuryerga)</span>
+          </label>
+        </div>
+      </div>
+
+      <ng-container *ngIf="vm.customerPaymentMethod === 'CardTransfer'">
+        <!-- Compact Bank Card Box -->
+        <div class="compact-card-box">
+          <div class="card-top-row">
+            <span class="card-brand-badge">💳 HUMO / UZCARD</span>
+            <span class="card-brand-sub">Rasmiy to‘lov kartasi</span>
+          </div>
+          <div class="card-num-row">
+            <span class="card-num-text">9860 3501 2345 6789</span>
+            <button type="button" class="copy-pill-btn" (click)="vm.copyCardNumber('9860350123456789')" title="Nusxa olish">
+              📋 Nusxa
+            </button>
+          </div>
+          <div class="card-holder-text">
+            OnlineShop Rasmiy Hisobi (Asadbek E.)
+          </div>
+        </div>
+
+        <!-- Pay Amount & Concise Guide -->
+        <div class="pay-summary-strip">
+          <div class="amount-side">
+            <span class="label">To‘lanadigan summa:</span>
+            <span class="val">{{ vm.currentOrderForPay.totalPrice | number:'1.0-0' }} so‘m</span>
+          </div>
+          <div class="guide-side">
+            <span>💡 Karta raqamiga to‘lov qilib, chek skrinshotini yuklang.</span>
+          </div>
+        </div>
+
+        <!-- File Upload -->
+        <div class="form-group-compact">
+          <label class="form-sub-label">To‘lov cheki rasmi (skrinshot / PDF) *</label>
+          <div 
+            class="file-drop-area-compact" 
+            (click)="fileInput.click()"
+            (dragover)="$event.preventDefault()"
+            (drop)="vm.onFileDrop($event)"
+          >
+            <input
+              #fileInput
+              type="file"
+              accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+              (change)="vm.onFileSelected($event)"
+              style="display: none"
+            />
+
+            <div class="drop-empty" *ngIf="!vm.selectedFilePreview && !vm.selectedReceiptFile">
+              <span class="drop-icon">📎</span>
+              <div class="drop-texts">
+                <strong>Chek faylini tanlash uchun bosing</strong>
+                <small>(JPG, JPEG, PNG, PDF, maks 5 MB)</small>
+              </div>
+            </div>
+
+            <div class="drop-filled" *ngIf="vm.selectedFilePreview || vm.selectedReceiptFile">
+              <img *ngIf="vm.selectedFilePreview && !vm.selectedReceiptFile?.name?.toLowerCase()?.endsWith('.pdf')" [src]="vm.selectedFilePreview" alt="Chek rasmi" class="receipt-thumb" />
+              <span *ngIf="vm.selectedReceiptFile?.name?.toLowerCase()?.endsWith('.pdf')" style="font-size: 1.75rem;">📄</span>
+              <div class="filled-info">
+                <span class="file-name">{{ vm.selectedReceiptFile?.name || 'Chek rasmi yuklangan' }}</span>
+                <span class="file-size" *ngIf="vm.selectedReceiptFile">({{ (vm.selectedReceiptFile.size / 1024).toFixed(0) }} KB)</span>
+                <span class="change-action">🔄 O‘zgartirish uchun bosing</span>
+              </div>
+              <button type="button" class="btn-remove-file" (click)="vm.removeSelectedFile($event)" title="O‘chirish">
+                ✕
+              </button>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <div class="cash-info-banner" *ngIf="vm.customerPaymentMethod === 'Cash'" style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 12px; margin-bottom: 12px; color: #065f46;">
+        <strong>💵 Pulni kuryerga topshirasiz</strong>
+        <p style="margin: 4px 0 0; font-size: 0.85rem;">
+          To‘lanadigan summa: <strong>{{ vm.currentOrderForPay.totalPrice | number:'1.0-0' }} so‘m</strong>. Chek yuklash talab qilinmaydi.
+        </p>
+      </div>
+
+      <!-- Transaction Note -->
+      <div class="form-group-compact">
+        <label class="form-sub-label">Qo‘shimcha izoh (ixtiyoriy)</label>
+        <input
+          type="text"
+          class="form-control form-control-sm"
+          [(ngModel)]="vm.payTransactionNote"
+          [placeholder]="vm.customerPaymentMethod === 'Cash' ? 'Masalan: Qaytim tayyorlab keling' : 'Masalan: 9860 **** 1234 dan Aliyev V.'"
+        />
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary btn-sm" (click)="vm.closePayModal()" [disabled]="vm.isSubmittingPay">
+        Bekor qilish
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary btn-sm submit-pay-btn"
+        [disabled]="vm.isSubmittingPay || (vm.customerPaymentMethod === 'CardTransfer' && !vm.selectedReceiptFile && !vm.currentOrderExistingChekUrl)"
+        (click)="vm.submitPaymentReceipt()"
+      >
+        <span *ngIf="vm.isSubmittingPay" class="btn-spinner"></span>
+        {{ vm.isSubmittingPay ? 'Yuborilmoqda...' : (vm.customerPaymentMethod === 'Cash' ? 'Naqd to‘lovni tasdiqlash' : 'To‘lov chekini yuborish') }}
+      </button>
+    </div>
+  </div>
+</div>

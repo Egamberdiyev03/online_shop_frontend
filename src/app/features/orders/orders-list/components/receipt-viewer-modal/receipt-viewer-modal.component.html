@@ -1,0 +1,26 @@
+<div class="modal-overlay" *ngIf="vm.showReceiptViewerModal" (click)="vm.closeReceiptViewerModal()">
+  <div class="modal-content viewer-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">🧾 To‘lov cheki</h3>
+      <button class="modal-close" (click)="vm.closeReceiptViewerModal()">&times;</button>
+    </div>
+    <div class="modal-body text-center">
+      <img *ngIf="!vm.isPdfUrl(vm.viewingReceiptUrl)" [src]="vm.viewingReceiptUrl" alt="Chek rasmi" class="viewer-img" />
+      <div *ngIf="vm.isPdfUrl(vm.viewingReceiptUrl)" class="pdf-viewer-box">
+        <div class="pdf-icon">📄</div>
+        <p class="pdf-label">PDF to‘lov cheki</p>
+        <a [href]="vm.viewingReceiptUrl" target="_blank" rel="noopener" class="btn btn-secondary">
+          PDF ni yangi oynada ochish &rarr;
+        </a>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <a [href]="vm.viewingReceiptUrl" target="_blank" download class="btn btn-secondary">
+        📥 Yuklab olish
+      </a>
+      <button type="button" class="btn btn-primary" (click)="vm.closeReceiptViewerModal()">
+        Yopish
+      </button>
+    </div>
+  </div>
+</div>

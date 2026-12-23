@@ -1,0 +1,75 @@
+:host {
+  display: contents;
+}
+
+.curier-info-modal {
+  max-width: 420px;
+  width: 94%;
+}
+
+.curier-modal-profile {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.curier-modal-avatar-wrap {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #4f46e5, #6366f1);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 1.25rem;
+  border: 2px solid rgba(99, 102, 241, 0.25);
+}
+
+.curier-modal-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.curier-modal-initials {
+  letter-spacing: 0.03em;
+}
+
+.curier-modal-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.curier-modal-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-main, #0f172a);
+}
+
+.curier-modal-vehicle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  color: var(--text-muted, #475569);
+}
+
+.curier-modal-phone {
+  margin-top: 0.25rem;
+  align-self: flex-start;
+}
+
+:host-context(.dark-theme) .curier-modal-name {
+  color: #f8fafc;
+}
+
+:host-context(.dark-theme) .curier-modal-vehicle {
+  color: #cbd5e1;
+}

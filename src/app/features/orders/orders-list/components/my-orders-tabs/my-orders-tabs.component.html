@@ -1,0 +1,54 @@
+<div class="main-tabs-container">
+  <div class="main-tabs">
+    <button
+      type="button"
+      class="main-tab"
+      [class.active]="activeTab === 'active'"
+      (click)="tabChange.emit('active')"
+    >
+      <span class="tab-icon">🔥</span>
+      <span class="tab-label">Faol</span>
+      <span class="tab-count">({{ activeCount }})</span>
+    </button>
+    <button
+      type="button"
+      class="main-tab"
+      [class.active]="activeTab === 'past'"
+      (click)="tabChange.emit('past')"
+    >
+      <span class="tab-icon">📦</span>
+      <span class="tab-label">Eski</span>
+      <span class="tab-count">({{ pastCount }})</span>
+    </button>
+  </div>
+</div>
+
+<!-- Sub-filter chips for 'Eski' tab -->
+@if (activeTab === 'past' && pastCount > 0) {
+  <div class="past-filter-chips">
+    <button
+      type="button"
+      class="filter-chip"
+      [class.active]="pastFilter === 'all'"
+      (click)="pastFilterChange.emit('all')"
+    >
+      Hammasi ({{ pastCount }})
+    </button>
+    <button
+      type="button"
+      class="filter-chip chip-delivered"
+      [class.active]="pastFilter === 'delivered'"
+      (click)="pastFilterChange.emit('delivered')"
+    >
+      🎉 Yetkazilgan ({{ deliveredCount }})
+    </button>
+    <button
+      type="button"
+      class="filter-chip chip-cancelled"
+      [class.active]="pastFilter === 'cancelled'"
+      (click)="pastFilterChange.emit('cancelled')"
+    >
+      ✖️ Bekor qilingan ({{ cancelledCount }})
+    </button>
+  </div>
+}

@@ -1,0 +1,54 @@
+<div class="modal-overlay" *ngIf="vm.showCurierInfoModal && vm.curierInfoOrder?.curier as curier" (click)="vm.closeCurierInfoModal()">
+  <div class="modal-content curier-info-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title">🛵 Kuryer ma'lumotlari (#{{ vm.curierInfoOrder?.id }})</h3>
+      <button type="button" class="modal-close" (click)="vm.closeCurierInfoModal()" aria-label="Yopish">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="curier-modal-profile">
+        <div class="curier-modal-avatar-wrap">
+          <img
+            *ngIf="vm.hasValidCurierPhoto(curier.profilePictureUrl) && !vm.failedCurierAvatarIds.has(curier.id)"
+            [src]="curier.profilePictureUrl | imageUrl"
+            (error)="vm.onCurierAvatarError(curier.id)"
+            [alt]="curier.name"
+            class="curier-modal-avatar"
+          />
+          <span
+            *ngIf="!vm.hasValidCurierPhoto(curier.profilePictureUrl) || vm.failedCurierAvatarIds.has(curier.id)"
+            class="curier-modal-initials"
+          >
+            {{ vm.getCurierInitials(curier.name) }}
+          </span>
+        </div>
+        <div class="curier-modal-details">
+          <div class="curier-modal-name">{{ curier.name }}</div>
+          <div class="curier-modal-vehicle">
+            <span>{{ vm.getCurierVehicleIcon(curier.vehicleType) }}</span>
+            <span>{{ vm.getCurierVehicleLabel(curier.vehicleType) }}</span>
+          </div>
+          <a
+            *ngIf="curier.phoneNumber"
+            [href]="'tel:' + curier.phoneNumber"
+            class="btn btn-secondary btn-sm curier-modal-phone"
+          >
+            📞 {{ curier.phoneNumber }}
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button
+        *ngIf="vm.curierInfoOrder && vm.canTrackCurier(vm.curierInfoOrder)"
+        type="button"
+        class="btn btn-primary btn-sm"
+        (click)="vm.openTrackFromCurierModal()"
+      >
+        📍 Jonli kuzatish
+      </button>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="vm.closeCurierInfoModal()">
+        Yopish
+      </button>
+    </div>
+  </div>
+</div>

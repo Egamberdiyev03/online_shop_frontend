@@ -1,0 +1,119 @@
+<div class="container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">
+        {{ authState.isBranchManager()
+            ? 'Filial buyurtmalari'
+            : (viewMode === 'my' ? 'Mening buyurtmalarim' : "Kompaniyalar bo'yicha buyurtmalar") }}
+      </h1>
+      <p class="page-subtitle" *ngIf="authState.isBranchManager() || viewMode !== 'my'">
+        {{ authState.isBranchManager()
+            ? 'Filial #' + (authState.userBranchId() || '') + ' - buyurtmalar boshqaruvi'
+            : 'Tizimdagi filiallar va mijozlarning buyurtmalari boshqaruvi' }}
+      </p>
+    </div>
+  </div>
+
+  @if (viewMode === 'my') {
+    <app-my-orders-tabs
+      [activeTab]="activeTab"
+      [activeCount]="myActiveCount"
+      [pastCount]="myPastTotalCount"
+      [deliveredCount]="myDeliveredCount"
+      [cancelledCount]="myCancelledCount"
+      [pastFilter]="pastFilterStatus"
+      (tabChange)="setActiveTab($event)"
+      (pastFilterChange)="setPastFilter($event)"
+    ></app-my-orders-tabs>
+  } @else {
+    <!-- Status Chips for 'all' mode (admin/branch manager) -->
+    <app-status-chips
+      [selectedStatus]="orderFilter.status ?? null"
+      [counts]="statusCounts"
+      (statusChange)="onStatusChipSelected($event)"
+    ></app-status-chips>
+  }
+
+  <!-- Advanced Filters Panel (Search with debounce, branch, date range, payment status, sorting) -->
+  <app-order-filters
+    [filter]="orderFilter"
+    [branches]="availableBranches"
+    [companies]="companies"
+    [curiers]="filterCuriers"
+    [showBranchFilter]="showBranchDropdown"
+    [showCompanyFilter]="showCompanyDropdown"
+    [showCurierFilter]="viewMode === 'all'"
+    (filterChange)="onFilterChanged($event)"
+    (reset)="onFilterReset()"
+  ></app-order-filters>
+
+  <app-loading-spinner *ngIf="isLoading" message="Buyurtmalar yuklanmoqda..."></app-loading-spinner>
+
+  <app-orders-empty-states [vm]="this"></app-orders-empty-states>
+
+  <!-- Faol buyurtmalar (viewMode === 'my') -->
+  @if (!isLoading && !hasError && viewMode === 'my' && activeTab === 'active' && displayedActiveOrders.length > 0) {
+    <div class="orders-container">
+      @for (order of displayedActiveOrders; track order.id) {
+        <app-order-card [vm]="this" [order]="order"></app-order-card>
+      }
+    </div>
+
+    @if (activeOrders.length > displayedActiveCount) {
+      <app-load-more
+        [shown]="displayedActiveCount"
+        [total]="activeOrders.length"
+        [pageSize]="ORDERS_PAGE_SIZE"
+        (more)="loadMoreActive()"
+      ></app-load-more>
+    }
+  }
+
+  <!-- Eski buyurtmalar (viewMode === 'my') -->
+  @if (!isLoading && !hasError && viewMode === 'my' && activeTab === 'past' && displayedPastOrders.length > 0) {
+    <div class="past-orders-container">
+      @for (order of displayedPastOrders; track order.id) {
+        <app-past-order-row [vm]="this" [order]="order"></app-past-order-row>
+      }
+    </div>
+
+    @if (!serverMyPagedActive && filteredPastOrders.length > displayedPastCount) {
+      <app-load-more
+        [shown]="displayedPastCount"
+        [total]="filteredPastOrders.length"
+        [pageSize]="ORDERS_PAGE_SIZE"
+        (more)="loadMorePast()"
+      ></app-load-more>
+    }
+  }
+
+  <!-- Admin / filial ro'yxati (viewMode === 'all') -->
+  <div class="orders-container" *ngIf="!isLoading && !hasError && viewMode === 'all' && paginatedOrders.length > 0">
+    <app-order-card *ngFor="let order of paginatedOrders" [vm]="this" [order]="order"></app-order-card>
+  </div>
+
+  <app-orders-pagination
+    *ngIf="!isLoading && !hasError && totalItems > 0 && (viewMode === 'all' || serverMyPagedActive)"
+    [totalItems]="totalItems"
+    [totalPages]="totalPages"
+    [currentPage]="currentPage"
+    [pageSize]="pageSize"
+    [hasPreviousPage]="hasPreviousPage"
+    [hasNextPage]="hasNextPage"
+    [visiblePages]="visiblePages"
+    (previous)="prevPage()"
+    (next)="nextPage()"
+    (pageChange)="goToPage($event)"
+    (pageSizeChange)="onPageSizeChange($event)"
+  ></app-orders-pagination>
+
+  <app-pay-modal [vm]="this"></app-pay-modal>
+  <app-payment-review-modal [vm]="this"></app-payment-review-modal>
+  <app-assign-curier-modal [vm]="this"></app-assign-curier-modal>
+  <app-curier-info-modal [vm]="this"></app-curier-info-modal>
+  <app-track-curier-modal [vm]="this"></app-track-curier-modal>
+  <app-receipt-viewer-modal [vm]="this"></app-receipt-viewer-modal>
+  <app-cancel-order-modal [vm]="this"></app-cancel-order-modal>
+  <app-comment-modal [vm]="this"></app-comment-modal>
+</div>

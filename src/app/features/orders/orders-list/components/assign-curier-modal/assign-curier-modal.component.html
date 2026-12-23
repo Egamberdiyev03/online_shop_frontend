@@ -1,0 +1,55 @@
+<div class="modal-overlay" *ngIf="vm.showAssignCurierModal" (click)="vm.closeAssignCurierModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()" style="max-width: 460px;">
+    <div class="modal-header">
+      <h3 class="modal-title">
+        {{ vm.orderForAssignCurier?.curierProfileId ? '🔄 Kuryerni almashtirish' : '🛵 Kuryer biriktirish' }} (#{{ vm.orderForAssignCurier?.id }})
+      </h3>
+      <button class="modal-close" (click)="vm.closeAssignCurierModal()">&times;</button>
+    </div>
+    <div class="modal-body">
+      <p *ngIf="vm.isLoadingCuriers" style="text-align: center; color: #64748b;">Faol va online kuryerlar yuklanmoqda...</p>
+
+      <div *ngIf="!vm.isLoadingCuriers && vm.availableCuriers.length === 0" style="padding: 16px; background: #fef3c7; border-radius: 8px; color: #92400e;">
+        Hozircha faol va online kuryerlar mavjud emas.
+      </div>
+
+      <div *ngIf="!vm.isLoadingCuriers && vm.availableCuriers.length > 0" class="curier-select-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto;">
+        <label
+          *ngFor="let c of vm.availableCuriers"
+          class="radio-option"
+          style="display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer;"
+        >
+          <input
+            type="radio"
+            name="selectedCurier"
+            [value]="c.id"
+            [(ngModel)]="vm.selectedCurierId"
+            [disabled]="vm.orderForAssignCurier?.curierProfileId === c.id"
+          />
+          <span style="font-size: 1.25rem;">{{ vm.getCurierVehicleIcon(c.vehicleType) }}</span>
+          <div style="flex: 1;">
+            <div style="font-weight: 600;">
+              {{ c.name }}
+              <span *ngIf="vm.orderForAssignCurier?.curierProfileId === c.id" style="font-size: 0.72rem; color: #64748b; font-weight: 500;">(hozirgi)</span>
+            </div>
+            <div style="font-size: 0.8rem; color: #64748b;">{{ vm.getCurierVehicleLabel(c.vehicleType) }} • {{ c.phoneNumber }}</div>
+          </div>
+          <span style="font-size: 0.75rem; background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 99px;">Online</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary btn-sm" (click)="vm.closeAssignCurierModal()" [disabled]="vm.isAssigningCurier">
+        Bekor qilish
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary btn-sm"
+        (click)="vm.confirmAssignCurier()"
+        [disabled]="vm.isAssigningCurier || !vm.selectedCurierId || !!(vm.orderForAssignCurier && vm.actionInProgress.has(vm.orderForAssignCurier.id)) || (vm.orderForAssignCurier?.curierProfileId === vm.selectedCurierId)"
+      >
+        {{ vm.isAssigningCurier ? 'Saqlanmoqda...' : (vm.orderForAssignCurier?.curierProfileId ? 'Almashtirish' : 'Biriktirish') }}
+      </button>
+    </div>
+  </div>
+</div>

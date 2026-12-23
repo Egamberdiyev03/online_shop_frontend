@@ -1,0 +1,83 @@
+<div class="payments-page">
+  <h1 class="page-title title-in-topbar">To‘lovlarim</h1>
+
+  <div class="chips" role="group" aria-label="To‘lov holati">
+    @for (chip of chips; track chip.label) {
+      <button
+        type="button"
+        class="chip"
+        [class.on]="selectedStatus === chip.status"
+        [attr.aria-pressed]="selectedStatus === chip.status"
+        (click)="setStatusFilter(chip.status)"
+      >
+        {{ chip.label }}
+        <span class="chip-count">{{ statusCounts[chip.count] }}</span>
+      </button>
+    }
+  </div>
+
+  @if (isLoading) {
+    <div class="list" role="status" aria-label="To‘lovlar yuklanmoqda">
+      @for (i of skeletonItems; track i) {
+        <div class="row">
+          <span class="skeleton tile"></span>
+          <span class="main">
+            <span class="skeleton line"></span>
+            <span class="skeleton line short"></span>
+          </span>
+        </div>
+      }
+    </div>
+  } @else if (hasError) {
+    <app-error-state
+      title="To‘lovlarni yuklab bo‘lmadi"
+      description="Internet aloqangizni tekshirib, qayta urinib ko‘ring."
+      (retry)="loadPayments()"
+    ></app-error-state>
+  } @else if (filteredPayments.length === 0) {
+    <div class="empty">
+      <app-line-icon name="card" [size]="40" />
+      <h2>{{ selectedStatus !== null ? 'Bu holatda to‘lov yo‘q' : 'Sizda hali to‘lovlar yo‘q' }}</h2>
+      @if (selectedStatus !== null) {
+        <button type="button" class="btn btn-secondary" (click)="setStatusFilter(null)">Barchasini ko‘rish</button>
+      } @else {
+        <p>Buyurtma berganingizdan so‘ng to‘lovlaringiz shu yerda ko‘rinadi.</p>
+        <a routerLink="/products" class="btn btn-primary">Mahsulotlarga o‘tish</a>
+      }
+    </div>
+  } @else {
+    <div class="list">
+      @for (p of paginatedPayments; track p.id) {
+        <a class="row" [routerLink]="['/payments', p.id]">
+          <span class="tile"><app-line-icon [name]="methodIcon(p)" [size]="20" /></span>
+          <span class="main">
+            <span class="line-top">
+              <span class="order">Buyurtma #{{ p.orderId }}</span>
+              <span class="amount">{{ p.amount | number:'1.0-0' }} so‘m</span>
+            </span>
+            <span class="line-bottom">
+              <span class="meta">
+                @if (isValidDate(p.createdAt)) { {{ p.createdAt | date:'dd.MM.yyyy' }} · }
+                {{ methodLabel(p) }}
+              </span>
+              <app-payment-status-badge [status]="p.status" size="sm"></app-payment-status-badge>
+            </span>
+            @if (p.status === PaymentStatus.Failed && p.rejectionReason) {
+              <span class="note danger">Sababi: {{ p.rejectionReason }}</span>
+            } @else if (p.status === PaymentStatus.Pending && p.paymentMethod !== 'Cash' && !p.chekUrl) {
+              <span class="note warning">Chek yuklanmagan</span>
+            }
+          </span>
+        </a>
+      }
+    </div>
+
+    @if (totalPages > 1) {
+      <nav class="pager" aria-label="Sahifalar">
+        <button type="button" class="btn btn-secondary" [disabled]="!hasPreviousPage" (click)="goToPage(currentPage - 1)">Oldingi</button>
+        <span>{{ currentPage }} / {{ totalPages }}</span>
+        <button type="button" class="btn btn-secondary" [disabled]="!hasNextPage" (click)="goToPage(currentPage + 1)">Keyingi</button>
+      </nav>
+    }
+  }
+</div>

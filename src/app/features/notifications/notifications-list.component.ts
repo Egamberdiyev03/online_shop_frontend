@@ -1,30 +1,26 @@
 import { Component, OnInit, OnDestroy, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, Router } from '@angular/router';
 import { UserNotificationService } from '../../core/services/user-notification.service';
 import { TelegramService } from '../../core/services/telegram.service';
-import { NotificationDto, NotificationType, formatNotificationTime, getNotificationIcon } from '../../core/models/notification.model';
+import { NotificationDto, formatNotificationTime } from '../../core/models/notification.model';
+import { NotificationIconComponent } from '../../shared/icons/notification-icon.component';
 
 @Component({
   selector: 'app-notifications-list',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, NotificationIconComponent],
   template: `
     <div class="notifications-page">
       <!-- Header -->
       <header class="page-header">
-        <h1 class="page-title">Bildirishnomalar</h1>
+        <h1 class="page-title title-in-topbar">Bildirishnomalar</h1>
+        <span class="unread-total" *ngIf="unreadCount > 0">{{ unreadCount }} ta yangi</span>
         <button
           *ngIf="unreadCount > 0"
           class="mark-all-btn"
           (click)="markAllAsRead()"
-          aria-label="Hammasini o'qilgan qilish"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="9 11 12 14 22 4"/>
-            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
-          </svg>
-          <span>Barchasini o'qilgan qilish</span>
+Barchasini o'qilgan qilish
         </button>
       </header>
 
@@ -73,11 +69,7 @@ import { NotificationDto, NotificationType, formatNotificationTime, getNotificat
           [class.unread]="!item.isRead"
           (click)="onNotificationClick(item)"
         >
-          <!-- Unread Indicator -->
-          <span class="unread-dot" *ngIf="!item.isRead" aria-label="O'qilmagan"></span>
-
-          <!-- Icon -->
-          <span class="notification-icon" aria-hidden="true">{{ getIcon(item.type) }}</span>
+          <app-notification-icon [type]="item.type" />
 
           <!-- Content -->
           <div class="notification-content">
@@ -86,12 +78,7 @@ import { NotificationDto, NotificationType, formatNotificationTime, getNotificat
             <span class="notification-time">{{ formatTime(item.createdAt) }}</span>
           </div>
 
-          <!-- Arrow -->
-          <span class="notification-arrow" *ngIf="hasLink(item)" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="9 18 15 12 9 6"/>
-            </svg>
-          </span>
+          <span class="unread-dot" *ngIf="!item.isRead"><span class="sr-only">O'qilmagan</span></span>
         </button>
 
         <!-- Load More Spinner -->
@@ -108,11 +95,10 @@ import { NotificationDto, NotificationType, formatNotificationTime, getNotificat
   `,
   styles: [`
     .notifications-page {
-      min-height: 100vh;
-      min-height: 100dvh;
       background: var(--bg-main, #f8fafc);
+      max-width: 760px;
+      margin: 0 auto;
       padding: 16px;
-      padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
     }
 
     /* Header */
@@ -131,29 +117,26 @@ import { NotificationDto, NotificationType, formatNotificationTime, getNotificat
       margin: 0;
     }
 
+    .unread-total {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
     .mark-all-btn {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      height: 44px;
-      padding: 0 14px;
-      background: var(--primary, #4f46e5);
-      color: #ffffff;
-      border: none;
-      border-radius: 12px;
-      font-size: 13px;
+      min-height: 44px;
+      margin-left: auto;
+      padding: 0 8px;
+      color: var(--primary-text);
+      font-size: 14px;
       font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-      -webkit-tap-highlight-color: transparent;
     }
 
-    .mark-all-btn:hover {
-      background: var(--primary-hover, #4338ca);
-    }
-
-    .mark-all-btn:active {
-      transform: scale(0.97);
+    @media (max-width: 768px) {
+      .page-header {
+        flex-direction: row !important;
+        align-items: center !important;
+        margin: -8px 0 8px;
+      }
     }
 
     /* Skeleton */
@@ -255,13 +238,6 @@ import { NotificationDto, NotificationType, formatNotificationTime, getNotificat
       gap: 8px;
     }
 
-    .notification-icon {
-      font-size: 20px;
-      line-height: 1;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
     .notification-card {
       display: flex;
       align-items: flex-start;
@@ -287,8 +263,7 @@ import { NotificationDto, NotificationType, formatNotificationTime, getNotificat
     }
 
     .notification-card.unread {
-      background: var(--primary-light, #e0e7ff);
-      border-color: var(--primary, #4f46e5);
+      border-color: var(--primary-text);
     }
 
     .unread-dot {
@@ -331,12 +306,6 @@ import { NotificationDto, NotificationType, formatNotificationTime, getNotificat
     .notification-time {
       font-size: 12px;
       color: var(--text-light, #94a3b8);
-    }
-
-    .notification-arrow {
-      color: var(--text-light, #94a3b8);
-      flex-shrink: 0;
-      margin-top: 4px;
     }
 
     /* Load More */
@@ -383,12 +352,6 @@ import { NotificationDto, NotificationType, formatNotificationTime, getNotificat
       background: var(--bg-subtle, var(--bg-subtle));
     }
 
-    :host-context(body.dark-theme) .notification-card.unread,
-    :host-context(.dark-theme) .notification-card.unread {
-      background: rgba(79, 70, 229, 0.15);
-      border-color: var(--primary, var(--primary-text));
-    }
-
     :host-context(body.dark-theme) .notification-title,
     :host-context(.dark-theme) .notification-title {
       color: var(--text-main, var(--text-main));
@@ -419,7 +382,6 @@ import { NotificationDto, NotificationType, formatNotificationTime, getNotificat
 export class NotificationsListComponent implements OnInit, OnDestroy {
   private notificationService = inject(UserNotificationService);
   private tg = inject(TelegramService);
-  private router = inject(Router);
 
   notifications: NotificationDto[] = [];
   isLoading = true;
@@ -540,14 +502,6 @@ export class NotificationsListComponent implements OnInit, OnDestroy {
 
   formatTime(dateStr: string): string {
     return formatNotificationTime(dateStr);
-  }
-
-  hasLink(item: NotificationDto): boolean {
-    return !!(item.link || item.relatedEntityId);
-  }
-
-  getIcon(type: NotificationType): string {
-    return getNotificationIcon(type);
   }
 
   trackById(index: number, item: NotificationDto): number {

@@ -886,9 +886,9 @@ type CommentSortOption = 'date_desc' | 'date_asc' | 'rating_asc' | 'rating_desc'
 
     /* Dark theme */
     :host-context(body.dark-theme) .quick-low-btn {
-      background: #151e32;
-      border-color: #334155;
-      color: #e2e8f0;
+      background: var(--bg-card);
+      border-color: var(--border-strong);
+      color: var(--text-main);
     }
 
     :host-context(body.dark-theme) .quick-low-btn.active {
@@ -898,7 +898,7 @@ type CommentSortOption = 'date_desc' | 'date_asc' | 'rating_asc' | 'rating_desc'
     }
 
     :host-context(body.dark-theme) .rating-pill {
-      background: #1e293b;
+      background: var(--bg-subtle);
     }
 
     :host-context(body.dark-theme) .rating-pill.rating-low {
@@ -910,23 +910,23 @@ type CommentSortOption = 'date_desc' | 'date_asc' | 'rating_asc' | 'rating_desc'
     }
 
     :host-context(body.dark-theme) .rating-num {
-      color: #f8fafc;
+      color: var(--text-main);
     }
 
     :host-context(body.dark-theme) .pagination-bar,
     :host-context(body.dark-theme) .page-btn {
-      background: #151e32;
+      background: var(--bg-card);
       border-color: #232b45;
-      color: #f8fafc;
+      color: var(--text-main);
     }
 
     :host-context(body.dark-theme) .modal-comment-preview {
-      background: #1e293b;
-      border-color: #334155;
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
     }
 
     :host-context(body.dark-theme) .preview-text {
-      color: #cbd5e1;
+      color: var(--text-muted);
     }
   `]
 })

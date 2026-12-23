@@ -971,7 +971,7 @@
 :host-context(.dark-theme) .route-dist,
 :host-context(body.dark-theme) .btn-gmaps-footer,
 :host-context(.dark-theme) .btn-gmaps-footer {
-  color: #a5b4fc;
+  color: var(--primary-text);
 }
 
 /* Responsive */

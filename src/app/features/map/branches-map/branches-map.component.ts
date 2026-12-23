@@ -1073,36 +1073,36 @@ import { CompanyBranch } from '../../../core/models/company-branch.model';
        ======================================================== */
     :host-context(body.dark-theme) .map-page-wrapper,
     :host-context(.dark-theme) .map-page-wrapper {
-      background-color: #0b0f19;
+      background-color: var(--bg-input);
     }
 
     :host-context(body.dark-theme) .map-topbar,
     :host-context(.dark-theme) .map-topbar {
-      background: #151e32;
-      border-bottom-color: #22304d;
+      background: var(--bg-card);
+      border-bottom-color: var(--border);
     }
 
     :host-context(body.dark-theme) .topbar-title,
     :host-context(.dark-theme) .topbar-title {
-      color: #f8fafc;
+      color: var(--text-main);
     }
 
     :host-context(body.dark-theme) .topbar-desc,
     :host-context(.dark-theme) .topbar-desc {
-      color: #94a3b8;
+      color: var(--text-muted);
     }
 
     :host-context(body.dark-theme) .topbar-btn,
     :host-context(.dark-theme) .topbar-btn {
-      background: #0f172a;
-      color: #cbd5e1;
-      border-color: #334155;
+      background: var(--bg-chrome);
+      color: var(--text-muted);
+      border-color: var(--border-strong);
     }
 
     :host-context(body.dark-theme) .topbar-btn:hover,
     :host-context(.dark-theme) .topbar-btn:hover {
-      background: #1e293b;
-      color: #f8fafc;
+      background: var(--bg-subtle);
+      color: var(--text-main);
       border-color: #475569;
     }
 
@@ -1171,38 +1171,38 @@ import { CompanyBranch } from '../../../core/models/company-branch.model';
 
     :host-context(body.dark-theme) .map-viewport-section,
     :host-context(.dark-theme) .map-viewport-section {
-      background: #0f172a;
+      background: var(--bg-chrome);
     }
 
     :host-context(body.dark-theme) .branches-sidebar-panel,
     :host-context(.dark-theme) .branches-sidebar-panel {
-      background: #151e32;
-      border-left-color: #22304d;
-      border-top-color: #22304d;
+      background: var(--bg-card);
+      border-left-color: var(--border);
+      border-top-color: var(--border);
     }
 
     :host-context(body.dark-theme) .sidebar-header-box,
     :host-context(.dark-theme) .sidebar-header-box {
-      background: #151e32;
-      border-bottom-color: #22304d;
+      background: var(--bg-card);
+      border-bottom-color: var(--border);
     }
 
     :host-context(body.dark-theme) .sidebar-title,
     :host-context(.dark-theme) .sidebar-title {
-      color: #f8fafc;
+      color: var(--text-main);
     }
 
     :host-context(body.dark-theme) .sidebar-search-field,
     :host-context(.dark-theme) .sidebar-search-field {
-      background: #0b0f19;
-      border-color: #334155;
-      color: #f8fafc;
+      background: var(--bg-input);
+      border-color: var(--border-strong);
+      color: var(--text-main);
     }
 
     :host-context(body.dark-theme) .sidebar-search-field:focus,
     :host-context(.dark-theme) .sidebar-search-field:focus {
       border-color: #818cf8;
-      background: #0f172a;
+      background: var(--bg-chrome);
     }
 
     :host-context(body.dark-theme) .counter-badge,
@@ -1215,14 +1215,14 @@ import { CompanyBranch } from '../../../core/models/company-branch.model';
     :host-context(body.dark-theme) .counter-badge.has-coords,
     :host-context(.dark-theme) .counter-badge.has-coords {
       background: #064e3b;
-      color: #6ee7b7;
+      color: var(--success-text);
       border-color: #047857;
     }
 
     :host-context(body.dark-theme) .branch-list-card,
     :host-context(.dark-theme) .branch-list-card {
       background: #101726;
-      border-color: #22304d;
+      border-color: var(--border);
     }
 
     :host-context(body.dark-theme) .branch-list-card:hover,
@@ -1233,7 +1233,7 @@ import { CompanyBranch } from '../../../core/models/company-branch.model';
 
     :host-context(body.dark-theme) .branch-list-card.active,
     :host-context(.dark-theme) .branch-list-card.active {
-      background: #1e1b4b;
+      background: var(--primary-light);
       border-color: #818cf8;
       box-shadow: 0 4px 14px rgba(99, 102, 241, 0.25);
     }
@@ -1241,23 +1241,23 @@ import { CompanyBranch } from '../../../core/models/company-branch.model';
     :host-context(body.dark-theme) .branch-list-card.has-no-coords,
     :host-context(.dark-theme) .branch-list-card.has-no-coords {
       background: #0c121e;
-      border-color: #1e293b;
+      border-color: var(--border);
     }
 
     :host-context(body.dark-theme) .card-branch-name,
     :host-context(.dark-theme) .card-branch-name {
-      color: #f8fafc;
+      color: var(--text-main);
     }
 
     :host-context(body.dark-theme) .card-branch-address,
     :host-context(.dark-theme) .card-branch-address {
-      color: #94a3b8;
+      color: var(--text-muted);
     }
 
     :host-context(body.dark-theme) .card-pin-box,
     :host-context(.dark-theme) .card-pin-box {
-      background: #1e293b;
-      border-color: #334155;
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
     }
 
     :host-context(body.dark-theme) .card-pin-box.no-pin,
@@ -1268,77 +1268,77 @@ import { CompanyBranch } from '../../../core/models/company-branch.model';
 
     :host-context(body.dark-theme) .card-details-arrow-btn,
     :host-context(.dark-theme) .card-details-arrow-btn {
-      background: #1e293b;
-      border-color: #334155;
-      color: #cbd5e1;
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+      color: var(--text-muted);
     }
 
     :host-context(body.dark-theme) .card-details-arrow-btn:hover,
     :host-context(.dark-theme) .card-details-arrow-btn:hover {
       background: #6366f1;
-      border-color: #6366f1;
+      border-color: var(--primary-text);
       color: #ffffff;
     }
 
     :host-context(body.dark-theme) .card-bottom-row,
     :host-context(.dark-theme) .card-bottom-row {
-      border-top-color: #22304d;
+      border-top-color: var(--border);
     }
 
     :host-context(body.dark-theme) .card-phone,
     :host-context(.dark-theme) .card-phone {
-      color: #94a3b8;
+      color: var(--text-muted);
     }
 
     :host-context(body.dark-theme) .card-distance,
     :host-context(.dark-theme) .card-distance {
-      background: #1e1b4b;
-      color: #a5b4fc;
+      background: var(--primary-light);
+      color: var(--primary-text);
     }
 
     :host-context(body.dark-theme) .card-no-coords-tag,
     :host-context(.dark-theme) .card-no-coords-tag {
       background: #450a0a;
-      color: #fca5a5;
+      color: var(--danger-text);
       border-color: #7f1d1d;
     }
 
     :host-context(body.dark-theme) .empty-title,
     :host-context(.dark-theme) .empty-title {
-      color: #f8fafc;
+      color: var(--text-main);
     }
 
     :host-context(body.dark-theme) .no-coords-box,
     :host-context(.dark-theme) .no-coords-box {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
 
     :host-context(body.dark-theme) .no-coords-box h4,
     :host-context(.dark-theme) .no-coords-box h4 {
-      color: #f8fafc;
+      color: var(--text-main);
     }
 
     :host-context(body.dark-theme) .error-card,
     :host-context(.dark-theme) .error-card {
-      background: #151e32;
+      background: var(--bg-card);
       border-color: #7f1d1d;
     }
 
     :host-context(body.dark-theme) .skeleton-map-pane,
     :host-context(.dark-theme) .skeleton-map-pane {
-      background: #0f172a;
+      background: var(--bg-chrome);
     }
 
     :host-context(body.dark-theme) .skeleton-sidebar-pane,
     :host-context(.dark-theme) .skeleton-sidebar-pane {
-      background: #151e32;
-      border-left-color: #22304d;
+      background: var(--bg-card);
+      border-left-color: var(--border);
     }
 
     :host-context(body.dark-theme) .skeleton-line,
     :host-context(.dark-theme) .skeleton-line {
-      background: #1e293b;
+      background: var(--bg-subtle);
     }
 
     :host-context(body.dark-theme) .skeleton-card,
@@ -1552,24 +1552,24 @@ import { CompanyBranch } from '../../../core/models/company-branch.model';
     /* Dark Mode Popups */
     :host-context(body.dark-theme) ::ng-deep .modern-leaflet-popup .leaflet-popup-content-wrapper,
     :host-context(.dark-theme) ::ng-deep .modern-leaflet-popup .leaflet-popup-content-wrapper {
-      background: #151e32 !important;
-      border-color: #22304d !important;
+      background: var(--bg-card) !important;
+      border-color: var(--border) !important;
       box-shadow: 0 14px 35px rgba(0, 0, 0, 0.6) !important;
     }
 
     :host-context(body.dark-theme) ::ng-deep .modern-leaflet-popup .leaflet-popup-tip,
     :host-context(.dark-theme) ::ng-deep .modern-leaflet-popup .leaflet-popup-tip {
-      background: #151e32 !important;
+      background: var(--bg-card) !important;
     }
 
     :host-context(body.dark-theme) ::ng-deep .popup-title,
     :host-context(.dark-theme) ::ng-deep .popup-title {
-      color: #f8fafc !important;
+      color: var(--text-main) !important;
     }
 
     :host-context(body.dark-theme) ::ng-deep .popup-row,
     :host-context(.dark-theme) ::ng-deep .popup-row {
-      color: #cbd5e1 !important;
+      color: var(--text-muted) !important;
     }
 
     :host-context(body.dark-theme) ::ng-deep .popup-icon-badge,
@@ -1580,19 +1580,19 @@ import { CompanyBranch } from '../../../core/models/company-branch.model';
 
     :host-context(body.dark-theme) ::ng-deep .popup-buttons,
     :host-context(.dark-theme) ::ng-deep .popup-buttons {
-      border-top-color: #22304d !important;
+      border-top-color: var(--border) !important;
     }
 
     :host-context(body.dark-theme) ::ng-deep .btn-details,
     :host-context(.dark-theme) ::ng-deep .btn-details {
-      background: #1e293b !important;
-      color: #e2e8f0 !important;
-      border-color: #334155 !important;
+      background: var(--bg-subtle) !important;
+      color: var(--text-main) !important;
+      border-color: var(--border-strong) !important;
     }
 
     :host-context(body.dark-theme) ::ng-deep .btn-details:hover,
     :host-context(.dark-theme) ::ng-deep .btn-details:hover {
-      background: #334155 !important;
+      background: var(--border-strong) !important;
       color: #ffffff !important;
     }
   `]

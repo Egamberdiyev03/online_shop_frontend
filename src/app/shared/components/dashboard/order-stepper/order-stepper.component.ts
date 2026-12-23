@@ -148,9 +148,9 @@ import { OrderStatus, parseOrderStatus } from '../../../../core/models/order.mod
     /* Dark Mode */
     :host-context(body.dark-theme) .step-circle,
     :host-context(.dark-theme) .step-circle {
-      background: #0f172a;
-      border-color: #334155;
-      color: #94a3b8;
+      background: var(--bg-chrome);
+      border-color: var(--border-strong);
+      color: var(--text-muted);
     }
 
     :host-context(body.dark-theme) .step-circle.completed,
@@ -163,14 +163,14 @@ import { OrderStatus, parseOrderStatus } from '../../../../core/models/order.mod
     :host-context(body.dark-theme) .step-circle.active,
     :host-context(.dark-theme) .step-circle.active {
       background: #6366f1;
-      border-color: #6366f1;
+      border-color: var(--primary-text);
       color: #ffffff;
       box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.25);
     }
 
     :host-context(body.dark-theme) .step-connector,
     :host-context(.dark-theme) .step-connector {
-      background: #22304d;
+      background: var(--border);
     }
 
     :host-context(body.dark-theme) .step-connector.connector-completed,
@@ -180,12 +180,12 @@ import { OrderStatus, parseOrderStatus } from '../../../../core/models/order.mod
 
     :host-context(body.dark-theme) .step-name,
     :host-context(.dark-theme) .step-name {
-      color: #94a3b8;
+      color: var(--text-muted);
     }
 
     :host-context(body.dark-theme) .step-name.name-active,
     :host-context(.dark-theme) .step-name.name-active {
-      color: #a5b4fc;
+      color: var(--primary-text);
     }
 
     :host-context(body.dark-theme) .step-name.name-completed,

@@ -180,36 +180,36 @@ import { CommonModule } from '@angular/common';
     /* Dark Mode */
     :host-context(body.dark-theme) .stat-card,
     :host-context(.dark-theme) .stat-card {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
     }
 
     :host-context(body.dark-theme) .stat-card:hover,
     :host-context(.dark-theme) .stat-card:hover {
-      border-color: #334155;
+      border-color: var(--border-strong);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     }
 
     :host-context(body.dark-theme) .stat-label,
     :host-context(.dark-theme) .stat-label {
-      color: #94a3b8;
+      color: var(--text-muted);
     }
 
     :host-context(body.dark-theme) .stat-value,
     :host-context(.dark-theme) .stat-value {
-      color: #f8fafc;
+      color: var(--text-main);
     }
 
     :host-context(body.dark-theme) .card-footer-row,
     :host-context(.dark-theme) .card-footer-row {
-      border-top-color: #1e293b;
+      border-top-color: var(--border);
     }
 
     :host-context(body.dark-theme) .theme-blue,
     :host-context(.dark-theme) .theme-blue {
-      background: #1e1b4b;
-      border-color: #3730a3;
+      background: var(--primary-light);
+      border-color: var(--primary-light);
       color: #93c5fd;
     }
 
@@ -224,7 +224,7 @@ import { CommonModule } from '@angular/common';
     :host-context(.dark-theme) .theme-emerald {
       background: #064e3b;
       border-color: #047857;
-      color: #6ee7b7;
+      color: var(--success-text);
     }
 
     :host-context(body.dark-theme) .theme-amber,
@@ -245,20 +245,20 @@ import { CommonModule } from '@angular/common';
     :host-context(.dark-theme) .theme-red {
       background: #450a0a;
       border-color: #991b1b;
-      color: #fca5a5;
+      color: var(--danger-text);
     }
 
     :host-context(body.dark-theme) .trend-up,
     :host-context(.dark-theme) .trend-up {
       background: #064e3b;
-      color: #6ee7b7;
+      color: var(--success-text);
       border-color: #047857;
     }
 
     :host-context(body.dark-theme) .trend-down,
     :host-context(.dark-theme) .trend-down {
       background: #450a0a;
-      color: #fca5a5;
+      color: var(--danger-text);
       border-color: #991b1b;
     }
   `]

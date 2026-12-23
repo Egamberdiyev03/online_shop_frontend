@@ -193,23 +193,23 @@ export interface StatusChipItem {
     :host-context(body.dark-theme) .status-chip-btn,
     :host-context(.dark) .status-chip-btn,
     :host-context([data-theme='dark']) .status-chip-btn {
-      background: #151e32;
-      color: #cbd5e1;
-      border-color: #22304d;
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border-color: var(--border);
     }
 
     :host-context(body.dark-theme) .status-chip-btn:hover,
     :host-context(.dark) .status-chip-btn:hover,
     :host-context([data-theme='dark']) .status-chip-btn:hover {
-      background: #1e293b;
-      color: #f8fafc;
+      background: var(--bg-subtle);
+      color: var(--text-main);
       border-color: #3b82f6;
     }
 
     :host-context(body.dark-theme) .status-chip-btn.active,
     :host-context(.dark) .status-chip-btn.active,
     :host-context([data-theme='dark']) .status-chip-btn.active {
-      background: #4f46e5;
+      background: var(--primary);
       color: #ffffff;
       border-color: #4f46e5;
       box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
@@ -219,9 +219,9 @@ export interface StatusChipItem {
     :host-context(.dark) .status-chip-btn.is-zero:not(.active),
     :host-context([data-theme='dark']) .status-chip-btn.is-zero:not(.active) {
       opacity: 0.45;
-      background: #0b0f19;
-      color: #64748b;
-      border-color: #1e293b;
+      background: var(--bg-input);
+      color: var(--text-light);
+      border-color: var(--border);
     }
   `]
 })

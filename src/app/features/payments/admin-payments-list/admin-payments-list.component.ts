@@ -1128,77 +1128,77 @@ import { PaymentStatusBadgeComponent } from '../../../shared/components/payment-
     }
 
     /* Dark Mode Compatibility */
-    :host-context(body.dark-theme) .page-title { color: #f8fafc; }
-    :host-context(body.dark-theme) .page-subtitle { color: #94a3b8; }
+    :host-context(body.dark-theme) .page-title { color: var(--text-main); }
+    :host-context(body.dark-theme) .page-subtitle { color: var(--text-muted); }
     :host-context(body.dark-theme) .summary-card {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
-    :host-context(body.dark-theme) .card-amount { color: #f8fafc; }
+    :host-context(body.dark-theme) .card-amount { color: var(--text-main); }
     :host-context(body.dark-theme) .filters-card {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
-    :host-context(body.dark-theme) .filter-label { color: #cbd5e1; }
+    :host-context(body.dark-theme) .filter-label { color: var(--text-muted); }
     :host-context(body.dark-theme) .form-control {
-      background-color: #0b0f19;
-      border-color: #334155;
-      color: #f8fafc;
+      background-color: var(--bg-input);
+      border-color: var(--border-strong);
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .table-card {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .table-meta-row,
     :host-context(body.dark-theme) .payments-table th,
     :host-context(body.dark-theme) .pagination-footer {
-      background: #0f172a;
-      border-color: #22304d;
+      background: var(--bg-chrome);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .payment-row {
-      border-color: #1e293b;
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .payment-row:hover {
-      background-color: #1e293b;
+      background-color: var(--bg-subtle);
     }
     :host-context(body.dark-theme) .id-badge {
-      background: #0b0f19;
-      color: #94a3b8;
+      background: var(--bg-input);
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .order-link {
-      background: #1e1b4b;
-      color: #a5b4fc;
+      background: var(--primary-light);
+      color: var(--primary-text);
     }
     :host-context(body.dark-theme) .cust-name,
     :host-context(body.dark-theme) .branch-name,
     :host-context(body.dark-theme) .amount-val {
-      color: #f8fafc;
+      color: var(--text-main);
     }
-    :host-context(body.dark-theme) .date-main { color: #cbd5e1; }
+    :host-context(body.dark-theme) .date-main { color: var(--text-muted); }
     :host-context(body.dark-theme) .modal-content {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .modal-header,
     :host-context(body.dark-theme) .modal-footer {
-      border-color: #22304d;
-      background: #0f172a;
+      border-color: var(--border);
+      background: var(--bg-chrome);
     }
-    :host-context(body.dark-theme) .modal-title { color: #f8fafc; }
-    :host-context(body.dark-theme) .modal-text { color: #cbd5e1; }
+    :host-context(body.dark-theme) .modal-title { color: var(--text-main); }
+    :host-context(body.dark-theme) .modal-text { color: var(--text-muted); }
     :host-context(body.dark-theme) .modal-details-card {
-      background: #0b0f19;
-      border-color: #22304d;
+      background: var(--bg-input);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .page-btn {
-      background: #0b0f19;
-      border-color: #334155;
-      color: #cbd5e1;
+      background: var(--bg-input);
+      border-color: var(--border-strong);
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .btn-action.view {
-      background: #0b0f19;
-      border-color: #334155;
-      color: #cbd5e1;
+      background: var(--bg-input);
+      border-color: var(--border-strong);
+      color: var(--text-muted);
     }
   `]
 })

@@ -19,7 +19,7 @@ import { AuthStateService } from '../../../core/services/auth-state.service';
               <span class="curier-popup-badge">YANGI BUYURTMA</span>
               <h3>{{ popup.title || 'Yangi yetkazma biriktirildi!' }}</h3>
             </div>
-            <button type="button" class="curier-popup-close" (click)="dismissCurierPopup()">✕</button>
+            <button type="button" class="curier-popup-close" aria-label="Yopish" (click)="dismissCurierPopup()">✕</button>
           </div>
           <p class="curier-popup-body">{{ popup.body }}</p>
           <div class="curier-popup-actions">
@@ -44,7 +44,7 @@ import { AuthStateService } from '../../../core/services/auth-state.service';
               <span class="curier-popup-badge">TASDIQLANDI</span>
               <h3>Siz kuryer bo'ldingiz!</h3>
             </div>
-            <button type="button" class="curier-popup-close" (click)="dismissApprovedPopup(ap)">✕</button>
+            <button type="button" class="curier-popup-close" aria-label="Yopish" (click)="dismissApprovedPopup(ap)">✕</button>
           </div>
           <p class="curier-popup-body">
             {{ ap.body || "Arizangiz tasdiqlandi. Endi kuryer kabinetiga o'tib ishlashingiz mumkin." }}
@@ -70,8 +70,9 @@ import { AuthStateService } from '../../../core/services/auth-state.service';
         *ngFor="let toast of notifications()" 
         class="toast-item" 
         [ngClass]="'toast-' + toast.type"
+        [attr.role]="toast.type === 'error' ? 'alert' : 'status'"
       >
-        <div class="toast-icon">
+        <div class="toast-icon" aria-hidden="true">
           <span *ngIf="toast.type === 'success'">✔</span>
           <span *ngIf="toast.type === 'error'">✖</span>
           <span *ngIf="toast.type === 'warning'">⚠</span>
@@ -81,7 +82,7 @@ import { AuthStateService } from '../../../core/services/auth-state.service';
           <div class="toast-title" *ngIf="toast.title">{{ toast.title }}</div>
           <div class="toast-message">{{ toast.message }}</div>
         </div>
-        <button class="toast-close" (click)="close(toast.id)">✕</button>
+        <button type="button" class="toast-close" aria-label="Yopish" (click)="close(toast.id)">✕</button>
       </div>
     </div>
   `,
@@ -146,7 +147,7 @@ import { AuthStateService } from '../../../core/services/auth-state.service';
       padding: 0.15rem 0.5rem;
       border-radius: 999px;
       background: var(--success-bg, #dcfce7);
-      color: var(--success, #15803d);
+      color: var(--success-text);
       margin-bottom: 0.25rem;
     }
     .curier-popup-title-wrap h3 {
@@ -203,7 +204,8 @@ import { AuthStateService } from '../../../core/services/auth-state.service';
 
     .toast-container {
       position: fixed;
-      bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+      /* --toast-bottom-extra: pastda yopishgan panel bo'lsa, sahifa :root da beradi */
+      bottom: calc(78px + var(--safe-bottom) + var(--toast-bottom-extra, 0px));
       left: 0;
       right: 0;
       margin-inline: auto;
@@ -250,10 +252,10 @@ import { AuthStateService } from '../../../core/services/auth-state.service';
       font-weight: bold;
       margin-top: 0.125rem;
     }
-    .toast-success .toast-icon { color: var(--success); }
-    .toast-error .toast-icon { color: var(--danger); }
-    .toast-warning .toast-icon { color: var(--warning); }
-    .toast-info .toast-icon { color: var(--primary); }
+    .toast-success .toast-icon { color: var(--success-text); }
+    .toast-error .toast-icon { color: var(--danger-text); }
+    .toast-warning .toast-icon { color: var(--warning-text); }
+    .toast-info .toast-icon { color: var(--primary-text); }
     .toast-body {
       flex: 1;
     }
@@ -270,9 +272,15 @@ import { AuthStateService } from '../../../core/services/auth-state.service';
     }
     .toast-close {
       color: var(--text-light);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: var(--touch-target);
+      height: var(--touch-target);
+      margin: -0.625rem -0.75rem -0.625rem 0;
       font-size: 0.875rem;
-      padding: 0.125rem 0.25rem;
-      border-radius: 4px;
+      border-radius: var(--radius-sm);
     }
     .toast-close:hover {
       color: var(--text-main);

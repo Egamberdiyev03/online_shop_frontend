@@ -6,8 +6,8 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [CommonModule],
   template: `
-    <div class="spinner-wrapper" [class.overlay]="overlay">
-      <div class="spinner" [style.width.px]="size" [style.height.px]="size"></div>
+    <div class="spinner-wrapper" role="status" [class.overlay]="overlay">
+      <div class="spinner" aria-hidden="true" [style.width.px]="size" [style.height.px]="size"></div>
       <p class="spinner-text" *ngIf="message">{{ message }}</p>
     </div>
   `,
@@ -23,13 +23,13 @@ import { CommonModule } from '@angular/common';
     .spinner-wrapper.overlay {
       position: absolute;
       inset: 0;
-      background: rgba(255, 255, 255, 0.7);
-      backdrop-filter: blur(2px);
+      background: var(--bg-card);
+      opacity: 0.85;
       z-index: 50;
     }
     .spinner {
       border: 3px solid var(--border);
-      border-top-color: var(--primary);
+      border-top-color: var(--primary-text);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }

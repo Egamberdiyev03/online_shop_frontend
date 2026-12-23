@@ -273,7 +273,7 @@
 
 :host-context(body.dark-theme) .rejected-status-pill {
   background: rgba(239, 68, 68, 0.2);
-  color: #fca5a5;
+  color: var(--danger-text);
 }
 
 :host-context(body.dark-theme) .rejected-card h2 {

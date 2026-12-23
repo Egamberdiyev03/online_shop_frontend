@@ -1,0 +1,181 @@
+<div class="catalog">
+  <h1 class="sr-only">Mahsulotlar</h1>
+
+  <div class="catalog-search">
+    <div class="searchbar">
+      <svg class="searchbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"/>
+        <path d="M21 21l-4.35-4.35"/>
+      </svg>
+      <input
+        type="search"
+        enterkeyhint="search"
+        autocomplete="off"
+        class="searchbar-input"
+        placeholder="Mahsulot qidirish..."
+        aria-label="Mahsulot qidirish"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="onSearchInput($event)"
+      />
+      @if (isSearching()) {
+        <span class="searchbar-spinner" aria-hidden="true"></span>
+      }
+      @if (searchQuery()) {
+        <button type="button" class="searchbar-clear" (click)="clearSearch()" aria-label="Qidiruvni tozalash">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      }
+    </div>
+
+    @if (authState.isAdminMode()) {
+      <button type="button" class="btn btn-primary catalog-add" (click)="openCreateModal()">
+        <span aria-hidden="true">+</span> Yangi
+      </button>
+    }
+  </div>
+
+  @if (categoryOptions().length > 0) {
+    <div class="chips" role="group" aria-label="Kategoriyalar">
+      <button
+        type="button"
+        class="chip"
+        [class.on]="selectedCategoryId() === null"
+        [attr.aria-pressed]="selectedCategoryId() === null"
+        (click)="selectCategory(null)"
+      >Barchasi</button>
+      @for (category of categoryOptions(); track category.value) {
+        <button
+          type="button"
+          class="chip"
+          [class.on]="selectedCategoryId() === category.value"
+          [attr.aria-pressed]="selectedCategoryId() === category.value"
+          (click)="selectCategory(category.value)"
+        >{{ category.label }}</button>
+      }
+    </div>
+  } @else if (!categoriesLoaded()) {
+    <div class="chips" aria-hidden="true">
+      @for (width of [84, 110, 96, 124]; track width) {
+        <span class="chip-skeleton skeleton" [style.width.px]="width"></span>
+      }
+    </div>
+  }
+
+  <div class="catalog-tools">
+    <app-dropdown
+      [options]="branchOptions()"
+      [value]="selectedBranchId()"
+      allLabel="Barcha filiallar"
+      (valueChange)="selectBranch($event)"
+    ></app-dropdown>
+    <app-dropdown
+      [options]="sortDropdownOptions"
+      [value]="sortBy()"
+      (valueChange)="selectSort($event)"
+    ></app-dropdown>
+    <span class="catalog-total" role="status">
+      @if (!isLoading() && !hasError()) {
+        {{ totalItems() }} ta<span class="catalog-total-word"> mahsulot</span>
+      }
+    </span>
+  </div>
+
+  @if (isLoading()) {
+    <div class="catalog-grid" role="status" aria-label="Mahsulotlar yuklanmoqda">
+      @for (i of skeletonItems; track $index) {
+        <app-product-card-skeleton [withAction]="showCardActions()"></app-product-card-skeleton>
+      }
+    </div>
+  } @else if (hasError()) {
+    <app-error-state
+      title="Mahsulotlarni yuklab bo'lmadi"
+      description="Internet aloqangizni tekshirib, qayta urinib ko'ring."
+      (retry)="loadData()"
+    ></app-error-state>
+  } @else if (products().length === 0) {
+    <app-empty-state
+      icon="🔍"
+      title="Mahsulot topilmadi"
+      [description]="hasActiveFilters()
+        ? getActiveFiltersDescription() + ' bo\'yicha hech narsa yo\'q.'
+        : 'Hozircha bu yerda mahsulot yo\'q.'"
+      [actionText]="hasActiveFilters() ? 'Filtrlarni tozalash' : undefined"
+      (actionClick)="resetFilters()"
+    ></app-empty-state>
+  } @else {
+    <div class="catalog-grid">
+      @for (product of products(); track product.id; let i = $index) {
+        <app-product-card
+          [product]="product"
+          [branchName]="branchLabel(product)"
+          [priority]="i < 4"
+          [adding]="addingProductId() === product.id"
+          [canBuy]="authState.canUseCart()"
+          [canManage]="canManage()"
+          [lowStockThreshold]="LOW_STOCK_THRESHOLD"
+          (opened)="tg.hapticImpact('light')"
+          (add)="addToCart(product)"
+          (edit)="openEditModal(product)"
+          (remove)="deleteProduct(product)"
+        ></app-product-card>
+      }
+    </div>
+  }
+
+  @if (!isLoading() && !hasError() && totalItems() > pageSize()) {
+    <nav class="pager" aria-label="Sahifalar">
+      <button type="button" class="pager-btn" [disabled]="!hasPrevious()" (click)="prevPage()" aria-label="Oldingi sahifa">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+
+      <div class="pager-pages">
+        @if (visiblePages()[0] > 1) {
+          <button type="button" class="pager-btn" (click)="goToPage(1)" aria-label="1-sahifa">1</button>
+        }
+        @if (visiblePages()[0] > 2) {
+          <span class="pager-gap" aria-hidden="true">…</span>
+        }
+        @for (p of visiblePages(); track p) {
+          <button
+            type="button"
+            class="pager-btn"
+            [class.current]="p === currentPage()"
+            [attr.aria-current]="p === currentPage() ? 'page' : null"
+            [attr.aria-label]="p + '-sahifa'"
+            (click)="goToPage(p)"
+          >{{ p }}</button>
+        }
+        @if (visiblePages()[visiblePages().length - 1] < totalPages() - 1) {
+          <span class="pager-gap" aria-hidden="true">…</span>
+        }
+        @if (visiblePages()[visiblePages().length - 1] < totalPages()) {
+          <button type="button" class="pager-btn" (click)="goToPage(totalPages())" [attr.aria-label]="totalPages() + '-sahifa'">{{ totalPages() }}</button>
+        }
+      </div>
+      <span class="pager-compact">{{ currentPage() }} / {{ totalPages() }}</span>
+
+      <button type="button" class="pager-btn" [disabled]="!hasNext()" (click)="nextPage()" aria-label="Keyingi sahifa">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+
+      <label class="pager-size">
+        Sahifada
+        <select [ngModel]="pageSize()" (ngModelChange)="onPageSizeChange($event)">
+          <option [ngValue]="12">12</option>
+          <option [ngValue]="24">24</option>
+          <option [ngValue]="48">48</option>
+        </select>
+      </label>
+    </nav>
+  }
+</div>
+
+@if (showModal()) {
+  <app-product-form-modal
+    [product]="editingProduct()"
+    (save)="onSaveProduct($event)"
+    (cancel)="closeModal()"
+  ></app-product-form-modal>
+}

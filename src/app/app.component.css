@@ -1,39 +1,51 @@
+/* Boshqa sahifalar ham ishlatadigan o'lchamlar:
+   --app-header-height  yuqori panel egallagan balandlik (Telegram ichida faqat safe-area)
+   --bottom-nav-height  pastki menyu balandligi, safe-area'siz (yashirin bo'lsa 0) */
 :host {
   display: block;
   min-height: 100vh;
   min-height: 100dvh;
   width: 100%;
-  background: #eef2f7;
-}
-
-:host-context(body.dark-theme) {
-  background: #060a14;
+  background: var(--bg-main);
 }
 
 .app-shell {
+  --app-shell-width: 480px;
+  --app-header-height: calc(62px + var(--safe-top));
+
   position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
-  max-width: 480px;
+  max-width: var(--app-shell-width);
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0 auto;
-  background: var(--bg-main, #f8fafc);
+  background: var(--bg-main);
   overflow-x: clip;
 }
 
-@media (min-width: 481px) {
-  .app-shell:not(.admin-desktop-shell) {
-    border-left: 1px solid var(--border, #e2e8f0);
-    border-right: 1px solid var(--border, #e2e8f0);
-    box-shadow: 0 0 36px rgba(15, 23, 42, 0.08);
-  }
+.app-shell.customer-shell {
+  --app-shell-width: 100%;
+}
 
-  :host-context(body.dark-theme) .app-shell:not(.admin-desktop-shell) {
-    border-left-color: #1e293b;
-    border-right-color: #1e293b;
-    box-shadow: 0 0 40px rgba(0, 0, 0, 0.45);
+.app-shell.desktop-header {
+  --app-header-height: 68px;
+}
+
+.app-shell.tg-shell {
+  --app-header-height: var(--safe-top);
+}
+
+.app-shell.no-bottom-nav {
+  --bottom-nav-height: 0px;
+}
+
+@media (min-width: 481px) {
+  .app-shell:not(.admin-desktop-shell):not(.customer-shell) {
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
   }
 }
 
@@ -42,20 +54,28 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-bottom: var(--safe-bottom);
 }
 
 .main-content.with-bottom-nav {
-  padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(var(--bottom-nav-height) + var(--safe-bottom) + 10px);
 }
 
 .main-content.tg-main {
   min-height: var(--tg-viewport-height, 100dvh);
 }
 
+/* Header to'liq kenglikda, sahifa mazmuni esa o'rtada */
+.customer-shell .main-content {
+  max-width: 1280px;
+  margin-inline: auto;
+}
+
 /* Admin rollar kompyuterda keng desktop ko'rinishida ishlaydi */
 @media (min-width: 769px) {
   .app-shell.admin-desktop-shell {
+    --app-shell-width: 100%;
+    --bottom-nav-height: 0px;
     max-width: none;
     width: 100%;
     border: none;

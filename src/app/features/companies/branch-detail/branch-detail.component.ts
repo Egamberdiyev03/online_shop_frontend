@@ -10,7 +10,7 @@ import { CompanyBranch, UpdateCompanyBranchDto } from '../../../core/models/comp
 import { Product } from '../../../core/models/product.model';
 import { Customer } from '../../../core/models/customer.model';
 import { Category } from '../../../core/models/category.model';
-import { Order, OrderStatus } from '../../../core/models/order.model';
+import { Order, OrderStatus, countsAsRevenue } from '../../../core/models/order.model';
 import { Comment } from '../../../core/models/comment.model';
 import { CategoryService } from '../../../core/services/category.service';
 import { OrderService } from '../../../core/services/order.service';
@@ -2096,7 +2096,7 @@ export class BranchDetailComponent implements OnInit {
       const day = new Date();
       day.setDate(day.getDate() - daysAgo);
       const value = this.branchOrders
-        .filter(o => o.createdAt && new Date(o.createdAt).toDateString() === day.toDateString())
+        .filter(o => countsAsRevenue(o) && o.createdAt && new Date(o.createdAt).toDateString() === day.toDateString())
         .reduce((sum, o) => sum + (o.totalPrice || 0), 0);
       return { label: dayNames[day.getDay()], value, formattedValue: `${value.toLocaleString()} so'm` };
     });
@@ -2329,7 +2329,7 @@ export class BranchDetailComponent implements OnInit {
       next: (orders) => {
         this.branchOrders = orders || [];
         this.branchOrdersCount = this.branchOrders.length;
-        this.branchRevenue = this.branchOrders.reduce((sum, o) => sum + (o.totalPrice || 0), 0);
+        this.branchRevenue = this.branchOrders.filter(countsAsRevenue).reduce((sum, o) => sum + (o.totalPrice || 0), 0);
       },
       error: () => {
         this.branchOrders = [];

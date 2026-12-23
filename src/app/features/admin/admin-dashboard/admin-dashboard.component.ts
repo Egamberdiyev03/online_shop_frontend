@@ -6,7 +6,7 @@ import { ProductService } from '../../../core/services/product.service';
 import { OrderService } from '../../../core/services/order.service';
 import { CompanyService } from '../../../core/services/company.service';
 import { AuthStateService } from '../../../core/services/auth-state.service';
-import { Order, OrderStatus, parseOrderStatus } from '../../../core/models/order.model';
+import { Order, OrderStatus, countsAsRevenue, parseOrderStatus } from '../../../core/models/order.model';
 import { Product } from '../../../core/models/product.model';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
 import { StatCardComponent } from '../../../shared/components/dashboard/stat-card/stat-card.component';
@@ -965,7 +965,7 @@ export class AdminDashboardComponent implements OnInit {
         this.cacheProducts(list);
         this.totalProducts = list.length;
         this.extractLowStockProducts(list);
-        if (this.allOrders.length > 0) this.calculateTopProducts(this.allOrders);
+        if (this.allOrders.length > 0) this.calculateTopProducts(this.allOrders.filter(countsAsRevenue));
       },
       error: () => (this.lowStockState = 'error')
     });
@@ -996,7 +996,7 @@ export class AdminDashboardComponent implements OnInit {
             this.cacheProducts(companyProducts);
             this.totalProducts = companyProducts.length;
             this.extractLowStockProducts(companyProducts);
-            if (this.allOrders.length > 0) this.calculateTopProducts(this.allOrders);
+            if (this.allOrders.length > 0) this.calculateTopProducts(this.allOrders.filter(countsAsRevenue));
           },
           error: () => (this.lowStockState = 'error')
         });
@@ -1032,7 +1032,7 @@ export class AdminDashboardComponent implements OnInit {
         this.cacheProducts(list);
         this.totalProducts = list.length;
         this.extractLowStockProducts(list);
-        if (this.allOrders.length > 0) this.calculateTopProducts(this.allOrders);
+        if (this.allOrders.length > 0) this.calculateTopProducts(this.allOrders.filter(countsAsRevenue));
       },
       error: () => (this.lowStockState = 'error')
     });
@@ -1068,7 +1068,8 @@ export class AdminDashboardComponent implements OnInit {
   private processOrders(orders: Order[]): void {
     this.allOrders = orders;
     this.totalOrders = orders.length;
-    this.totalRevenue = orders.reduce((sum, order) => sum + (order.totalPrice || 0), 0);
+    const revenueOrders = orders.filter(countsAsRevenue);
+    this.totalRevenue = revenueOrders.reduce((sum, order) => sum + (order.totalPrice || 0), 0);
 
     // Recent orders
     this.recentOrders = [...orders]
@@ -1079,10 +1080,10 @@ export class AdminDashboardComponent implements OnInit {
     this.calculateDonutSlices(orders);
 
     // Calculate 7-day and 30-day Revenue Trends
-    this.calculateRevenueTrends(orders);
+    this.calculateRevenueTrends(revenueOrders);
 
     // Calculate Top Selling Products
-    this.calculateTopProducts(orders);
+    this.calculateTopProducts(revenueOrders);
   }
 
   private calculateDonutSlices(orders: Order[]): void {

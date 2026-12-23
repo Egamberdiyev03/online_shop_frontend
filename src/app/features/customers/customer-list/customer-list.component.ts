@@ -6,7 +6,6 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { Customer, CreateCustomerDto, UpdateCustomerDto } from '../../../core/models/customer.model';
 import { CustomerService } from '../../../core/services/customer.service';
 import { AuthStateService } from '../../../core/services/auth-state.service';
-import { CartService } from '../../../core/services/cart.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
@@ -26,34 +25,13 @@ import { getVisiblePages } from '../../../core/utils/pagination.utils';
     <div class="container">
       <div class="page-header">
         <div>
-          <h1 class="page-title">Mijozlar Boshqaruvi va Profil</h1>
-          <p class="page-subtitle">Ro'yxatdan o'tgan barcha mijozlar profillari va faol sessiyani boshqarish</p>
+          <h1 class="page-title">Mijozlar Boshqaruvi</h1>
+          <p class="page-subtitle">Ro'yxatdan o'tgan barcha mijozlar profillarini boshqarish</p>
         </div>
 
         <button class="btn btn-primary" (click)="openCreateModal()">
           <span>➕</span> Yangi Mijoz Qo'shish
         </button>
-      </div>
-
-      <!-- Active Customer Highlight Card -->
-      <div class="active-customer-banner card">
-        <div class="banner-left">
-          <div class="avatar-lg">
-            {{ (activeCustomer?.name || 'M').charAt(0).toUpperCase() }}
-          </div>
-          <div>
-            <div class="active-tag">Hozirgi Faol Sessiya</div>
-            <h2 class="active-name">{{ activeCustomer?.name || ('Mijoz #' + authState.currentCustomerId()) }}</h2>
-            <div class="active-details">
-              <span>📧 {{ activeCustomer?.email || "Email kiritilmagan" }}</span>
-              <span>📞 {{ activeCustomer?.phoneNumber || "Telefon kiritilmagan" }}</span>
-              <span>📍 {{ activeCustomer?.address || "Manzil ko'rsatilmagan" }}</span>
-            </div>
-          </div>
-        </div>
-        <div class="banner-right">
-          <span class="info-note">Savat va Buyurtmalar ushbu mijoz IDsi bilan bog'lanadi.</span>
-        </div>
       </div>
 
       <!-- Filters Toolbar -->
@@ -103,7 +81,6 @@ import { getVisiblePages } from '../../../core/utils/pagination.utils';
         <div 
           class="customer-card card" 
           *ngFor="let c of customers"
-          [class.is-active-card]="c.id === authState.currentCustomerId()"
         >
           <div class="card-head">
             <div class="c-avatar">{{ c.name.charAt(0).toUpperCase() }}</div>
@@ -111,9 +88,6 @@ import { getVisiblePages } from '../../../core/utils/pagination.utils';
               <h3 class="c-name">{{ c.name }}</h3>
               <span class="c-id">ID: #{{ c.id }}</span>
             </div>
-            <span class="active-badge" *ngIf="c.id === authState.currentCustomerId()">
-              Faol
-            </span>
           </div>
 
           <div class="c-info-list">
@@ -136,14 +110,6 @@ import { getVisiblePages } from '../../../core/utils/pagination.utils';
           </div>
 
           <div class="card-bottom">
-            <button 
-              class="btn btn-secondary btn-sm switch-btn"
-              [disabled]="c.id === authState.currentCustomerId()"
-              (click)="setActiveCustomer(c)"
-            >
-              {{ c.id === authState.currentCustomerId() ? '✔ Hozirgi tanlangan' : '👉 Faol qilish' }}
-            </button>
-
             <div class="admin-btns" *ngIf="authState.isAdminMode()">
               <button class="btn btn-secondary btn-sm" (click)="openEditModal(c)" title="Tahrirlash">✏</button>
               <button class="btn btn-danger btn-sm" (click)="deleteCustomer(c)" title="O'chirish">🗑</button>
@@ -261,60 +227,6 @@ import { getVisiblePages } from '../../../core/utils/pagination.utils';
       font-size: 0.875rem;
       margin-top: 0.25rem;
     }
-    .active-customer-banner {
-      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
-      color: #ffffff;
-      padding: 1.75rem 2rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1.5rem;
-      margin-bottom: 2rem;
-      flex-wrap: wrap;
-    }
-    .banner-left {
-      display: flex;
-      align-items: center;
-      gap: 1.25rem;
-    }
-    .avatar-lg {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.2);
-      border: 2px solid rgba(255, 255, 255, 0.4);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2rem;
-      font-weight: 800;
-    }
-    .active-tag {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #93c5fd;
-      font-weight: 700;
-    }
-    .active-name {
-      font-size: 1.375rem;
-      font-weight: 800;
-      margin: 0.125rem 0 0.375rem;
-    }
-    .active-details {
-      display: flex;
-      gap: 1rem;
-      font-size: 0.8125rem;
-      color: #dbeafe;
-      flex-wrap: wrap;
-    }
-    .info-note {
-      font-size: 0.8125rem;
-      color: #bfdbfe;
-      background: rgba(0, 0, 0, 0.15);
-      padding: 0.5rem 0.875rem;
-      border-radius: var(--radius-sm);
-    }
     .customers-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -326,10 +238,6 @@ import { getVisiblePages } from '../../../core/utils/pagination.utils';
       flex-direction: column;
       border-radius: var(--radius-lg);
       transition: var(--transition);
-    }
-    .customer-card.is-active-card {
-      border: 2px solid var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
     .card-head {
       display: flex;
@@ -361,14 +269,6 @@ import { getVisiblePages } from '../../../core/utils/pagination.utils';
       font-size: 0.75rem;
       color: var(--text-light);
     }
-    .active-badge {
-      background: var(--success-bg);
-      color: var(--success);
-      padding: 0.25rem 0.625rem;
-      font-size: 0.75rem;
-      font-weight: 700;
-      border-radius: var(--radius-full);
-    }
     .c-info-list {
       display: flex;
       flex-direction: column;
@@ -396,10 +296,6 @@ import { getVisiblePages } from '../../../core/utils/pagination.utils';
       margin-top: auto;
       padding-top: 1rem;
       border-top: 1px solid var(--border);
-    }
-    .switch-btn {
-      flex: 1;
-      margin-right: 0.5rem;
     }
     .admin-btns {
       display: flex;
@@ -546,13 +442,11 @@ import { getVisiblePages } from '../../../core/utils/pagination.utils';
 export class CustomerListComponent implements OnInit, OnDestroy {
   private customerService = inject(CustomerService);
   public authState = inject(AuthStateService);
-  private cartService = inject(CartService);
   private notification = inject(NotificationService);
   private fb = inject(FormBuilder);
 
   customers: Customer[] = [];
   isLoading = true;
-  private cachedActiveCustomer: Customer | null = null;
 
   searchTerm = '';
   selectedRole = '';
@@ -574,15 +468,6 @@ export class CustomerListComponent implements OnInit, OnDestroy {
 
   get modalTitle(): string {
     return this.editingCustomer ? "Mijoz Ma'lumotlarini Tahrirlash" : "Yangi Mijoz Qo'shish";
-  }
-
-  get activeCustomer(): Customer | null {
-    const id = this.authState.currentCustomerId();
-    return (
-      this.customers.find(c => c.id === id) ||
-      (this.cachedActiveCustomer?.id === id ? this.cachedActiveCustomer : null) ||
-      this.authState.currentCustomer()
-    );
   }
 
   get hasActiveFilters(): boolean {
@@ -624,7 +509,6 @@ export class CustomerListComponent implements OnInit, OnDestroy {
         this.loadCustomers();
       })
     );
-    this.loadActiveCustomerIfNeeded();
     this.loadCustomers();
   }
 
@@ -639,20 +523,6 @@ export class CustomerListComponent implements OnInit, OnDestroy {
       phoneNumber: ['', Validators.required],
       address: ['', Validators.required],
       location: ['']
-    });
-  }
-
-  private loadActiveCustomerIfNeeded(): void {
-    const activeId = this.authState.currentCustomerId();
-    if (!activeId || this.authState.currentCustomer()?.id === activeId) return;
-    this.customerService.getById(activeId).subscribe({
-      next: (cust) => {
-        if (cust) {
-          this.cachedActiveCustomer = cust;
-          this.authState.setCustomer(cust);
-        }
-      },
-      error: () => {}
     });
   }
 
@@ -713,11 +583,6 @@ export class CustomerListComponent implements OnInit, OnDestroy {
         this.hasPreviousPage = res.hasPreviousPage ?? this.currentPage > 1;
         this.hasNextPage = res.hasNextPage ?? this.currentPage < this.totalPages;
         this.isLoading = false;
-        const current = this.customers.find(c => c.id === this.authState.currentCustomerId());
-        if (current) {
-          this.cachedActiveCustomer = current;
-          this.authState.setCustomer(current);
-        }
       },
       error: () => {
         this.isLoading = false;
@@ -759,13 +624,6 @@ export class CustomerListComponent implements OnInit, OnDestroy {
     this.pageSize = Number(newSize) || 12;
     this.currentPage = 1;
     this.loadCustomers();
-  }
-
-  setActiveCustomer(customer: Customer): void {
-    this.authState.setCustomer(customer);
-    this.notification.success(`Faol mijoz "${customer.name}" (#${customer.id}) ga o'zgartirildi.`);
-    // Refresh cart for newly activated customer
-    this.cartService.getByCustomerId(customer.id).subscribe({ error: () => {} });
   }
 
   openCreateModal(): void {

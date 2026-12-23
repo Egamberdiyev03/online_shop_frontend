@@ -29,6 +29,12 @@ export function parseOrderStatus(status: any): OrderStatus {
   return OrderStatus.Pending;
 }
 
+/** Tushumga kiradimi: bekor qilingan va yetkazib bo'lmagan buyurtmalar hisobga olinmaydi */
+export function countsAsRevenue(order: { status: any }): boolean {
+  const status = parseOrderStatus(order.status);
+  return status !== OrderStatus.Cancelled && status !== OrderStatus.DeliveryFailed;
+}
+
 export const OrderStatusLabels: Record<any, { label: string; color: string; bg: string }> = {
   [OrderStatus.Pending]: { label: 'Kutilmoqda', color: '#b45309', bg: '#fef3c7' },
   [OrderStatus.Confirmed]: { label: 'Tasdiqlangan', color: '#1d4ed8', bg: '#dbeafe' },

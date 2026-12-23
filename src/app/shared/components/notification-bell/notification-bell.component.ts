@@ -150,8 +150,8 @@ interface PanelPositionStyle {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 40px;
-      height: 40px;
+      width: var(--touch-target);
+      height: var(--touch-target);
       border-radius: var(--radius-md, 8px);
       border: 1px solid var(--border, #e2e8f0);
       background: var(--bg-card, #ffffff);
@@ -163,7 +163,7 @@ interface PanelPositionStyle {
 
     .bell-btn:hover {
       background: var(--bg-subtle, #f1f5f9);
-      border-color: #cbd5e1;
+      border-color: var(--border-strong);
       transform: translateY(-1px);
     }
 

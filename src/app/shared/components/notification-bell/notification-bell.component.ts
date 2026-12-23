@@ -15,9 +15,10 @@ import { RouterModule } from '@angular/router';
 import { UserNotificationService } from '../../../core/services/user-notification.service';
 import {
   NotificationDto,
-  getNotificationIcon,
   formatNotificationTime
 } from '../../../core/models/notification.model';
+import { LineIconComponent } from '../../icons/line-icon.component';
+import { NotificationIconComponent } from '../../icons/notification-icon.component';
 
 interface PanelPositionStyle {
   top: number | null;
@@ -30,7 +31,7 @@ interface PanelPositionStyle {
 @Component({
   selector: 'app-notification-bell',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, LineIconComponent, NotificationIconComponent],
   template: `
     <div class="notification-container">
       <!-- Qo'ng'iroqcha tugmasi -->
@@ -44,7 +45,7 @@ interface PanelPositionStyle {
         [attr.aria-label]="unreadCount() > 0 ? 'Bildirishnomalar (' + unreadCount() + ' ta o‘qilmagan)' : 'Bildirishnomalar'"
         title="Bildirishnomalar"
       >
-        <span class="bell-icon">🔔</span>
+        <app-line-icon class="bell-icon" name="bell" [size]="22" />
         <span *ngIf="unreadCount() > 0" class="badge">
           {{ unreadCount() > 99 ? '99+' : unreadCount() }}
         </span>
@@ -105,9 +106,7 @@ interface PanelPositionStyle {
             [class.unread]="!item.isRead"
             (click)="onItemClick(item)"
           >
-            <div class="item-icon-wrapper" [attr.data-priority]="item.priority">
-              <span class="item-icon">{{ getItemIcon(item.type) }}</span>
-            </div>
+            <app-notification-icon [type]="item.type" />
 
             <div class="item-content">
               <div class="item-header-row">
@@ -382,18 +381,6 @@ interface PanelPositionStyle {
       background: rgba(79, 70, 229, 0.08);
     }
 
-    .item-icon-wrapper {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: var(--bg-subtle, #f1f5f9);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      font-size: 1.1rem;
-    }
-
     .item-content {
       flex: 1;
       min-width: 0;
@@ -524,11 +511,6 @@ interface PanelPositionStyle {
     :host-context(.dark-theme) .notification-item.unread {
       background: rgba(99, 102, 241, 0.1);
     }
-    :host-context(body.dark-theme) .item-icon-wrapper,
-    :host-context(.dark-theme) .item-icon-wrapper {
-      background: var(--bg-subtle);
-    }
-
     @media (max-width: 640px) {
       .panel-header {
         padding: 0.75rem;
@@ -727,10 +709,6 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
   onItemClick(item: NotificationDto): void {
     this.closeDropdown();
     this.userNotificationService.handleNotificationClick(item);
-  }
-
-  getItemIcon(type: any): string {
-    return getNotificationIcon(type);
   }
 
   formatTime(dateStr: string): string {

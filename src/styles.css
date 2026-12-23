@@ -2167,3 +2167,28 @@ body.telegram-mini-app {
     scroll-behavior: auto !important;
   }
 }
+
+/* Ekranda ko'rinmaydi, ekran o'quvchi o'qiydi */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Telefonda sahifa nomi yuqori panelda turadi: sarlavha takrorlanmaydi, lekin ekran o'quvchi uchun qoladi.
+   Telegram ichida yuqori panel yo'q, shuning uchun u yerda ko'rinadi. */
+@media (max-width: 768px) {
+  body:not(.telegram-mini-app) .title-in-topbar {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

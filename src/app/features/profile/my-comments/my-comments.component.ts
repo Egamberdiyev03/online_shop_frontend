@@ -4,18 +4,19 @@ import { RouterModule, Router } from '@angular/router';
 import { CommentService } from '../../../core/services/comment.service';
 import { TelegramService } from '../../../core/services/telegram.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { LineIconComponent } from '../../../shared/icons/line-icon.component';
 import { Comment } from '../../../core/models/comment.model';
 
 @Component({
   selector: 'app-my-comments',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, LineIconComponent],
   template: `
     <div class="comments-page">
       <!-- Header -->
       <header class="page-header">
-        <h1 class="page-title">Sharhlarim</h1>
-        <span class="comments-count" *ngIf="totalCount > 0">{{ totalCount }} ta</span>
+        <h1 class="page-title title-in-topbar">Sharhlarim</h1>
+        <span class="comments-count" *ngIf="totalCount > 0">{{ totalCount }} ta sharh</span>
       </header>
 
       <!-- Loading Skeleton -->
@@ -72,27 +73,24 @@ import { Comment } from '../../../core/models/comment.model';
           <!-- Content -->
           <p class="comment-content">{{ comment.content }}</p>
 
-          <!-- Product Link -->
-          <a [routerLink]="['/products', comment.productId]" class="product-link" (click)="onProductClick($event)">
+          <!-- Mahsulot havolasi va o'chirish -->
+          <div class="comment-footer">
+            <a [routerLink]="['/products', comment.productId]" class="product-link" (click)="onProductClick($event)">
             <span class="product-label">{{ comment.productName || ('Mahsulot #' + comment.productId) }}</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="9 18 15 12 9 6"/>
             </svg>
           </a>
 
-          <!-- Delete Button -->
           <button
+            type="button"
             class="delete-btn"
             (click)="deleteComment(comment)"
             aria-label="Sharhni o'chirish"
           >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="3 6 5 6 21 6"/>
-              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-              <line x1="10" y1="11" x2="10" y2="17"/>
-              <line x1="14" y1="11" x2="14" y2="17"/>
-            </svg>
+            <app-line-icon name="trash" />
           </button>
+          </div>
         </div>
 
         <!-- Load More Button -->
@@ -118,11 +116,10 @@ import { Comment } from '../../../core/models/comment.model';
   `,
   styles: [`
     .comments-page {
-      min-height: 100vh;
-      min-height: 100dvh;
       background: var(--bg-main, #f8fafc);
+      max-width: 760px;
+      margin: 0 auto;
       padding: 16px;
-      padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
     }
 
     /* Header */
@@ -144,9 +141,6 @@ import { Comment } from '../../../core/models/comment.model';
       font-size: 14px;
       font-weight: 500;
       color: var(--text-muted, #64748b);
-      background: var(--bg-subtle, #f1f5f9);
-      padding: 6px 12px;
-      border-radius: 20px;
     }
 
     /* Skeleton */
@@ -249,8 +243,15 @@ import { Comment } from '../../../core/models/comment.model';
       background: var(--bg-card, #ffffff);
       border: 1px solid var(--border, #e2e8f0);
       border-radius: 16px;
-      padding: 16px;
-      position: relative;
+      padding: 16px 16px 8px;
+    }
+
+    .comment-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-right: -10px;
     }
 
     .comment-header {
@@ -264,8 +265,8 @@ import { Comment } from '../../../core/models/comment.model';
       display: flex;
       align-items: center;
       gap: 4px;
-      background: #fef3c7;
-      color: #b45309;
+      background: var(--warning-bg);
+      color: var(--warning-text);
       padding: 4px 10px;
       border-radius: 8px;
       font-size: 14px;
@@ -281,14 +282,15 @@ import { Comment } from '../../../core/models/comment.model';
       font-size: 15px;
       color: var(--text-main, #0f172a);
       line-height: 1.6;
-      margin: 0 0 12px;
+      margin: 0 0 4px;
     }
 
     .product-link {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      color: var(--primary, #4f46e5);
+      color: var(--primary-text);
+      min-height: 44px;
       font-size: 14px;
       font-weight: 500;
       text-decoration: none;
@@ -300,9 +302,7 @@ import { Comment } from '../../../core/models/comment.model';
     }
 
     .delete-btn {
-      position: absolute;
-      top: 12px;
-      right: 12px;
+      flex-shrink: 0;
       width: 44px;
       height: 44px;
       display: flex;
@@ -376,12 +376,6 @@ import { Comment } from '../../../core/models/comment.model';
       color: var(--text-main, #f8fafc);
     }
 
-    :host-context(body.dark-theme) .comments-count,
-    :host-context(.dark-theme) .comments-count {
-      background: var(--bg-subtle, #1e293b);
-      color: var(--text-muted, #94a3b8);
-    }
-
     :host-context(body.dark-theme) .comment-card,
     :host-context(.dark-theme) .comment-card {
       background: var(--bg-card, #151e32);
@@ -391,12 +385,6 @@ import { Comment } from '../../../core/models/comment.model';
     :host-context(body.dark-theme) .comment-content,
     :host-context(.dark-theme) .comment-content {
       color: var(--text-main, #f8fafc);
-    }
-
-    :host-context(body.dark-theme) .rating-badge,
-    :host-context(.dark-theme) .rating-badge {
-      background: #451a03;
-      color: #fcd34d;
     }
 
     :host-context(body.dark-theme) .skeleton-card,

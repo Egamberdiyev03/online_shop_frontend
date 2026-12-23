@@ -9,52 +9,21 @@ import { MapService, MapLocation } from '../../../core/services/map.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { AuthStateService } from '../../../core/services/auth-state.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { LineIconComponent } from '../../../shared/icons/line-icon.component';
 import { CompanyBranch } from '../../../core/models/company-branch.model';
 
 @Component({
   selector: 'app-branches-map',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule],
+  imports: [CommonModule, RouterModule, FormsModule, LineIconComponent],
   template: `
     <div class="map-page-wrapper">
-      <!-- 1. Top Compact Header Bar -->
-      <header class="map-topbar">
-        <div class="topbar-info">
-          <div class="title-with-icon">
-            <span class="topbar-icon">🗺️</span>
-            <h1 class="topbar-title">Filiallar Xaritasi</h1>
-          </div>
-          <p class="topbar-desc">Filiallarimiz joylashuvi, aloqa maʼlumotlari va xarita yoʻnalishlari</p>
-        </div>
-
-        <div class="topbar-actions">
-          <button
-            type="button"
-            class="topbar-btn"
-            (click)="locateUser()"
-            [disabled]="isLocating"
-            title="Mening joylashuvim"
-          >
-            <span class="btn-icon">{{ isLocating ? '⏳' : '📍' }}</span>
-            <span class="btn-label">{{ isLocating ? 'Aniqlanmoqda...' : 'Mening joyim' }}</span>
-          </button>
-          <button
-            type="button"
-            class="topbar-btn"
-            (click)="fitAllBranches()"
-            title="Barcha filiallarni koʻrish"
-            *ngIf="branchesWithCoords.length > 0"
-          >
-            <span class="btn-icon">🔍</span>
-            <span class="btn-label">Barchasini koʻrish</span>
-          </button>
-        </div>
-      </header>
+      <h1 class="sr-only">Filiallar xaritasi</h1>
 
       <!-- 2. Warning Banner for Missing Coordinates -->
       <div class="coords-warning-banner" *ngIf="noCoordsWarning">
         <div class="banner-inner">
-          <span class="banner-icon">⚠️</span>
+          <app-line-icon class="banner-icon" name="alert" />
           <span class="banner-text">{{ noCoordsWarning }}</span>
           <button type="button" class="banner-close-btn" (click)="closeCoordsWarning()" title="Yopish">&times;</button>
         </div>
@@ -63,7 +32,7 @@ import { CompanyBranch } from '../../../core/models/company-branch.model';
       <!-- 2.1 Closest Branch Alert Banner -->
       <div class="closest-branch-banner" *ngIf="closestBranchInfo">
         <div class="banner-inner">
-          <span class="banner-icon">🎯</span>
+          <app-line-icon class="banner-icon" name="pin" />
           <span class="banner-text">
             Eng yaqin filial: <strong>{{ closestBranchInfo.name }}</strong> ({{ closestBranchInfo.distance }} km)
           </span>
@@ -105,6 +74,30 @@ import { CompanyBranch } from '../../../core/models/company-branch.model';
         <section class="map-viewport-section">
           <div id="branches-map" class="leaflet-map-canvas"></div>
 
+          <div class="map-tools">
+            <button
+              type="button"
+              class="map-tool"
+              (click)="locateUser()"
+              [disabled]="isLocating"
+              [class.busy]="isLocating"
+              [attr.aria-label]="isLocating ? 'Joylashuv aniqlanmoqda' : 'Mening joyim'"
+              title="Mening joyim"
+            >
+              <app-line-icon name="locate" [size]="22" />
+            </button>
+            <button
+              type="button"
+              class="map-tool"
+              (click)="fitAllBranches()"
+              aria-label="Barcha filiallarni koʻrish"
+              title="Barcha filiallarni koʻrish"
+              *ngIf="branchesWithCoords.length > 0"
+            >
+              <app-line-icon name="expand" [size]="22" />
+            </button>
+          </div>
+
           <!-- Empty Coordinates Overlay -->
           <div class="no-coords-overlay" *ngIf="branches.length > 0 && branchesWithCoords.length === 0">
             <div class="no-coords-box">
@@ -122,13 +115,13 @@ import { CompanyBranch } from '../../../core/models/company-branch.model';
             <div class="sidebar-meta-line">
               <h2 class="sidebar-title">Filiallar</h2>
               <span class="counter-badge" [class.has-coords]="branchesWithCoords.length > 0">
-                🗺️ {{ branchesWithCoords.length }}/{{ branches.length }} xaritada
+                {{ branchesWithCoords.length }}/{{ branches.length }} xaritada
               </span>
             </div>
 
             <!-- Search Field -->
             <div class="search-input-wrapper">
-              <span class="search-lens-icon">🔍</span>
+              <app-line-icon class="search-lens-icon" name="search" />
               <input
                 type="text"
                 [(ngModel)]="searchQuery"
@@ -161,7 +154,7 @@ import { CompanyBranch } from '../../../core/models/company-branch.model';
             >
               <div class="card-top-row">
                 <div class="card-pin-box" [class.no-pin]="!hasCoords(branch)">
-                  {{ hasCoords(branch) ? '📍' : '🏬' }}
+                  <app-line-icon [name]="hasCoords(branch) ? 'pin' : 'store'" [size]="20" />
                 </div>
 
                 <div class="card-title-block">
@@ -185,11 +178,11 @@ import { CompanyBranch } from '../../../core/models/company-branch.model';
 
               <div class="card-bottom-row">
                 <span class="card-phone" *ngIf="branch.phoneNumber">
-                  📞 {{ branch.phoneNumber }}
+                  {{ branch.phoneNumber }}
                 </span>
 
                 <span class="card-distance" *ngIf="branch.distance">
-                  🧭 {{ branch.distance }} km
+                  {{ branch.distance }} km
                 </span>
 
                 <span class="card-no-coords-tag" *ngIf="!hasCoords(branch)">
@@ -279,77 +272,35 @@ import { CompanyBranch } from '../../../core/models/company-branch.model';
       overflow: hidden;
     }
 
-    /* Top Compact Header Bar */
-    .map-topbar {
-      background: #ffffff;
-      border-bottom: 1px solid #e2e8f0;
-      padding: 0.75rem 1.75rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1.25rem;
-      flex-wrap: wrap;
-      z-index: 20;
-      flex-shrink: 0;
-    }
-
-    .topbar-info {
+    /* Xarita ustidagi tugmalar */
+    .map-tools {
+      position: absolute;
+      top: var(--space-3);
+      right: var(--space-3);
+      z-index: 450; /* leaflet qatlamlaridan yuqori, bo'sh holat oynasidan past */
       display: flex;
       flex-direction: column;
-      gap: 0.2rem;
+      gap: var(--space-2);
     }
 
-    .title-with-icon {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
+    .map-tool {
+      display: grid;
+      place-items: center;
+      width: var(--touch-target);
+      height: var(--touch-target);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      color: var(--text-main);
+      box-shadow: var(--shadow-md);
     }
 
-    .topbar-icon {
-      font-size: 1.4rem;
-      line-height: 1;
+    .map-tool:active {
+      background: var(--bg-subtle);
     }
 
-    .topbar-title {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: #0f172a;
-      margin: 0;
-      letter-spacing: -0.02em;
-    }
-
-    .topbar-desc {
-      font-size: 0.825rem;
-      color: #64748b;
-      margin: 0;
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-    }
-
-    .topbar-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      background: #f1f5f9;
-      color: #334155;
-      border: 1px solid #cbd5e1;
-      border-radius: 9px;
-      padding: 0.5rem 0.95rem;
-      font-size: 0.825rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      min-height: 40px;
-    }
-
-    .topbar-btn:hover {
-      background: #e2e8f0;
-      color: #0f172a;
-      border-color: #94a3b8;
+    .map-tool.busy app-line-icon {
+      animation: pulse 1s infinite;
     }
 
     /* Warning Banner */
@@ -969,6 +920,11 @@ import { CompanyBranch } from '../../../core/models/company-branch.model';
        4. MOBILE RESPONSIVENESS (<= 768px)
        ======================================================== */
     @media (max-width: 768px) {
+      .closest-branch-banner,
+      .coords-warning-banner {
+        padding: 0.5rem 1rem;
+      }
+
       :host {
         height: auto;
         overflow: visible;
@@ -1009,18 +965,6 @@ import { CompanyBranch } from '../../../core/models/company-branch.model';
         min-height: 0;
         max-height: calc(45dvh - 120px);
         overflow-y: auto;
-      }
-
-      .topbar-actions {
-        width: 100%;
-        display: flex;
-        gap: 0.5rem;
-      }
-
-      .topbar-btn {
-        flex: 1;
-        justify-content: center;
-        min-height: 44px; /* Touch target minimum */
       }
 
       .card-details-arrow-btn {
@@ -1076,36 +1020,6 @@ import { CompanyBranch } from '../../../core/models/company-branch.model';
     :host-context(body.dark-theme) .map-page-wrapper,
     :host-context(.dark-theme) .map-page-wrapper {
       background-color: var(--bg-input);
-    }
-
-    :host-context(body.dark-theme) .map-topbar,
-    :host-context(.dark-theme) .map-topbar {
-      background: var(--bg-card);
-      border-bottom-color: var(--border);
-    }
-
-    :host-context(body.dark-theme) .topbar-title,
-    :host-context(.dark-theme) .topbar-title {
-      color: var(--text-main);
-    }
-
-    :host-context(body.dark-theme) .topbar-desc,
-    :host-context(.dark-theme) .topbar-desc {
-      color: var(--text-muted);
-    }
-
-    :host-context(body.dark-theme) .topbar-btn,
-    :host-context(.dark-theme) .topbar-btn {
-      background: var(--bg-chrome);
-      color: var(--text-muted);
-      border-color: var(--border-strong);
-    }
-
-    :host-context(body.dark-theme) .topbar-btn:hover,
-    :host-context(.dark-theme) .topbar-btn:hover {
-      background: var(--bg-subtle);
-      color: var(--text-main);
-      border-color: #475569;
     }
 
     /* Warning banner in dark mode */

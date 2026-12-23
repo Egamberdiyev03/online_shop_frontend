@@ -84,7 +84,7 @@ export interface SelectedLocation {
   `,
   styles: [`
     .location-picker {
-      background: #ffffff;
+      background: var(--bg-card);
       border-radius: 16px;
       padding: 1.5rem;
       max-width: 600px;
@@ -98,13 +98,13 @@ export interface SelectedLocation {
     .picker-title {
       font-size: 1.25rem;
       font-weight: 700;
-      color: #0f172a;
+      color: var(--text-main);
       margin: 0 0 0.25rem;
     }
 
     .picker-subtitle {
       font-size: 0.875rem;
-      color: #64748b;
+      color: var(--text-muted);
       margin: 0;
     }
 
@@ -128,9 +128,11 @@ export interface SelectedLocation {
     }
 
     .address-input {
+      color: var(--text-main);
+      background: var(--bg-input);
       width: 100%;
       padding: 0.75rem 1rem 0.75rem 2.5rem;
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--border-strong);
       border-radius: 10px;
       font-size: 0.95rem;
       transition: border-color 0.2s, box-shadow 0.2s;
@@ -138,16 +140,16 @@ export interface SelectedLocation {
 
     .address-input:focus {
       outline: none;
-      border-color: #4f46e5;
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
     }
 
     .my-location-btn {
       width: 48px;
       height: 48px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--border-strong);
       border-radius: 10px;
-      background: #f8fafc;
+      background: var(--bg-subtle);
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -157,8 +159,8 @@ export interface SelectedLocation {
     }
 
     .my-location-btn:hover:not(:disabled) {
-      background: #eef2ff;
-      border-color: #4f46e5;
+      background: var(--primary-light);
+      border-color: var(--primary);
     }
 
     .my-location-btn:disabled {
@@ -169,8 +171,8 @@ export interface SelectedLocation {
     .locating-spinner {
       width: 20px;
       height: 20px;
-      border: 2px solid #e2e8f0;
-      border-top-color: #4f46e5;
+      border: 2px solid var(--border);
+      border-top-color: var(--primary);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
     }
@@ -211,8 +213,8 @@ export interface SelectedLocation {
       align-items: center;
       gap: 0.75rem;
       padding: 0.75rem 1rem;
-      background: #ecfdf5;
-      border: 1px solid #a7f3d0;
+      background: var(--success-bg);
+      border: 1px solid transparent;
       border-radius: 10px;
       margin-bottom: 1.25rem;
     }
@@ -229,13 +231,13 @@ export interface SelectedLocation {
 
     .info-label {
       font-size: 0.75rem;
-      color: #059669;
+      color: var(--success-text);
       font-weight: 600;
     }
 
     .info-coords {
       font-size: 0.8rem;
-      color: #064e3b;
+      color: var(--text-main);
       font-family: monospace;
     }
 
@@ -256,25 +258,25 @@ export interface SelectedLocation {
     }
 
     .btn-secondary {
-      background: #f1f5f9;
-      color: #475569;
+      background: var(--bg-subtle);
+      color: var(--text-main);
     }
 
     .btn-secondary:hover {
-      background: #e2e8f0;
+      background: var(--border);
     }
 
     .btn-primary {
-      background: #4f46e5;
+      background: var(--primary);
       color: #ffffff;
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: #4338ca;
+      background: var(--primary-hover);
     }
 
     .btn-primary:disabled {
-      background: #c7d2fe;
+      opacity: 0.5;
       cursor: not-allowed;
     }
   `]

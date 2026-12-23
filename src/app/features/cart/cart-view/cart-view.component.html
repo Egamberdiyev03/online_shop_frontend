@@ -1,0 +1,188 @@
+<div class="cart-body">
+<div class="cart-page">
+  <h1>Savat</h1>
+
+  <app-empty-state
+    *ngIf="!authState.canUseCart()"
+    icon="🛡️"
+    title="Boshqaruvchi uchun savat mavjud emas"
+    [description]="'Siz tizimga ' + (authState.userRole() || 'Admin') + ' sifatida kirgansiz. Savat va buyurtma berish faqat mijozlar uchun.'"
+    actionText="Mahsulotlar katalogiga qaytish"
+    (actionClick)="goToProducts()"
+  ></app-empty-state>
+
+  <ng-container *ngIf="authState.canUseCart()">
+    <app-cart-skeleton *ngIf="isLoading"></app-cart-skeleton>
+
+    <app-error-state
+      *ngIf="!isLoading && loadFailed"
+      title="Savat yuklanmadi"
+      description="Mahsulotlaringiz joyida. Internet aloqasini tekshirib, qayta urinib ko'ring."
+      (retry)="loadCart()"
+    ></app-error-state>
+
+    <app-empty-state
+      *ngIf="!isLoading && !loadFailed && enrichedItems.length === 0"
+      icon="🛒"
+      title="Savatingiz bo'sh"
+      description="Yoqqan mahsulotlaringizni savatga qo'shing, ular shu yerda ko'rinadi."
+      actionText="Mahsulotlarni ko'rish"
+      (actionClick)="goToProducts()"
+    ></app-empty-state>
+
+    <div *ngIf="!isLoading && !loadFailed && enrichedItems.length > 0" class="layout">
+      <div class="main">
+        <div class="notice danger" *ngIf="hasUnknownPrice" role="alert">
+          <span>Ayrim mahsulotlar narxi yuklanmadi, shuning uchun jami summa to'liq emas.</span>
+          <button type="button" (click)="loadCart()">Yangilash</button>
+        </div>
+
+        <section class="panel items" aria-label="Savatdagi mahsulotlar">
+          <app-cart-item
+            *ngFor="let item of enrichedItems; trackBy: trackByProductId"
+            [item]="item"
+            [stock]="getAvailableStock(item)"
+            [maxReached]="isMaxQuantityReached(item)"
+            [exceeded]="isStockExceeded(item)"
+            [updating]="updatingProductId === item.productId"
+            [removing]="removingProductId === item.productId"
+            (quantityChange)="updateQuantity(item, $event)"
+            (remove)="removeItem(item)"
+          ></app-cart-item>
+        </section>
+
+        <section class="panel checkout" aria-label="Buyurtmani rasmiylashtirish">
+          <app-checkout-method-picker [(mode)]="checkoutMode"></app-checkout-method-picker>
+
+          <!-- Naqd pul: yetkazib berish manzili -->
+          <div class="block" *ngIf="checkoutMode === 'cash_delivery'">
+            <h2>Yetkazib berish manzili</h2>
+            <button type="button" class="address" [class.empty]="!deliveryLocation" (click)="openLocationPicker()">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z" />
+                <circle cx="12" cy="9.5" r="2.5" />
+              </svg>
+              <span class="address-text">{{ deliveryLocation?.address || 'Xaritadan manzilni tanlang' }}</span>
+              <span class="address-action">{{ deliveryLocation ? "O'zgartirish" : 'Tanlash' }}</span>
+            </button>
+            <div class="notice danger" *ngIf="deliveryLocation && deliveryFeeError" role="alert">
+              <span>{{ deliveryFeeError }}</span>
+              <button type="button" (click)="retryDeliveryFee()">Qayta urinish</button>
+            </div>
+            <p class="hint">Pulni buyurtma yetkazilganda kuryerga naqd berasiz.</p>
+          </div>
+
+          <!-- Karta: karta raqami va chek -->
+          <div class="block" *ngIf="checkoutMode === 'card'">
+            <app-card-payment
+              [file]="selectedReceiptFile"
+              [preview]="selectedReceiptPreview"
+              (copyCard)="copyCardNumber($event)"
+              (fileSelected)="onReceiptFileSelected($event)"
+              (removeFile)="removeReceiptFile($event)"
+            ></app-card-payment>
+          </div>
+
+          <!-- Karta yoki olib ketish: filial manzili -->
+          <div class="block" *ngIf="checkoutMode === 'card' || checkoutMode === 'pickup'">
+            <h2>Filial manzili</h2>
+            <app-pickup-branches [branches]="cartBranches" (openMap)="openBranchOnMap($event)"></app-pickup-branches>
+            <p class="hint" *ngIf="checkoutMode === 'pickup'">Buyurtmani shu filialdan olib ketasiz, to'lov ham filialda.</p>
+          </div>
+
+          <div class="block">
+            <label class="note-label" for="checkout-note">Izoh <span>(ixtiyoriy)</span></label>
+            <input
+              id="checkout-note"
+              type="text"
+              class="form-control"
+              autocomplete="off"
+              [(ngModel)]="paymentNote"
+              [placeholder]="checkoutMode === 'cash_delivery' ? 'Masalan: 2-podyezd, 3-qavat' : checkoutMode === 'card' ? 'Masalan: karta egasi ismi' : 'Masalan: soat 18:00 da boraman'"
+            />
+          </div>
+        </section>
+      </div>
+
+      <aside class="side">
+        <section class="panel summary" aria-label="Buyurtma xulosasi">
+          <h2>Buyurtma xulosasi</h2>
+          <dl>
+            <div>
+              <dt>Mahsulotlar ({{ totalItemsCount }} ta)</dt>
+              <dd>{{ totalPrice | number:'1.0-0' }} so'm</dd>
+            </div>
+            <div>
+              <dt>
+                Yetkazib berish
+                <small *ngIf="checkoutMode === 'cash_delivery' && deliveryFeeResult?.isAvailable">{{ deliveryFeeResult!.distanceKm | number:'1.1-1' }} km</small>
+              </dt>
+              <dd [ngSwitch]="deliveryState">
+                <span *ngSwitchCase="'free'" class="free">Bepul</span>
+                <span *ngSwitchCase="'paid'">{{ deliveryFeeResult!.deliveryFee | number:'1.0-0' }} so'm</span>
+                <span *ngSwitchCase="'calculating'" class="muted">Hisoblanmoqda...</span>
+                <span *ngSwitchCase="'error'" class="bad">Hisoblanmadi</span>
+                <span *ngSwitchDefault class="muted">Manzilga qarab</span>
+              </dd>
+            </div>
+            <div class="grand">
+              <dt>Umumiy summa</dt>
+              <dd>{{ displayGrandTotal | number:'1.0-0' }} so'm</dd>
+            </div>
+          </dl>
+        </section>
+
+        <app-order-bar
+          #orderBar
+          [total]="displayGrandTotal"
+          [caption]="orderBarCaption"
+          [label]="orderAction.label"
+          [busy]="orderAction.busy"
+          (action)="runOrderAction()"
+        ></app-order-bar>
+      </aside>
+    </div>
+  </ng-container>
+</div>
+</div>
+
+  <app-order-success
+    *ngIf="showSuccessModal"
+    [mode]="createdCheckoutMode"
+    (closed)="closeSuccessModal()"
+    (viewOrders)="goToOrders()"
+    (continueShopping)="goToProducts()"
+  ></app-order-success>
+
+  <!-- Manzil tanlash -->
+  <div class="modal-overlay" *ngIf="showLocationPicker" (click)="closeLocationPicker()" (keydown.escape)="closeLocationPicker()">
+    <div class="modal-content location-modal" role="dialog" aria-modal="true" aria-label="Yetkazib berish manzilini tanlash" (click)="$event.stopPropagation()">
+      <app-location-picker
+        [initialLocation]="deliveryLocation ? { latitude: deliveryLocation.latitude, longitude: deliveryLocation.longitude } : undefined"
+        [initialAddress]="deliveryLocation?.address"
+        (locationSelected)="onLocationSelected($event)"
+        (cancelled)="closeLocationPicker()"
+      ></app-location-picker>
+    </div>
+  </div>
+
+  <!-- Filial xaritasi (faqat ko'rish uchun) -->
+  <div class="modal-overlay" *ngIf="showBranchMapModal" (click)="closeBranchMapModal()" (keydown.escape)="closeBranchMapModal()">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="branch-map-title" (click)="$event.stopPropagation()">
+      <div class="map-head">
+        <h2 id="branch-map-title">{{ viewingBranch?.name }}</h2>
+        <p>{{ viewingBranch?.address }}</p>
+      </div>
+      <div class="map" [id]="branchMapId"></div>
+      <div class="map-actions">
+        <button type="button" class="btn btn-secondary" (click)="closeBranchMapModal()">Yopish</button>
+        <a
+          *ngIf="viewingBranch?.latitude && viewingBranch?.longitude"
+          [href]="getDirectionsUrl(viewingBranch!)"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-primary"
+        >Yo'nalish olish</a>
+      </div>
+    </div>
+  </div>

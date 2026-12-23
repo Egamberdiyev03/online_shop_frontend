@@ -1535,12 +1535,12 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
        ======================================================== */
     :host-context(body.dark-theme) .branch-header-bar,
     :host-context(.dark-theme) .branch-header-bar {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .branch-title,
     :host-context(.dark-theme) .branch-title {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .branch-avatar,
     :host-context(.dark-theme) .branch-avatar {
@@ -1549,37 +1549,37 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
     }
     :host-context(body.dark-theme) .branch-id-badge,
     :host-context(.dark-theme) .branch-id-badge {
-      background: #1e293b;
-      color: #94a3b8;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .info-chip,
     :host-context(.dark-theme) .info-chip {
-      background: #0f172a;
-      border-color: #22304d;
-      color: #cbd5e1;
+      background: var(--bg-chrome);
+      border-color: var(--border);
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .loc-btn,
     :host-context(.dark-theme) .loc-btn {
-      background: #1e1b4b;
-      border-color: #3730a3;
-      color: #a5b4fc;
+      background: var(--primary-light);
+      border-color: var(--primary-light);
+      color: var(--primary-text);
     }
     :host-context(body.dark-theme) .route-btn,
     :host-context(.dark-theme) .route-btn {
       background: #064e3b;
       border-color: #047857;
-      color: #6ee7b7;
+      color: var(--success-text);
     }
 
     /* KPI Dark Theme */
     :host-context(body.dark-theme) .kpi-card,
     :host-context(.dark-theme) .kpi-card {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .kpi-card:hover,
     :host-context(.dark-theme) .kpi-card:hover {
-      border-color: #334155;
+      border-color: var(--border-strong);
     }
     :host-context(body.dark-theme) .kpi-card.active-card,
     :host-context(.dark-theme) .kpi-card.active-card {
@@ -1588,16 +1588,16 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
     }
     :host-context(body.dark-theme) .kpi-num,
     :host-context(.dark-theme) .kpi-num {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .kpi-label,
     :host-context(.dark-theme) .kpi-label {
-      color: #94a3b8;
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .kpi-blue,
     :host-context(.dark-theme) .kpi-blue {
-      background: #1e1b4b;
-      border-color: #3730a3;
+      background: var(--primary-light);
+      border-color: var(--primary-light);
     }
     :host-context(body.dark-theme) .kpi-purple,
     :host-context(.dark-theme) .kpi-purple {
@@ -1618,45 +1618,45 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
     /* Location Dark Theme */
     :host-context(body.dark-theme) .coords-info-bar,
     :host-context(.dark-theme) .coords-info-bar {
-      background: #0f172a;
-      border-color: #22304d;
+      background: var(--bg-chrome);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .coord-label,
     :host-context(.dark-theme) .coord-label {
-      color: #94a3b8;
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .coord-val,
     :host-context(.dark-theme) .coord-val {
-      color: #f8fafc;
+      color: var(--text-main);
     }
 
     :host-context(body.dark-theme) .back-link,
     :host-context(.dark-theme) .back-link {
-      color: #a5b4fc;
+      color: var(--primary-text);
     }
     :host-context(body.dark-theme) .custom-tabs,
     :host-context(.dark-theme) .custom-tabs {
-      background: #0f172a;
-      border: 1px solid #22304d;
+      background: var(--bg-chrome);
+      border: 1px solid var(--border);
     }
     :host-context(body.dark-theme) .tab-btn,
     :host-context(.dark-theme) .tab-btn {
-      color: #94a3b8;
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .tab-btn:hover,
     :host-context(.dark-theme) .tab-btn:hover {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .tab-btn.active,
     :host-context(.dark-theme) .tab-btn.active {
-      background: #1e293b;
-      color: #818cf8;
+      background: var(--bg-subtle);
+      color: var(--primary-text);
       box-shadow: none;
     }
     :host-context(body.dark-theme) .tab-badge,
     :host-context(.dark-theme) .tab-badge {
-      background: #1e293b;
-      color: #94a3b8;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .tab-btn.active .tab-badge,
     :host-context(.dark-theme) .tab-btn.active .tab-badge {
@@ -1665,45 +1665,45 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
     }
     :host-context(body.dark-theme) .tab-content,
     :host-context(.dark-theme) .tab-content {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .tab-section-title,
     :host-context(.dark-theme) .tab-section-title {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .tab-section-subtitle,
     :host-context(.dark-theme) .tab-section-subtitle {
-      color: #94a3b8;
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .table-search-box,
     :host-context(.dark-theme) .table-search-box {
-      background: #0b0f19;
-      border-color: #334155;
+      background: var(--bg-input);
+      border-color: var(--border-strong);
     }
     :host-context(body.dark-theme) .search-input,
     :host-context(.dark-theme) .search-input {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .custom-table th,
     :host-context(.dark-theme) .custom-table th {
-      border-bottom-color: #22304d;
-      color: #94a3b8;
+      border-bottom-color: var(--border);
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .custom-table td,
     :host-context(.dark-theme) .custom-table td {
-      border-bottom-color: #1e293b;
-      color: #cbd5e1;
+      border-bottom-color: var(--border);
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .custom-table tr:hover td,
     :host-context(.dark-theme) .custom-table tr:hover td {
-      background-color: #1e293b;
+      background-color: var(--bg-subtle);
     }
     :host-context(body.dark-theme) .fw-bold,
     :host-context(body.dark-theme) .prod-name-text,
     :host-context(.dark-theme) .fw-bold,
     :host-context(.dark-theme) .prod-name-text {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .price-cell,
     :host-context(.dark-theme) .price-cell {
@@ -1711,111 +1711,111 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
     }
     :host-context(body.dark-theme) .modal-content,
     :host-context(.dark-theme) .modal-content {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .modal-title,
     :host-context(.dark-theme) .modal-title {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .modal-header,
     :host-context(body.dark-theme) .modal-footer,
     :host-context(.dark-theme) .modal-header,
     :host-context(.dark-theme) .modal-footer {
-      background: #0f172a;
-      border-color: #22304d;
+      background: var(--bg-chrome);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .form-label,
     :host-context(.dark-theme) .form-label {
-      color: #e2e8f0;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .form-control,
     :host-context(.dark-theme) .form-control {
-      background: #0b0f19;
-      border-color: #334155;
-      color: #f8fafc;
+      background: var(--bg-input);
+      border-color: var(--border-strong);
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .assign-branch-name,
     :host-context(.dark-theme) .assign-branch-name {
-      background: #1e1b4b;
-      border-color: #3730a3;
+      background: var(--primary-light);
+      border-color: var(--primary-light);
       color: #c7d2fe;
     }
     :host-context(body.dark-theme) .empty-tab-state h4,
     :host-context(.dark-theme) .empty-tab-state h4 {
-      color: #f8fafc;
+      color: var(--text-main);
     }
 
     /* Stock Health Dark Theme */
     :host-context(body.dark-theme) .stock-health-widget,
     :host-context(.dark-theme) .stock-health-widget {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .health-title,
     :host-context(.dark-theme) .health-title {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .health-desc,
     :host-context(.dark-theme) .health-desc {
-      color: #94a3b8;
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .health-bar-track,
     :host-context(.dark-theme) .health-bar-track {
-      background: #0b0f19;
+      background: var(--bg-input);
     }
     :host-context(body.dark-theme) .health-filter-chip,
     :host-context(.dark-theme) .health-filter-chip {
-      background: #1e293b;
-      border-color: #334155;
-      color: #cbd5e1;
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .health-filter-chip:hover,
     :host-context(.dark-theme) .health-filter-chip:hover {
-      background: #334155;
+      background: var(--border-strong);
       border-color: #475569;
     }
     :host-context(body.dark-theme) .health-filter-chip.active,
     :host-context(.dark-theme) .health-filter-chip.active {
       background: #6366f1;
-      border-color: #6366f1;
+      border-color: var(--primary-text);
       color: #ffffff;
     }
 
     /* Location Info Cards Dark Theme */
     :host-context(body.dark-theme) .info-stat-box,
     :host-context(.dark-theme) .info-stat-box {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .box-title,
     :host-context(.dark-theme) .box-title {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .info-row,
     :host-context(.dark-theme) .info-row {
-      border-bottom-color: #22304d;
+      border-bottom-color: var(--border);
     }
     :host-context(body.dark-theme) .info-row-lbl,
     :host-context(.dark-theme) .info-row-lbl {
-      color: #94a3b8;
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .info-row-val,
     :host-context(.dark-theme) .info-row-val {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .mini-stat-item,
     :host-context(.dark-theme) .mini-stat-item {
-      background: #0b0f19;
-      border-color: #22304d;
+      background: var(--bg-input);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .m-val,
     :host-context(.dark-theme) .m-val {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .m-lbl,
     :host-context(.dark-theme) .m-lbl {
-      color: #94a3b8;
+      color: var(--text-muted);
     }
 
     .branch-comments-list {
@@ -1869,16 +1869,16 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
     }
     :host-context(body.dark-theme) .branch-comment-card,
     :host-context(.dark-theme) .branch-comment-card {
-      background: #0f172a;
-      border-color: #22304d;
+      background: var(--bg-chrome);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .branch-comment-body,
     :host-context(.dark-theme) .branch-comment-body {
-      color: #e2e8f0;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .comment-product-link,
     :host-context(.dark-theme) .comment-product-link {
-      color: #a5b4fc;
+      color: var(--primary-text);
     }
   `]
 })

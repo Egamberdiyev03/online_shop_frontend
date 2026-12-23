@@ -1410,9 +1410,9 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
     :host-context(.dark-theme) .forgot-modal {
 
-      background: #151e32;
+      background: var(--bg-card);
 
-      border-color: #22304d;
+      border-color: var(--border);
 
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
 
@@ -1422,9 +1422,9 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
     :host-context(.dark-theme) .modal-header {
 
-      background: #0f172a;
+      background: var(--bg-chrome);
 
-      border-bottom-color: #22304d;
+      border-bottom-color: var(--border);
 
     }
 
@@ -1432,7 +1432,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
     :host-context(.dark-theme) .modal-title {
 
-      color: #f8fafc;
+      color: var(--text-main);
 
     }
 
@@ -1440,7 +1440,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
     :host-context(.dark-theme) .modal-desc {
 
-      color: #94a3b8;
+      color: var(--text-muted);
 
     }
 
@@ -1448,7 +1448,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
     :host-context(.dark-theme) .modal-actions {
 
-      border-top-color: #22304d;
+      border-top-color: var(--border);
 
     }
 
@@ -1456,11 +1456,11 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
     :host-context(.dark-theme) .email-sent-badge {
 
-      background: #1e1b4b;
+      background: var(--primary-light);
 
-      border-color: #3730a3;
+      border-color: var(--primary-light);
 
-      color: #cbd5e1;
+      color: var(--text-muted);
 
     }
 
@@ -1468,7 +1468,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
     :host-context(.dark-theme) .badge-text strong {
 
-      color: #a5b4fc;
+      color: var(--primary-text);
 
     }
 
@@ -1476,11 +1476,11 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
     :host-context(.dark-theme) .otp-input {
 
-      background-color: #0b0f19;
+      background-color: var(--bg-input);
 
-      border-color: #334155;
+      border-color: var(--border-strong);
 
-      color: #818cf8;
+      color: var(--primary-text);
 
     }
 
@@ -1488,7 +1488,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
     :host-context(.dark-theme) .otp-input:focus {
 
-      background-color: #0b0f19;
+      background-color: var(--bg-input);
 
       border-color: #818cf8;
 
@@ -1498,7 +1498,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
     :host-context(.dark-theme) .forgot-pwd-btn {
 
-      color: #818cf8;
+      color: var(--primary-text);
 
     }
 
@@ -1506,7 +1506,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
     :host-context(.dark-theme) .forgot-pwd-btn:hover {
 
-      color: #a5b4fc;
+      color: var(--primary-text);
 
     }
 
@@ -1514,7 +1514,7 @@ function passwordMatchValidator(group: AbstractControl): ValidationErrors | null
 
     :host-context(.dark-theme) .success-title {
 
-      color: #f8fafc;
+      color: var(--text-main);
 
     }
 

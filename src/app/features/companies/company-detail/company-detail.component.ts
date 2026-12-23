@@ -836,64 +836,64 @@ import { LocationPickerComponent, SelectedLocation } from '../../../shared/compo
        ======================================================== */
     :host-context(body.dark-theme) .page-title,
     :host-context(.dark-theme) .page-title {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .page-subtitle,
     :host-context(.dark-theme) .page-subtitle {
-      color: #94a3b8;
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .back-link,
     :host-context(.dark-theme) .back-link {
-      color: #a5b4fc;
+      color: var(--primary-text);
     }
     :host-context(body.dark-theme) .company-header-card,
     :host-context(.dark-theme) .company-header-card {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .company-heading,
     :host-context(.dark-theme) .company-heading {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .company-icon-box,
     :host-context(.dark-theme) .company-icon-box {
-      background: #1e1b4b;
-      border-color: #3730a3;
+      background: var(--primary-light);
+      border-color: var(--primary-light);
     }
     :host-context(body.dark-theme) .detail-pill,
     :host-context(.dark-theme) .detail-pill {
-      background: #0f172a;
-      border-color: #22304d;
-      color: #cbd5e1;
+      background: var(--bg-chrome);
+      border-color: var(--border);
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .filial-pill,
     :host-context(.dark-theme) .filial-pill {
       background: #064e3b;
       border-color: #065f46;
-      color: #6ee7b7;
+      color: var(--success-text);
     }
     :host-context(body.dark-theme) .section-title,
     :host-context(.dark-theme) .section-title {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .count-tag,
     :host-context(.dark-theme) .count-tag {
-      background: #1e1b4b;
-      color: #a5b4fc;
+      background: var(--primary-light);
+      color: var(--primary-text);
     }
     :host-context(body.dark-theme) .branch-search-box,
     :host-context(.dark-theme) .branch-search-box {
-      background: #0b0f19;
-      border-color: #334155;
+      background: var(--bg-input);
+      border-color: var(--border-strong);
     }
     :host-context(body.dark-theme) .search-input,
     :host-context(.dark-theme) .search-input {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .branch-card,
     :host-context(.dark-theme) .branch-card {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .branch-card:hover,
     :host-context(.dark-theme) .branch-card:hover {
@@ -901,72 +901,72 @@ import { LocationPickerComponent, SelectedLocation } from '../../../shared/compo
     }
     :host-context(body.dark-theme) .branch-title,
     :host-context(.dark-theme) .branch-title {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .branch-id-badge,
     :host-context(.dark-theme) .branch-id-badge {
-      background: #0b0f19;
-      color: #94a3b8;
+      background: var(--bg-input);
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .b-val,
     :host-context(.dark-theme) .b-val {
-      color: #cbd5e1;
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .full-btn,
     :host-context(.dark-theme) .full-btn {
-      background: #1e1b4b;
-      border-color: #3730a3;
-      color: #a5b4fc;
+      background: var(--primary-light);
+      border-color: var(--primary-light);
+      color: var(--primary-text);
     }
     :host-context(body.dark-theme) .full-btn:hover,
     :host-context(.dark-theme) .full-btn:hover {
-      background: #4f46e5;
+      background: var(--primary);
       color: #ffffff;
     }
     :host-context(body.dark-theme) .branch-actions,
     :host-context(.dark-theme) .branch-actions {
-      border-top-color: #1e293b;
+      border-top-color: var(--border);
     }
     :host-context(body.dark-theme) .modal-content,
     :host-context(.dark-theme) .modal-content {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .modal-title,
     :host-context(.dark-theme) .modal-title {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .modal-header,
     :host-context(body.dark-theme) .modal-footer,
     :host-context(.dark-theme) .modal-header,
     :host-context(.dark-theme) .modal-footer {
-      background: #0f172a;
-      border-color: #22304d;
+      background: var(--bg-chrome);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .form-label,
     :host-context(.dark-theme) .form-label {
-      color: #e2e8f0;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .form-control,
     :host-context(.dark-theme) .form-control {
-      background: #0b0f19;
-      border-color: #334155;
-      color: #f8fafc;
+      background: var(--bg-input);
+      border-color: var(--border-strong);
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .assign-branch-name,
     :host-context(.dark-theme) .assign-branch-name {
-      background: #1e1b4b;
-      border-color: #3730a3;
+      background: var(--primary-light);
+      border-color: var(--primary-light);
       color: #c7d2fe;
     }
     :host-context(body.dark-theme) .empty-branches-card,
     :host-context(.dark-theme) .empty-branches-card {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .empty-title,
     :host-context(.dark-theme) .empty-title {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .location-field-box,
     :host-context(.dark-theme) .location-field-box {
@@ -975,7 +975,7 @@ import { LocationPickerComponent, SelectedLocation } from '../../../shared/compo
     }
     :host-context(body.dark-theme) .loc-text,
     :host-context(.dark-theme) .loc-text {
-      color: #6ee7b7;
+      color: var(--success-text);
     }
     :host-context(body.dark-theme) .change-loc-btn,
     :host-context(.dark-theme) .change-loc-btn {
@@ -983,13 +983,13 @@ import { LocationPickerComponent, SelectedLocation } from '../../../shared/compo
     }
     :host-context(body.dark-theme) .btn-outline-primary,
     :host-context(.dark-theme) .btn-outline-primary {
-      background: #1e1b4b;
+      background: var(--primary-light);
       border-color: #4338ca;
-      color: #a5b4fc;
+      color: var(--primary-text);
     }
     :host-context(body.dark-theme) .form-hint,
     :host-context(.dark-theme) .form-hint {
-      color: #64748b;
+      color: var(--text-light);
     }
     :host-context(body.dark-theme) .coords-item,
     :host-context(.dark-theme) .coords-item {
@@ -997,7 +997,7 @@ import { LocationPickerComponent, SelectedLocation } from '../../../shared/compo
     }
     :host-context(body.dark-theme) .coords-val,
     :host-context(.dark-theme) .coords-val {
-      color: #6ee7b7;
+      color: var(--success-text);
     }
   `]
 })

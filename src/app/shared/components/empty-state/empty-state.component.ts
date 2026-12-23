@@ -7,12 +7,13 @@ import { CommonModule } from '@angular/common';
   imports: [CommonModule],
   template: `
     <div class="empty-state">
-      <div class="empty-icon">{{ icon }}</div>
+      <div class="empty-icon" aria-hidden="true">{{ icon }}</div>
       <h3 class="empty-title">{{ title }}</h3>
       <p class="empty-desc" *ngIf="description">{{ description }}</p>
-      <button 
-        *ngIf="actionText" 
-        class="btn btn-primary btn-sm" 
+      <button
+        *ngIf="actionText"
+        type="button"
+        class="btn btn-primary"
         (click)="actionClick.emit()"
       >
         {{ actionText }}
@@ -27,7 +28,7 @@ import { CommonModule } from '@angular/common';
       justify-content: center;
       text-align: center;
       padding: 3.5rem 1.5rem;
-      background: #ffffff;
+      background: var(--bg-card);
       border: 1px dashed var(--border);
       border-radius: var(--radius-lg);
       margin: 1rem 0;
@@ -48,6 +49,9 @@ import { CommonModule } from '@angular/common';
       color: var(--text-muted);
       max-width: 360px;
       margin-bottom: 1.25rem;
+    }
+    .btn {
+      min-height: var(--touch-target);
     }
   `]
 })

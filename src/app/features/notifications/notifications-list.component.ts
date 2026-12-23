@@ -369,34 +369,34 @@ import { NotificationDto, NotificationType, formatNotificationTime, getNotificat
     /* Dark Theme */
     :host-context(body.dark-theme) .page-title,
     :host-context(.dark-theme) .page-title {
-      color: var(--text-main, #f8fafc);
+      color: var(--text-main, var(--text-main));
     }
 
     :host-context(body.dark-theme) .notification-card,
     :host-context(.dark-theme) .notification-card {
-      background: var(--bg-card, #151e32);
+      background: var(--bg-card, var(--bg-card));
       border-color: var(--border, #232B45);
     }
 
     :host-context(body.dark-theme) .notification-card:hover,
     :host-context(.dark-theme) .notification-card:hover {
-      background: var(--bg-subtle, #1e293b);
+      background: var(--bg-subtle, var(--bg-subtle));
     }
 
     :host-context(body.dark-theme) .notification-card.unread,
     :host-context(.dark-theme) .notification-card.unread {
       background: rgba(79, 70, 229, 0.15);
-      border-color: var(--primary, #6366f1);
+      border-color: var(--primary, var(--primary-text));
     }
 
     :host-context(body.dark-theme) .notification-title,
     :host-context(.dark-theme) .notification-title {
-      color: var(--text-main, #f8fafc);
+      color: var(--text-main, var(--text-main));
     }
 
     :host-context(body.dark-theme) .skeleton-card,
     :host-context(.dark-theme) .skeleton-card {
-      background: var(--bg-card, #151e32);
+      background: var(--bg-card, var(--bg-card));
       border-color: var(--border, #232B45);
     }
 
@@ -406,13 +406,13 @@ import { NotificationDto, NotificationType, formatNotificationTime, getNotificat
     :host-context(.dark-theme) .skeleton-title,
     :host-context(.dark-theme) .skeleton-body,
     :host-context(.dark-theme) .skeleton-time {
-      background: linear-gradient(90deg, #1e293b 25%, #151e32 50%, #1e293b 75%);
+      background: linear-gradient(90deg, var(--bg-subtle) 25%, var(--bg-card) 50%, var(--bg-subtle) 75%);
       background-size: 200% 100%;
     }
 
     :host-context(body.dark-theme) .empty-title,
     :host-context(.dark-theme) .empty-title {
-      color: var(--text-main, #f8fafc);
+      color: var(--text-main, var(--text-main));
     }
   `]
 })

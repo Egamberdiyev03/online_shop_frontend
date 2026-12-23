@@ -27,6 +27,7 @@ import { ChoiceTile, ChoiceTilesComponent } from '../components/choice-tiles.com
 import { OrderBarComponent } from '../components/order-bar.component';
 import { OrderSuccessComponent } from '../components/order-success.component';
 import { PickupBranchesComponent } from '../components/pickup-branches.component';
+import { PICKUP_LABEL } from '../../../core/utils/pickup.utils';
 import * as L from 'leaflet';
 
 interface EnrichedCartItem extends CartItem {
@@ -696,7 +697,7 @@ export class CartViewComponent implements OnInit, OnDestroy {
     const userNote = this.paymentNote.trim();
     const parts: string[] = [];
     if (mode === 'pickup') {
-      parts.push('Filialdan borib olish (Pickup)');
+      parts.push(PICKUP_LABEL);
     } else if (mode === 'cash_delivery' && this.deliveryLocation?.address) {
       parts.push(`Manzil: ${this.deliveryLocation.address}`);
     }
@@ -715,7 +716,7 @@ export class CartViewComponent implements OnInit, OnDestroy {
           }
         : mode === 'pickup'
           ? {
-              deliveryAddress: 'Filialdan borib olish (Pickup)',
+              deliveryAddress: PICKUP_LABEL,
               ...(userNote ? { deliveryNotes: userNote } : {})
             }
           : userNote

@@ -11,6 +11,7 @@ import { Payment, PaymentStatus, PaymentStatusLabels, PagedResult, parsePaymentS
 import { Customer } from '../../../core/models/customer.model';
 import { OrderService } from '../../../core/services/order.service';
 import { CompanyService } from '../../../core/services/company.service';
+import { isPaidAtBranch } from '../../../core/utils/pickup.utils';
 import { PaymentService } from '../../../core/services/payment.service';
 import { CustomerService } from '../../../core/services/customer.service';
 import { AuthStateService } from '../../../core/services/auth-state.service';
@@ -1261,8 +1262,14 @@ export class OrdersListComponent implements OnInit, OnDestroy {
     if (!this.isBeforeShipped(order.status)) return false;
     const payment = this.getPayment(order.id);
     // Naqd (Cash) to'lovlarni kuryer yig'adi, admin chek tasdiqlash/rad etish tugmalari yashiriladi
-    if (payment && payment.paymentMethod === 'Cash') return false;
+    // Olib ketishda esa pulni filial xodimi oladi, shuning uchun u tasdiqlay oladi
+    if (payment && payment.paymentMethod === 'Cash' && !this.isPaidAtBranch(order)) return false;
     return true;
+  }
+
+  /** Olib ketish buyurtmasi: to'lov filialda qabul qilinadi */
+  isPaidAtBranch(order: Order | null): boolean {
+    return !!order && isPaidAtBranch(this.getPayment(order.id), order);
   }
 
   getAdminPaymentBtnLabel(order: Order): string {
@@ -1272,7 +1279,7 @@ export class OrdersListComponent implements OnInit, OnDestroy {
     }
     const pStatus = parsePaymentStatus(payment.status);
     if (pStatus === PaymentStatus.Pending) {
-      return '⏳ To‘lovni tekshirish';
+      return this.isPaidAtBranch(order) ? '💵 To‘lovni qabul qilish' : '⏳ To‘lovni tekshirish';
     }
     if (pStatus === PaymentStatus.Completed) {
       return '✅ To‘lov tasdiqlangan';

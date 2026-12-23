@@ -46,7 +46,11 @@
                 {{ getPaymentMethodText(payment.paymentMethod) }}
                 @if (payment.paymentMethod === 'Cash' && payment.status === PaymentStatus.Pending) {
                   <small>
+                    @if (paidAtBranch) {
+                      {{ isAdminView ? 'Mijoz to‘lagach, shu yerda tasdiqlang.' : 'Buyurtmani olib ketayotganda filialda to‘laysiz.' }}
+                    } @else {
                     {{ isAdminView ? 'Buyurtma yetkazilganda kuryer pulni yig‘adi.' : 'Buyurtma yetkazilganda pulni kuryerga topshirasiz.' }}
+                    }
                   </small>
                 }
               </span>
@@ -66,16 +70,18 @@
             </p>
           }
 
-          <!-- Naqd to'lovni kuryer yig'adi, shuning uchun bu yerda tasdiqlanmaydi -->
-          @if (isAdminView && payment.status === PaymentStatus.Pending && payment.paymentMethod !== 'Cash') {
+          <!-- Kuryer yig'adigan naqd pul bu yerda tasdiqlanmaydi; olib ketish to'lovini xodim tasdiqlaydi -->
+          @if (isAdminView && payment.status === PaymentStatus.Pending && (payment.paymentMethod !== 'Cash' || paidAtBranch)) {
             <div class="actions">
-              <button type="button" class="btn btn-secondary reject-btn" [disabled]="isActionSubmitting" (click)="openRejectModal()">
-                <app-line-icon name="close" />
-                Rad etish
-              </button>
+              @if (!paidAtBranch) {
+                <button type="button" class="btn btn-secondary reject-btn" [disabled]="isActionSubmitting" (click)="openRejectModal()">
+                  <app-line-icon name="close" />
+                  Rad etish
+                </button>
+              }
               <button type="button" class="btn btn-primary" [disabled]="isActionSubmitting" (click)="openConfirmModal()">
                 <app-line-icon name="check" />
-                Tasdiqlash
+                {{ paidAtBranch ? 'To‘lov olindi' : 'Tasdiqlash' }}
               </button>
             </div>
           }
@@ -225,7 +231,11 @@
               }
             </li>
 
-            @if (payment.paymentMethod === 'Cash') {
+            @if (paidAtBranch) {
+              <li [class.done]="payment.status === PaymentStatus.Completed">
+                <strong>{{ payment.status === PaymentStatus.Completed ? 'Filialda to‘landi' : 'Filialda to‘lov kutilmoqda' }}</strong>
+              </li>
+            } @else if (payment.paymentMethod === 'Cash') {
               <li [class.done]="payment.status === PaymentStatus.Completed">
                 <strong>{{ payment.status === PaymentStatus.Completed ? 'Naqd pul kuryerga topshirildi' : 'Kuryerga naqd to‘lov kutilmoqda' }}</strong>
               </li>
@@ -237,7 +247,7 @@
 
             <li [class.done]="payment.status === PaymentStatus.Completed" [class.failed]="payment.status === PaymentStatus.Failed">
               <strong>
-                {{ payment.status === PaymentStatus.Completed ? 'To‘lov tasdiqlandi' : (payment.status === PaymentStatus.Failed ? 'To‘lov rad etildi' : (payment.paymentMethod === 'Cash' ? 'Kuryer / mudir tasdig‘i kutilmoqda' : 'Moderatsiya kutilmoqda')) }}
+                {{ payment.status === PaymentStatus.Completed ? 'To‘lov tasdiqlandi' : (payment.status === PaymentStatus.Failed ? 'To‘lov rad etildi' : (paidAtBranch ? 'Filial xodimi tasdig‘i kutilmoqda' : payment.paymentMethod === 'Cash' ? 'Kuryer / mudir tasdig‘i kutilmoqda' : 'Moderatsiya kutilmoqda')) }}
               </strong>
               @if (isValidDate(payment.confirmedAt)) {
                 <small>{{ payment.confirmedAt | date:'dd.MM.yyyy HH:mm' }}</small>

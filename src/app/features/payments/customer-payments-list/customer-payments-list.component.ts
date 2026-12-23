@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
+import { isPaidAtBranch } from '../../../core/utils/pickup.utils';
 import { PaymentService } from '../../../core/services/payment.service';
 import { AuthStateService } from '../../../core/services/auth-state.service';
 import { PaymentListItem, PaymentStatus, PaymentFilter, isValidDisplayDate } from '../../../core/models/payment.model';
@@ -155,7 +156,7 @@ import { PaymentStatusBadgeComponent } from '../../../shared/components/payment-
               <div class="meta-line">
                 <span class="meta-label">💳 To‘lov usuli:</span>
                 <span class="meta-val">
-                  {{ p.paymentMethod === 'Cash' ? '💵 Naqd (pulni kuryerga topshirasiz)' : '💳 Karta orqali o‘tkazma' }}
+                  {{ isPaidAtBranch(p) ? '🏬 Filialda (naqd yoki karta)' : p.paymentMethod === 'Cash' ? '💵 Naqd (pulni kuryerga topshirasiz)' : '💳 Karta orqali o‘tkazma' }}
                 </span>
               </div>
 
@@ -566,6 +567,7 @@ export class CustomerPaymentsListComponent implements OnInit {
   public PaymentStatus = PaymentStatus;
   public Math = Math;
   isValidDate = isValidDisplayDate;
+  isPaidAtBranch = isPaidAtBranch;
 
   allPayments: PaymentListItem[] = [];
   filteredPayments: PaymentListItem[] = [];

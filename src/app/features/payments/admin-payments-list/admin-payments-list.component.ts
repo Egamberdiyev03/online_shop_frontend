@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Router, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { Subject, Subscription, debounceTime, distinctUntilChanged } from 'rxjs';
+import { isPaidAtBranch } from '../../../core/utils/pickup.utils';
 import { PaymentService } from '../../../core/services/payment.service';
 import { CompanyService } from '../../../core/services/company.service';
 import { AuthStateService } from '../../../core/services/auth-state.service';
@@ -326,15 +327,15 @@ import { PaymentStatusBadgeComponent } from '../../../shared/components/payment-
                       👁️ Ko‘rish
                     </button>
 
-                    <!-- Tezkor Tasdiqlash (faqat CardTransfer Pending holatda; Cash uchun yashirin) -->
+                    <!-- Tezkor Tasdiqlash (Pending karta to'lovi yoki filialda to'lanadigan olib ketish) -->
                     <button 
-                      *ngIf="p.status === PaymentStatus.Pending && p.paymentMethod !== 'Cash'"
+                      *ngIf="p.status === PaymentStatus.Pending && (p.paymentMethod !== 'Cash' || isPaidAtBranch(p))"
                       type="button" 
                       class="btn-action confirm" 
                       (click)="openConfirmModal(p)"
                       title="To'lovni tasdiqlash"
                     >
-                      ✓ Tasdiqlash
+                      ✓ {{ isPaidAtBranch(p) ? 'To‘lov olindi' : 'Tasdiqlash' }}
                     </button>
 
                     <!-- Tezkor Rad etish (faqat CardTransfer Pending holatda; Cash uchun yashirin) -->
@@ -1211,6 +1212,7 @@ export class AdminPaymentsListComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
 
   public PaymentStatus = PaymentStatus;
+  isPaidAtBranch = isPaidAtBranch;
   public Math = Math;
 
   // Data

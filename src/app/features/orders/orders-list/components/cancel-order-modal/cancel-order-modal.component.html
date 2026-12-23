@@ -1,0 +1,57 @@
+<div class="modal-overlay" *ngIf="vm.showCancelModal" (click)="vm.closeCancelModal()">
+  <div class="modal-content cancel-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header modal-header-danger">
+      <h3 class="modal-title">⚠️ Buyurtmani bekor qilasizmi?</h3>
+      <button class="modal-close" (click)="vm.closeCancelModal()">&times;</button>
+    </div>
+
+    <div class="modal-body">
+      <p class="cancel-modal-text">
+        Haqiqatan ham <strong>#{{ vm.orderToCancel?.id }}</strong>-raqamli buyurtmani bekor qilishni xohlaysizmi?
+      </p>
+      <div class="cancel-order-summary" *ngIf="vm.orderToCancel">
+        <div class="summary-row">
+          <span>Jami summa:</span>
+          <strong>{{ vm.orderToCancel.grandTotal | number:'1.0-0' }} so'm</strong>
+        </div>
+        <div class="summary-row">
+          <span>Sana:</span>
+          <span>{{ vm.orderToCancel.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
+        </div>
+      </div>
+      <!-- Staff uchun bekor qilish sababi (majburiy) -->
+      <div class="cancel-reason-box" *ngIf="vm.isStaffOrderView()">
+        <label class="form-sub-label" for="staffCancelReasonInput">Bekor qilish sababi (majburiy) *</label>
+        <textarea
+          id="staffCancelReasonInput"
+          class="form-control form-control-sm"
+          [(ngModel)]="vm.cancelReason"
+          rows="2"
+          placeholder="Masalan: Mijoz bilan bog'lanib bo'lmadi, mahsulot tugadi..."
+          [class.is-invalid]="vm.cancelReasonError && !vm.cancelReason.trim()"
+          (input)="vm.cancelReasonError = false"
+        ></textarea>
+        <div class="text-danger error-hint" *ngIf="vm.cancelReasonError && !vm.cancelReason.trim()">
+          Iltimos, bekor qilish sababini kiriting!
+        </div>
+      </div>
+      <p class="cancel-warning-note">
+        ⚠️ Bekor qilingach, ushbu buyurtma qayta tiklanmaydi.
+      </p>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" [disabled]="vm.isCancelling" (click)="vm.closeCancelModal()">
+        Yo'q, qolsin
+      </button>
+      <button 
+        type="button" 
+        class="btn btn-danger" 
+        [disabled]="vm.isCancelling || !!(vm.orderToCancel && vm.actionInProgress.has(vm.orderToCancel.id))"
+        (click)="vm.confirmCancelOrder()"
+      >
+        {{ vm.isCancelling ? 'Bekor qilinmoqda...' : 'Ha, bekor qilinsin' }}
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,66 @@
+<div class="modal-overlay" *ngIf="vm.showCommentModal" (click)="vm.closeCommentModal()">
+  <div class="modal-content comment-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header modal-header-success">
+      <h3 class="modal-title">⭐ Sharh qoldirish</h3>
+      <button class="modal-close" (click)="vm.closeCommentModal()">&times;</button>
+    </div>
+
+    <div class="modal-body" *ngIf="vm.orderForComment">
+      <div class="comment-product-info">
+        <p class="info-label">Buyurtma #{{ vm.orderForComment.id }} mahsulotlari:</p>
+        <div class="product-chips">
+          <span
+            *ngFor="let item of vm.orderForComment.orderItems"
+            class="product-chip"
+            [class.selected]="vm.selectedProductForComment?.productId === item.productId"
+            (click)="vm.selectProductForComment(item)"
+          >
+            {{ item.productName || ('Mahsulot #' + item.productId) }}
+          </span>
+        </div>
+      </div>
+
+      <div class="comment-form" *ngIf="vm.selectedProductForComment">
+        <div class="form-group">
+          <label class="form-label">Bahoyingiz (1-5 yulduz)</label>
+          <div class="star-rating-input">
+            <span
+              *ngFor="let star of [1,2,3,4,5]"
+              class="star-btn"
+              [class.filled]="star <= vm.commentStarRating"
+              (click)="vm.setCommentRating(star)"
+            >★</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Fikringiz</label>
+          <textarea
+            [(ngModel)]="vm.commentContent"
+            class="form-control"
+            rows="3"
+            placeholder="Mahsulot sifati, yetkazib berilishi haqida fikringiz..."
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="no-product-selected" *ngIf="!vm.selectedProductForComment">
+        <p>👆 Sharh qoldirish uchun yuqoridagi mahsulotlardan birini tanlang</p>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="vm.closeCommentModal()">
+        Bekor qilish
+      </button>
+      <button
+        type="button"
+        class="btn btn-success"
+        [disabled]="!vm.selectedProductForComment || !vm.commentContent || vm.commentContent.length < 3 || vm.isSubmittingComment"
+        (click)="vm.submitComment()"
+      >
+        {{ vm.isSubmittingComment ? 'Yuborilmoqda...' : 'Sharhni yuborish' }}
+      </button>
+    </div>
+  </div>
+</div>

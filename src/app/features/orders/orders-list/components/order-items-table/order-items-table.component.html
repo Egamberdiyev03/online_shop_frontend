@@ -1,0 +1,26 @@
+<div class="order-items-wrapper">
+  <table class="items-table" *ngIf="items && items.length > 0">
+    <thead>
+      <tr>
+        <th>Mahsulot ID</th>
+        <th>Nomi</th>
+        <th class="text-center">Miqdori</th>
+        <th class="text-right">Narxi</th>
+        <th class="text-right">Jami</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let item of items">
+        <td>#{{ item.productId }}</td>
+        <td class="item-name">{{ item.productName || ('Mahsulot #' + item.productId) }}</td>
+        <td class="text-center">{{ item.quantity }} dona</td>
+        <td class="text-right">{{ item.unitPrice | number:'1.0-0' }} so'm</td>
+        <td class="text-right fw-bold">{{ (item.unitPrice * item.quantity) | number:'1.0-0' }} so'm</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div *ngIf="!items || items.length === 0" class="no-items-note">
+    OrderItem ma'lumotlari mavjud emas.
+  </div>
+</div>

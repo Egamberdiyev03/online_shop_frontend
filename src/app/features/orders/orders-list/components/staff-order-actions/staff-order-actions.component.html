@@ -1,0 +1,92 @@
+<div class="order-actions">
+  <button
+    *ngIf="order.curier"
+    type="button"
+    class="btn btn-secondary btn-sm curier-info-btn"
+    (click)="vm.openCurierInfoModal(order); $event.stopPropagation()"
+    title="Kuryer ma'lumotlarini ko'rish"
+  >
+    {{ vm.getCurierVehicleIcon(order.curier.vehicleType) }} Kuryer
+  </button>
+
+  <!-- Admin/Branch staff: Kuryer biriktirish / almashtirish / olib tashlash (faqat olinmagan bo'lsa) -->
+  <button
+    *ngIf="vm.canAssignCurier(order)"
+    type="button"
+    class="btn btn-primary btn-sm"
+    [disabled]="vm.actionInProgress.has(order.id)"
+    (click)="vm.openAssignCurierModal(order)"
+  >
+    🛵 Kuryer biriktirish
+  </button>
+  <button
+    *ngIf="vm.canReassignCurier(order)"
+    type="button"
+    class="btn btn-primary btn-sm"
+    [disabled]="vm.actionInProgress.has(order.id)"
+    (click)="vm.openAssignCurierModal(order)"
+  >
+    🔄 Kuryerni almashtirish
+  </button>
+  <button
+    *ngIf="vm.canUnassignCurier(order)"
+    type="button"
+    class="btn btn-secondary btn-sm"
+    [disabled]="vm.actionInProgress.has(order.id)"
+    (click)="vm.unassignCurierFromOrder(order)"
+  >
+    ✖ Kuryerni olib tashlash
+  </button>
+  <button
+    *ngIf="vm.canTrackCurier(order)"
+    type="button"
+    class="btn btn-primary btn-sm"
+    (click)="vm.openTrackCurierModal(order)"
+  >
+    📍 Kuryerni kuzatish
+  </button>
+
+  <!-- View Receipt Button (Chek rasmi bo'lsa barchaga ko'rinadi) -->
+  <button
+    *ngIf="vm.orderPayments.get(order.id)?.chekUrl"
+    type="button"
+    class="btn btn-secondary btn-sm"
+    (click)="vm.openViewReceiptModal(order)"
+    title="Chek rasmini ko'rish"
+  >
+    🧾 Chekni ko‘rish
+  </button>
+
+  <!-- To'lovni ko'rish (Payment details link) -->
+  <a
+    *ngIf="vm.orderPayments.get(order.id) as paymentObj"
+    [routerLink]="(vm.authState.isAdminMode() || vm.authState.isAdminRole()) ? ['/admin/payments', paymentObj.id] : ['/payments', paymentObj.id]"
+    class="btn btn-secondary btn-sm"
+    title="To‘lov tafsiloti va chekni ko‘rish"
+  >
+    🔎 To‘lovni ko‘rish
+  </a>
+
+  <!-- Admin/BranchManager: To'lovni ko'rish/tekshirish (faqat Shipped dan oldin) -->
+  <button
+    *ngIf="vm.canAdminReviewPayment(order)"
+    type="button"
+    class="btn btn-sm"
+    [ngClass]="vm.getAdminPaymentBtnClass(order)"
+    [disabled]="vm.actionInProgress.has(order.id)"
+    (click)="vm.openAdminPaymentModal(order)"
+  >
+    {{ vm.getAdminPaymentBtnLabel(order) }}
+  </button>
+
+  <!-- Bekor qilish (Shipped va undan keyin ko'rsatilmaydi; sabab oynasi bilan) -->
+  <button
+    *ngIf="vm.canStaffCancel(order)"
+    type="button"
+    class="btn btn-danger btn-sm cancel-btn"
+    [disabled]="vm.actionInProgress.has(order.id)"
+    (click)="vm.openCancelModal(order)"
+  >
+    ✕ Bekor qilish
+  </button>
+</div>

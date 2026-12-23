@@ -1,0 +1,129 @@
+:host {
+  display: contents;
+}
+
+.superadmin-override-bar {
+  background: #f8fafc;
+  border-top: 1px dashed #cbd5e1;
+  padding: 0.5rem 1.5rem;
+}
+
+.superadmin-bar-top {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.override-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #475569;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.override-toggle-btn:hover:not(:disabled) {
+  background: #eef2ff;
+  color: #4338ca;
+  border-color: #818cf8;
+}
+
+.override-toggle-btn.active {
+  background: #4f46e5;
+  color: #ffffff;
+  border-color: #4f46e5;
+}
+
+.override-toggle-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.override-chevron {
+  font-size: 0.65rem;
+  opacity: 0.8;
+}
+
+.override-panel {
+  margin-top: 0.65rem;
+  padding: 0.85rem 1rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.override-panel-grid {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 0.85rem;
+  align-items: start;
+}
+
+.override-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.override-field textarea.is-invalid {
+  border-color: #dc2626;
+  background-color: #fffaf0;
+}
+
+.override-panel-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+@media (max-width: 640px) {
+  .override-panel-grid {
+    grid-template-columns: 1fr;
+  }
+  .superadmin-override-bar {
+    padding: 0.5rem 1rem;
+  }
+}
+
+:host-context(.dark-theme) .superadmin-override-bar {
+  background: #0f172a;
+  border-top-color: #334155;
+}
+
+:host-context(.dark-theme) .override-toggle-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+:host-context(.dark-theme) .override-toggle-btn:hover:not(:disabled) {
+  background: #312e81;
+  border-color: #6366f1;
+  color: #e0e7ff;
+}
+
+:host-context(.dark-theme) .override-toggle-btn.active {
+  background: #6366f1;
+  border-color: #6366f1;
+  color: #ffffff;
+}
+
+:host-context(.dark-theme) .override-panel {
+  background: #151e32;
+  border-color: #334155;
+}
+
+:host-context(.dark-theme) .override-field textarea.is-invalid {
+  background-color: #2c1518;
+  border-color: #ef4444;
+}

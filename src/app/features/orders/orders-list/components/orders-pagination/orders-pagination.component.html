@@ -1,0 +1,61 @@
+<div class="pagination-bar">
+  <div class="pagination-info">
+    Jami <strong>{{ totalItems }}</strong> ta buyurtma
+    <span *ngIf="totalPages > 1">(Sahifa <strong>{{ currentPage }}</strong> / <strong>{{ totalPages }}</strong>)</span>
+  </div>
+
+  <div class="pagination-controls" *ngIf="totalPages > 1">
+    <button
+      class="page-btn nav-btn"
+      [disabled]="!hasPreviousPage"
+      (click)="previous.emit()"
+      aria-label="Oldingi sahifa"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+        <path d="M15 18l-6-6 6-6"/>
+      </svg>
+    </button>
+
+    <button
+      *ngIf="visiblePages[0] > 1"
+      class="page-btn"
+      (click)="pageChange.emit(1)"
+    >1</button>
+    <span *ngIf="visiblePages[0] > 2" class="page-dots">...</span>
+
+    <button
+      *ngFor="let p of visiblePages"
+      class="page-btn"
+      [class.active]="p === currentPage"
+      (click)="pageChange.emit(p)"
+    >{{ p }}</button>
+
+    <span *ngIf="visiblePages[visiblePages.length - 1] < totalPages - 1" class="page-dots">...</span>
+    <button
+      *ngIf="visiblePages[visiblePages.length - 1] < totalPages"
+      class="page-btn"
+      (click)="pageChange.emit(totalPages)"
+    >{{ totalPages }}</button>
+
+    <button
+      class="page-btn nav-btn"
+      [disabled]="!hasNextPage"
+      (click)="next.emit()"
+      aria-label="Keyingi sahifa"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
+        <path d="M9 18l6-6-6-6"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="page-size-picker">
+    <span class="size-label">Sahifada:</span>
+    <select [value]="pageSize" (change)="pageSizeChange.emit(+$any($event.target).value)">
+      <option value="5">5</option>
+      <option value="10">10</option>
+      <option value="20">20</option>
+      <option value="50">50</option>
+    </select>
+  </div>
+</div>

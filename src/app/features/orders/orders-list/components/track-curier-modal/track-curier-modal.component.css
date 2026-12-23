@@ -1,0 +1,203 @@
+:host {
+  display: contents;
+}
+
+.track-curier-modal {
+  max-width: 640px;
+  width: 95%;
+}
+
+.track-curier-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-subtle, #f1f5f9);
+  border: 1px solid var(--border, #e2e8f0);
+}
+
+.track-curier-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.track-curier-icon {
+  font-size: 1.5rem;
+}
+
+.track-curier-name {
+  font-weight: 700;
+  color: var(--text-main, #0f172a);
+}
+
+.track-curier-meta {
+  font-size: 0.8rem;
+  color: var(--text-muted, #64748b);
+}
+
+.track-curier-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.track-eta-card {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(79, 70, 229, 0.08);
+  border: 1px solid rgba(79, 70, 229, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.track-eta-top {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.track-eta-main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.track-eta-badge {
+  font-size: 0.92rem;
+  color: var(--text-main, #1e1b4b);
+}
+
+.track-eta-dist {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: #4f46e5;
+}
+
+.track-eta-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted, #64748b);
+}
+
+.track-address-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.82rem;
+  color: var(--text-main, #334155);
+  border-top: 1px dashed rgba(79, 70, 229, 0.22);
+  padding-top: 6px;
+}
+
+.track-notes-text {
+  color: var(--text-muted, #64748b);
+}
+
+.track-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 8px;
+  font-size: 0.78rem;
+  color: var(--text-muted, #475569);
+}
+
+.track-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+
+.dot-branch {
+  background: #4f46e5;
+}
+
+.dot-curier {
+  background: #16a34a;
+}
+
+.dot-delivery {
+  background: #ef4444;
+}
+
+.track-loading-box {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-muted, #64748b);
+}
+
+.track-map-canvas {
+  height: 340px;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--border, #e2e8f0);
+}
+
+.track-warning-box {
+  margin-top: 10px;
+  padding: 12px;
+  text-align: center;
+  border-radius: 10px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.85rem;
+}
+
+.track-info-hint {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--text-muted, #64748b);
+}
+
+.track-footer-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: var(--text-muted, #64748b);
+}
+
+.track-gmaps-link {
+  color: var(--primary, #4f46e5);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+:host-context(body.dark-theme) .track-eta-card,
+:host-context(.dark-theme) .track-eta-card {
+  background: rgba(99, 102, 241, 0.15);
+  border-color: rgba(129, 140, 248, 0.35);
+}
+
+:host-context(body.dark-theme) .track-eta-dist,
+:host-context(.dark-theme) .track-eta-dist,
+:host-context(body.dark-theme) .track-gmaps-link,
+:host-context(.dark-theme) .track-gmaps-link {
+  color: #a5b4fc;
+}
+
+:host-context(body.dark-theme) .track-warning-box,
+:host-context(.dark-theme) .track-warning-box {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fde68a;
+}

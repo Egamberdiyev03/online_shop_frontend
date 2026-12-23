@@ -518,43 +518,43 @@ import { PaymentStatusBadgeComponent } from '../../../shared/components/payment-
     }
 
     /* Dark Mode */
-    :host-context(body.dark-theme) .page-title { color: #f8fafc; }
-    :host-context(body.dark-theme) .page-subtitle { color: #94a3b8; }
+    :host-context(body.dark-theme) .page-title { color: var(--text-main); }
+    :host-context(body.dark-theme) .page-subtitle { color: var(--text-muted); }
     :host-context(body.dark-theme) .chip-btn {
-      background: #151e32;
-      border-color: #22304d;
-      color: #cbd5e1;
+      background: var(--bg-card);
+      border-color: var(--border);
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .chip-btn.active {
-      background: #4f46e5;
+      background: var(--primary);
       color: #ffffff;
       border-color: #4f46e5;
     }
     :host-context(body.dark-theme) .payment-card,
     :host-context(body.dark-theme) .empty-state-card {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .pay-id,
     :host-context(body.dark-theme) .amount-num,
     :host-context(body.dark-theme) .meta-val,
     :host-context(body.dark-theme) .empty-title {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .meta-details-list {
-      border-top-color: #22304d;
+      border-top-color: var(--border);
     }
     :host-context(body.dark-theme) .card-footer {
-      border-top-color: #22304d;
+      border-top-color: var(--border);
     }
     :host-context(body.dark-theme) .order-link-pill a {
-      background: #1e1b4b;
-      color: #a5b4fc;
+      background: var(--primary-light);
+      color: var(--primary-text);
     }
     :host-context(body.dark-theme) .rejection-box {
       background: rgba(239, 68, 68, 0.15);
       border-color: rgba(239, 68, 68, 0.35);
-      color: #fca5a5;
+      color: var(--danger-text);
     }
   `]
 })

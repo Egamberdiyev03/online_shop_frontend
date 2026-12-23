@@ -272,9 +272,15 @@ import { AuthStateService } from '../../../core/services/auth-state.service';
     }
     .toast-close {
       color: var(--text-light);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: var(--touch-target);
+      height: var(--touch-target);
+      margin: -0.625rem -0.75rem -0.625rem 0;
       font-size: 0.875rem;
-      padding: 0.125rem 0.25rem;
-      border-radius: 4px;
+      border-radius: var(--radius-sm);
     }
     .toast-close:hover {
       color: var(--text-main);

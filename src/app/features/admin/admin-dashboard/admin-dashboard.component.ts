@@ -733,96 +733,96 @@ export interface TopProductItem {
     /* Dark Mode */
     :host-context(body.dark-theme) .dash-title,
     :host-context(.dark-theme) .dash-title {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .dash-subtitle,
     :host-context(.dark-theme) .dash-subtitle {
-      color: #94a3b8;
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .header-badge,
     :host-context(.dark-theme) .header-badge {
-      background: #1e1b4b;
-      color: #a5b4fc;
-      border-color: #3730a3;
+      background: var(--primary-light);
+      color: var(--primary-text);
+      border-color: var(--primary-light);
     }
     :host-context(body.dark-theme) .admin-profile-pill,
     :host-context(.dark-theme) .admin-profile-pill {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .avatar-icon,
     :host-context(.dark-theme) .avatar-icon {
-      background: #1e293b;
+      background: var(--bg-subtle);
     }
     :host-context(body.dark-theme) .admin-name,
     :host-context(.dark-theme) .admin-name {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .top-selling-card,
     :host-context(.dark-theme) .top-selling-card {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .top-selling-header,
     :host-context(.dark-theme) .top-selling-header {
-      border-bottom-color: #22304d;
+      border-bottom-color: var(--border);
     }
     :host-context(body.dark-theme) .top-title,
     :host-context(.dark-theme) .top-title {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .top-prod-row,
     :host-context(.dark-theme) .top-prod-row {
-      background: #0f172a;
-      border-color: #22304d;
+      background: var(--bg-chrome);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .prod-title,
     :host-context(.dark-theme) .prod-title {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .recent-orders-card,
     :host-context(.dark-theme) .recent-orders-card {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .orders-title,
     :host-context(.dark-theme) .orders-title {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .dash-table th,
     :host-context(.dark-theme) .dash-table th {
-      border-bottom-color: #22304d;
-      color: #94a3b8;
+      border-bottom-color: var(--border);
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .dash-table td,
     :host-context(.dark-theme) .dash-table td {
-      border-bottom-color: #1e293b;
+      border-bottom-color: var(--border);
     }
     :host-context(body.dark-theme) .order-id-cell,
     :host-context(.dark-theme) .order-id-cell {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .customer-cell,
     :host-context(.dark-theme) .customer-cell {
-      color: #cbd5e1;
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .quick-actions-card,
     :host-context(.dark-theme) .quick-actions-card {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .quick-title,
     :host-context(.dark-theme) .quick-title {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .action-item,
     :host-context(.dark-theme) .action-item {
-      background: #0f172a;
-      border-color: #22304d;
+      background: var(--bg-chrome);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .item-head,
     :host-context(.dark-theme) .item-head {
-      color: #f8fafc;
+      color: var(--text-main);
     }
   `]
 })

@@ -1038,50 +1038,50 @@ import { StatusBadgeComponent } from '../../../shared/components/status-badge/st
     }
 
     /* Dark Mode */
-    :host-context(body.dark-theme) .page-title { color: #f8fafc; }
-    :host-context(body.dark-theme) .creation-date { color: #94a3b8; }
+    :host-context(body.dark-theme) .page-title { color: var(--text-main); }
+    :host-context(body.dark-theme) .creation-date { color: var(--text-muted); }
     :host-context(body.dark-theme) .content-card,
     :host-context(body.dark-theme) .not-found-card {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .card-header {
-      background: #0f172a;
-      border-color: #22304d;
+      background: var(--bg-chrome);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .card-title,
     :host-context(body.dark-theme) .metric-value,
     :host-context(body.dark-theme) .order-meta-item .val,
     :host-context(body.dark-theme) .timeline-title,
     :host-context(body.dark-theme) .p-val {
-      color: #f8fafc;
+      color: var(--text-main);
     }
     :host-context(body.dark-theme) .note-box,
     :host-context(body.dark-theme) .pdf-receipt-wrap,
     :host-context(body.dark-theme) .items-table th,
     :host-context(body.dark-theme) .items-table tfoot td {
-      background: #0b0f19;
-      border-color: #22304d;
+      background: var(--bg-input);
+      border-color: var(--border);
     }
-    :host-context(body.dark-theme) .note-content { color: #cbd5e1; }
+    :host-context(body.dark-theme) .note-content { color: var(--text-muted); }
     :host-context(body.dark-theme) .items-table td {
-      border-color: #1e293b;
-      color: #cbd5e1;
+      border-color: var(--border);
+      color: var(--text-muted);
     }
     :host-context(body.dark-theme) .modal-content {
-      background: #151e32;
-      border-color: #22304d;
+      background: var(--bg-card);
+      border-color: var(--border);
     }
     :host-context(body.dark-theme) .modal-header,
     :host-context(body.dark-theme) .modal-footer {
-      background: #0f172a;
-      border-color: #22304d;
+      background: var(--bg-chrome);
+      border-color: var(--border);
     }
-    :host-context(body.dark-theme) .modal-title { color: #f8fafc; }
-    :host-context(body.dark-theme) .modal-prompt { color: #cbd5e1; }
+    :host-context(body.dark-theme) .modal-title { color: var(--text-main); }
+    :host-context(body.dark-theme) .modal-prompt { color: var(--text-muted); }
     :host-context(body.dark-theme) .summary-box {
-      background: #0b0f19;
-      border-color: #22304d;
+      background: var(--bg-input);
+      border-color: var(--border);
     }
   `]
 })

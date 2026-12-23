@@ -63,7 +63,7 @@
     </div>
   }
 
-  <div class="catalog-tools">
+  <div class="catalog-tools" [appNearViewport]="1600" (nearChange)="isFarDown.set(!$event)">
     <app-dropdown
       [options]="branchOptions()"
       [value]="selectedBranchId()"
@@ -85,7 +85,7 @@
   @if (isLoading()) {
     <div class="catalog-grid" role="status" aria-label="Mahsulotlar yuklanmoqda">
       @for (i of skeletonItems; track $index) {
-        <app-product-card-skeleton [withAction]="showCardActions()"></app-product-card-skeleton>
+        <app-product-card-skeleton [withAction]="canManage()"></app-product-card-skeleton>
       }
     </div>
   } @else if (hasError()) {
@@ -111,64 +111,46 @@
           [product]="product"
           [branchName]="branchLabel(product)"
           [priority]="i < 4"
-          [adding]="addingProductId() === product.id"
+          [wide]="i % 9 === 8"
+          [inCart]="quickCart.quantities().get(product.id) ?? 0"
           [canBuy]="authState.canUseCart()"
           [canManage]="canManage()"
           [lowStockThreshold]="LOW_STOCK_THRESHOLD"
           (opened)="tg.hapticImpact('light')"
-          (add)="addToCart(product)"
+          (step)="changeQuantity(product, $event)"
           (edit)="openEditModal(product)"
           (remove)="deleteProduct(product)"
         ></app-product-card>
       }
+      @if (isLoadingMore()) {
+        @for (i of moreSkeletonItems; track $index) {
+          <app-product-card-skeleton [withAction]="canManage()"></app-product-card-skeleton>
+        }
+      }
+    </div>
+
+    <div class="catalog-end" role="status">
+      @if (loadMoreFailed()) {
+        <p>Keyingi mahsulotlar yuklanmadi.</p>
+        <button type="button" class="btn btn-secondary" (click)="loadMore()">Qayta urinish</button>
+      } @else if (hasNext()) {
+        <span
+          class="catalog-sentinel"
+          [appNearViewport]="1400"
+          [recheck]="products()"
+          (nearChange)="$event && !loadMoreFailed() && loadMore()"
+        ></span>
+        <span class="sr-only">{{ isLoadingMore() ? 'Yana mahsulotlar yuklanmoqda' : '' }}</span>
+      } @else if (products().length > 8) {
+        <p>Hammasini ko'rib chiqdingiz</p>
+      }
     </div>
   }
 
-  @if (!isLoading() && !hasError() && totalItems() > pageSize()) {
-    <nav class="pager" aria-label="Sahifalar">
-      <button type="button" class="pager-btn" [disabled]="!hasPrevious()" (click)="prevPage()" aria-label="Oldingi sahifa">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-      </button>
-
-      <div class="pager-pages">
-        @if (visiblePages()[0] > 1) {
-          <button type="button" class="pager-btn" (click)="goToPage(1)" aria-label="1-sahifa">1</button>
-        }
-        @if (visiblePages()[0] > 2) {
-          <span class="pager-gap" aria-hidden="true">…</span>
-        }
-        @for (p of visiblePages(); track p) {
-          <button
-            type="button"
-            class="pager-btn"
-            [class.current]="p === currentPage()"
-            [attr.aria-current]="p === currentPage() ? 'page' : null"
-            [attr.aria-label]="p + '-sahifa'"
-            (click)="goToPage(p)"
-          >{{ p }}</button>
-        }
-        @if (visiblePages()[visiblePages().length - 1] < totalPages() - 1) {
-          <span class="pager-gap" aria-hidden="true">…</span>
-        }
-        @if (visiblePages()[visiblePages().length - 1] < totalPages()) {
-          <button type="button" class="pager-btn" (click)="goToPage(totalPages())" [attr.aria-label]="totalPages() + '-sahifa'">{{ totalPages() }}</button>
-        }
-      </div>
-      <span class="pager-compact">{{ currentPage() }} / {{ totalPages() }}</span>
-
-      <button type="button" class="pager-btn" [disabled]="!hasNext()" (click)="nextPage()" aria-label="Keyingi sahifa">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
-      </button>
-
-      <label class="pager-size">
-        Sahifada
-        <select [ngModel]="pageSize()" (ngModelChange)="onPageSizeChange($event)">
-          <option [ngValue]="12">12</option>
-          <option [ngValue]="24">24</option>
-          <option [ngValue]="48">48</option>
-        </select>
-      </label>
-    </nav>
+  @if (isFarDown() && !isLoading()) {
+    <button type="button" class="to-top" (click)="scrollToTop()" aria-label="Ro'yxat boshiga qaytish">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
   }
 </div>
 

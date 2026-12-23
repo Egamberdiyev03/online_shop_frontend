@@ -1,0 +1,51 @@
+<article
+  class="row"
+  [attr.id]="'order-card-' + order.id"
+  [class.highlight]="vm.highlightedOrderId === order.id"
+>
+  <button
+    type="button"
+    class="row-head past-order-header"
+    [attr.aria-expanded]="expanded"
+    [attr.aria-controls]="'order-details-' + order.id"
+    (click)="vm.toggleOrderExpand(order.id)"
+  >
+    <span class="row-main">
+      <span class="row-title">Buyurtma #{{ order.id }}</span>
+      <span class="row-sub">{{ order.createdAt | date:'dd.MM.yyyy' }} · {{ (order.orderItems || []).length }} ta mahsulot</span>
+    </span>
+    <span class="row-end">
+      <span class="row-total">{{ order.grandTotal | number:'1.0-0' }} so'm</span>
+      <app-status-badge [status]="order.status"></app-status-badge>
+    </span>
+    <app-line-icon class="chevron" [class.open]="expanded" name="chevronDown" [size]="20" />
+  </button>
+
+  @if (expanded) {
+    <div class="row-details" [attr.id]="'order-details-' + order.id">
+      <app-order-items-table [items]="order.orderItems"></app-order-items-table>
+      <app-order-payment-status [vm]="vm" [order]="order" [showReason]="false"></app-order-payment-status>
+
+      <div class="row-actions">
+        @if (vm.canLeaveComment(order)) {
+          <button type="button" class="btn btn-primary comment-btn" (click)="vm.openCommentModal(order)">
+            <app-line-icon name="star" />
+            Sharh qoldirish
+          </button>
+        }
+        @if (order.curier) {
+          <button type="button" class="btn btn-secondary curier-info-btn" (click)="vm.openCurierInfoModal(order)">
+            <app-line-icon name="bike" />
+            Kuryer
+          </button>
+        }
+        @if (vm.orderPayments.get(order.id); as payment) {
+          <a class="btn btn-secondary" [routerLink]="['/payments', payment.id]">
+            <app-line-icon name="card" />
+            To'lov tafsiloti
+          </a>
+        }
+      </div>
+    </div>
+  }
+</article>

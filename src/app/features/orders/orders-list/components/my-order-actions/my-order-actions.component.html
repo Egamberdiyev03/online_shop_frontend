@@ -1,0 +1,53 @@
+<div class="actions">
+  @if (vm.canCustomerPay(order)) {
+    <button type="button" class="btn btn-primary main pay-btn" (click)="vm.openPayModal(order)">
+      <app-line-icon name="card" />
+      {{ vm.orderPayments.get(order.id) ? 'Chekni yangilash' : 'To\'lov qilish' }}
+    </button>
+  }
+  @if (vm.canTrackCurier(order)) {
+    <button type="button" class="btn btn-primary main track-btn" (click)="vm.openTrackCurierModal(order)">
+      <app-line-icon name="pin" />
+      Kuryerni kuzatish
+    </button>
+  }
+  @if (vm.canAssignCurier(order)) {
+    <button type="button" class="btn btn-primary main" (click)="vm.openAssignCurierModal(order)">
+      <app-line-icon name="bike" />
+      Kuryer biriktirish
+    </button>
+  }
+  @if (order.curier) {
+    <button type="button" class="btn btn-secondary curier-info-btn" (click)="vm.openCurierInfoModal(order)">
+      <app-line-icon name="bike" />
+      Kuryer
+    </button>
+  }
+  @if (vm.orderPayments.get(order.id)?.chekUrl) {
+    <button type="button" class="btn btn-secondary receipt-btn" (click)="vm.openViewReceiptModal(order)">
+      <app-line-icon name="file" />
+      Chekni ko'rish
+    </button>
+  }
+  @if (vm.orderPayments.get(order.id); as payment) {
+    <a class="btn btn-secondary" [routerLink]="['/payments', payment.id]">
+      <app-line-icon name="card" />
+      To'lov tafsiloti
+    </a>
+  }
+  @if (vm.canUnassignCurier(order)) {
+    <button type="button" class="btn btn-secondary" (click)="vm.unassignCurierFromOrder(order)">
+      Kuryerni olib tashlash
+    </button>
+  }
+  @if (vm.canCancel(order.status)) {
+    <button
+      type="button"
+      class="btn cancel-btn"
+      [disabled]="vm.actionInProgress.has(order.id)"
+      (click)="vm.openCancelModal(order)"
+    >
+      Buyurtmani bekor qilish
+    </button>
+  }
+</div>

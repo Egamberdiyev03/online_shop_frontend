@@ -1,0 +1,53 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.product-chip {
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-main);
+}
+
+.product-chip.selected {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary-text);
+}
+
+.stars {
+  display: flex;
+}
+
+.stars button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  color: var(--border-strong);
+}
+
+.stars button:first-child {
+  margin-left: -9px;
+}
+
+.stars .filled {
+  color: var(--warning);
+}
+
+.stars .filled app-line-icon {
+  --icon-fill: currentColor;
+}
+
+.none {
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}

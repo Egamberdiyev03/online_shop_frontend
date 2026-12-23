@@ -1,0 +1,135 @@
+.amount {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.amount strong {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  color: var(--text-main);
+}
+
+/* Bank kartasi ikkala mavzuda ham bir xil to'q rangda */
+.bank-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, #1e1b4b, #3730a3);
+  color: #ffffff;
+}
+
+.bank-card-top,
+.bank-card-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 0.8125rem;
+  color: #e0e7ff;
+}
+
+.bank-card-number {
+  font-size: clamp(1.05rem, 5.2vw, 1.375rem);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-weight: var(--weight-semibold);
+}
+
+.copy-btn:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.hint {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.upload {
+  display: flex;
+  align-items: center;
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.upload:hover {
+  border-color: var(--primary);
+}
+
+.upload-btn {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3);
+  text-align: left;
+  color: var(--text-main);
+}
+
+.upload-btn img {
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.upload-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--primary-light);
+  color: var(--primary-text);
+}
+
+.upload-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+
+.upload-text strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.upload-text small {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.remove-btn {
+  color: var(--danger-text);
+}
+
+.cash-note {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--success-bg);
+  color: var(--success-text);
+  font-size: var(--text-sm);
+}

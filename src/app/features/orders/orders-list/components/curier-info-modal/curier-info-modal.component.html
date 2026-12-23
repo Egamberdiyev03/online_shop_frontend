@@ -1,0 +1,43 @@
+<div class="modal-overlay" *ngIf="vm.showCurierInfoModal && vm.curierInfoOrder?.curier as curier" (click)="vm.closeCurierInfoModal()">
+  <div class="modal-content curier-info-modal" appDialog aria-labelledby="curier-info-modal-title" (dialogClose)="vm.closeCurierInfoModal()" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title" id="curier-info-modal-title">Kuryer ma'lumotlari (#{{ vm.curierInfoOrder?.id }})</h3>
+      <button type="button" class="modal-close btn btn-icon" aria-label="Yopish" (click)="vm.closeCurierInfoModal()">
+        <app-line-icon name="close" [size]="20" />
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="profile">
+        <div class="avatar">
+          @if (vm.hasValidCurierPhoto(curier.profilePictureUrl) && !vm.failedCurierAvatarIds.has(curier.id)) {
+            <img [src]="curier.profilePictureUrl | imageUrl" [alt]="curier.name" width="64" height="64" (error)="vm.onCurierAvatarError(curier.id)" />
+          } @else {
+            <span aria-hidden="true">{{ vm.getCurierInitials(curier.name) }}</span>
+          }
+        </div>
+        <div>
+          <div class="name">{{ curier.name }}</div>
+          <div class="vehicle">{{ vm.getCurierVehicleLabel(curier.vehicleType) }}</div>
+        </div>
+      </div>
+      <a *ngIf="curier.phoneNumber" [href]="'tel:' + curier.phoneNumber" class="btn btn-primary btn-lg call">
+        <app-line-icon name="phone" />
+        {{ curier.phoneNumber }}
+      </a>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="vm.closeCurierInfoModal()">Yopish</button>
+      <button
+        *ngIf="vm.curierInfoOrder && vm.canTrackCurier(vm.curierInfoOrder)"
+        type="button"
+        class="btn btn-primary"
+        (click)="vm.openTrackFromCurierModal()"
+      >
+        <app-line-icon name="pin" />
+        Jonli kuzatish
+      </button>
+    </div>
+  </div>
+</div>

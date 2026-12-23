@@ -1,0 +1,77 @@
+<div class="superadmin-override-bar" *ngIf="vm.authState.isSuperAdmin() && vm.canSuperAdminOverride(order)">
+  <div class="superadmin-bar-top">
+    <button
+      type="button"
+      class="override-toggle-btn"
+      [class.active]="vm.overrideMenuOrderId === order.id"
+        [attr.aria-expanded]="vm.overrideMenuOrderId === order.id"
+      [disabled]="vm.actionInProgress.has(order.id)"
+      (click)="vm.toggleOverrideMenu(order); $event.stopPropagation()"
+      title="Statusni qo'lda o'zgartirish (SuperAdmin)"
+    >
+      <app-line-icon name="settings" [size]="16" />
+        Qo'lda o'zgartirish
+      <app-line-icon class="chevron" name="chevronDown" [size]="16" />
+    </button>
+  </div>
+
+  @if (vm.overrideMenuOrderId === order.id) {
+    <div class="override-panel" (click)="$event.stopPropagation()">
+      <div class="override-panel-grid">
+        <div class="override-field">
+          <label class="form-sub-label" [attr.for]="'override-status-' + order.id">Yangi status *</label>
+          <select
+            [attr.id]="'override-status-' + order.id"
+            class="form-control"
+            [(ngModel)]="vm.overrideNewStatus"
+            (ngModelChange)="vm.overrideError = false"
+          >
+            <option [ngValue]="null" disabled>Statusni tanlang...</option>
+            <option
+              *ngFor="let st of vm.overrideStatusOptions"
+              [ngValue]="st"
+              [disabled]="vm.parseStatus(order.status) === st"
+            >
+              {{ vm.getStatusLabel(st) }}{{ vm.parseStatus(order.status) === st ? ' (joriy)' : '' }}
+            </option>
+          </select>
+        </div>
+
+        <div class="override-field override-reason-field">
+          <label class="form-sub-label" [attr.for]="'override-reason-' + order.id">Sabab (majburiy) *</label>
+          <textarea
+            [attr.id]="'override-reason-' + order.id"
+            class="form-control"
+            [(ngModel)]="vm.overrideReason"
+            rows="2"
+            placeholder="Qo'lda o'zgartirish sababini yozing..."
+            [class.is-invalid]="vm.overrideError && !vm.overrideReason.trim()"
+            (input)="vm.overrideError = false"
+          ></textarea>
+          <div class="error-hint" role="alert" *ngIf="vm.overrideError && (vm.overrideNewStatus === null || vm.overrideNewStatus === undefined || !vm.overrideReason.trim())">
+            {{ (vm.overrideNewStatus === null || vm.overrideNewStatus === undefined) ? 'Yangi statusni tanlang!' : "Qo'lda o'zgartirish sababini kiriting!" }}
+          </div>
+        </div>
+      </div>
+
+      <div class="override-panel-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          [disabled]="vm.actionInProgress.has(order.id)"
+          (click)="vm.closeOverrideMenu()"
+        >
+          Bekor
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="vm.actionInProgress.has(order.id)"
+          (click)="vm.submitOverrideStatus(order)"
+        >
+          {{ vm.actionInProgress.has(order.id) ? 'Saqlanmoqda...' : 'Saqlash' }}
+        </button>
+      </div>
+    </div>
+  }
+</div>

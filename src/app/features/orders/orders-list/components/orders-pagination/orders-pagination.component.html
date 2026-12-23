@@ -1,0 +1,63 @@
+<div class="pager">
+  <div class="pagination-info">
+    Jami <strong>{{ totalItems }}</strong> ta buyurtma
+    <span *ngIf="totalPages > 1">(Sahifa <strong>{{ currentPage }}</strong> / <strong>{{ totalPages }}</strong>)</span>
+  </div>
+
+  <nav class="pagination-controls" aria-label="Sahifalar" *ngIf="totalPages > 1">
+    <button
+      type="button"
+      class="page-btn nav-btn"
+      [disabled]="!hasPreviousPage"
+      (click)="previous.emit()"
+      aria-label="Oldingi sahifa"
+    >
+      <app-line-icon class="prev" name="chevronRight" />
+    </button>
+
+    <button
+      type="button"
+      *ngIf="visiblePages[0] > 1"
+      class="page-btn"
+      (click)="pageChange.emit(1)"
+    >1</button>
+    <span *ngIf="visiblePages[0] > 2" class="page-dots">...</span>
+
+    <button
+      type="button"
+      *ngFor="let p of visiblePages"
+      class="page-btn"
+      [class.active]="p === currentPage"
+      [attr.aria-current]="p === currentPage ? 'page' : null"
+      (click)="pageChange.emit(p)"
+    >{{ p }}</button>
+
+    <span *ngIf="visiblePages[visiblePages.length - 1] < totalPages - 1" class="page-dots">...</span>
+    <button
+      type="button"
+      *ngIf="visiblePages[visiblePages.length - 1] < totalPages"
+      class="page-btn"
+      (click)="pageChange.emit(totalPages)"
+    >{{ totalPages }}</button>
+
+    <button
+      type="button"
+      class="page-btn nav-btn"
+      [disabled]="!hasNextPage"
+      (click)="next.emit()"
+      aria-label="Keyingi sahifa"
+    >
+      <app-line-icon name="chevronRight" />
+    </button>
+  </nav>
+
+  <div class="page-size-picker">
+    <span class="size-label">Sahifada:</span>
+    <select aria-label="Sahifadagi buyurtmalar soni" [value]="pageSize" (change)="pageSizeChange.emit(+$any($event.target).value)">
+      <option value="5">5</option>
+      <option value="10">10</option>
+      <option value="20">20</option>
+      <option value="50">50</option>
+    </select>
+  </div>
+</div>

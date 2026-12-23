@@ -1,0 +1,53 @@
+<div class="modal-overlay" *ngIf="vm.showAssignCurierModal" (click)="vm.closeAssignCurierModal()">
+  <div class="modal-content assign-curier-modal" appDialog aria-labelledby="assign-curier-modal-title" (dialogClose)="vm.closeAssignCurierModal()" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title" id="assign-curier-modal-title">{{ vm.orderForAssignCurier?.curierProfileId ? 'Kuryerni almashtirish' : 'Kuryer biriktirish' }} (#{{ vm.orderForAssignCurier?.id }})</h3>
+      <button type="button" class="modal-close btn btn-icon" aria-label="Yopish" (click)="vm.closeAssignCurierModal()">
+        <app-line-icon name="close" [size]="20" />
+      </button>
+    </div>
+
+    <div class="modal-body">
+      @if (vm.isLoadingCuriers) {
+        <span class="sr-only" role="status">Faol va online kuryerlar yuklanmoqda...</span>
+        <app-skeleton height="64px" [count]="3" />
+      } @else if (vm.availableCuriers.length === 0) {
+        <div class="none">Hozircha faol va online kuryerlar mavjud emas.</div>
+      } @else {
+        <div class="curiers" role="radiogroup" aria-label="Kuryerlar">
+          @for (c of vm.availableCuriers; track c.id) {
+            <label class="choice" [class.current]="vm.orderForAssignCurier?.curierProfileId === c.id">
+              <input
+                type="radio"
+                name="selectedCurier"
+                [value]="c.id"
+                [(ngModel)]="vm.selectedCurierId"
+                [disabled]="vm.orderForAssignCurier?.curierProfileId === c.id"
+              />
+              <span class="curier">
+                <strong>{{ c.name }}</strong>
+                <small>{{ vm.getCurierVehicleLabel(c.vehicleType) }} · {{ c.phoneNumber }}</small>
+              </span>
+              <span class="tag">{{ vm.orderForAssignCurier?.curierProfileId === c.id ? 'Hozirgi' : 'Online' }}</span>
+            </label>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="vm.closeAssignCurierModal()" [disabled]="vm.isAssigningCurier">
+        Bekor qilish
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="vm.confirmAssignCurier()"
+        [disabled]="vm.isAssigningCurier || !vm.selectedCurierId || !!(vm.orderForAssignCurier && vm.actionInProgress.has(vm.orderForAssignCurier.id)) || (vm.orderForAssignCurier?.curierProfileId === vm.selectedCurierId)"
+        [attr.aria-busy]="vm.isAssigningCurier"
+      >
+        {{ vm.isAssigningCurier ? 'Saqlanmoqda...' : (vm.orderForAssignCurier?.curierProfileId ? 'Almashtirish' : 'Biriktirish') }}
+      </button>
+    </div>
+  </div>
+</div>

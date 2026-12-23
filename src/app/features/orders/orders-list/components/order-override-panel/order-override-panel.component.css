@@ -1,0 +1,84 @@
+:host {
+  display: block;
+}
+
+:host(:empty) {
+  display: none;
+}
+
+.superadmin-override-bar {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+.superadmin-bar-top {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.override-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-muted);
+}
+
+.override-toggle-btn:hover:not(:disabled),
+.override-toggle-btn.active {
+  color: var(--primary-text);
+}
+
+.override-toggle-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.chevron {
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.active .chevron {
+  transform: rotate(180deg);
+}
+
+.override-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.override-panel-grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.override-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.override-panel-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.override-panel-actions .btn {
+  min-height: var(--touch-target);
+}
+
+@media (min-width: 641px) {
+  .override-panel-grid {
+    grid-template-columns: 220px 1fr;
+  }
+}

@@ -1,0 +1,90 @@
+<div class="actions">
+  <!-- To'lovni tekshirish (faqat Shipped dan oldin) -->
+  @if (vm.canAdminReviewPayment(order)) {
+    <button
+      type="button"
+      class="btn main review-btn"
+      [ngClass]="vm.getAdminPaymentBtnClass(order)"
+      [disabled]="vm.actionInProgress.has(order.id)"
+      (click)="vm.openAdminPaymentModal(order)"
+    >
+      <app-line-icon name="card" />
+      {{ paymentLabel }}
+    </button>
+  }
+
+  <!-- Kuryer biriktirish / almashtirish / olib tashlash (faqat olinmagan bo'lsa) -->
+  @if (vm.canAssignCurier(order)) {
+    <button
+      type="button"
+      class="btn btn-primary main assign-btn"
+      [disabled]="vm.actionInProgress.has(order.id)"
+      (click)="vm.openAssignCurierModal(order)"
+    >
+      <app-line-icon name="bike" />
+      Kuryer biriktirish
+    </button>
+  }
+  @if (vm.canTrackCurier(order)) {
+    <button type="button" class="btn btn-primary main track-btn" (click)="vm.openTrackCurierModal(order)">
+      <app-line-icon name="pin" />
+      Kuryerni kuzatish
+    </button>
+  }
+  @if (order.curier) {
+    <button type="button" class="btn btn-secondary curier-info-btn" (click)="vm.openCurierInfoModal(order)">
+      <app-line-icon name="bike" />
+      Kuryer
+    </button>
+  }
+  @if (vm.canReassignCurier(order)) {
+    <button
+      type="button"
+      class="btn btn-secondary"
+      [disabled]="vm.actionInProgress.has(order.id)"
+      (click)="vm.openAssignCurierModal(order)"
+    >
+      <app-line-icon name="refresh" />
+      Kuryerni almashtirish
+    </button>
+  }
+  @if (vm.canUnassignCurier(order)) {
+    <button
+      type="button"
+      class="btn btn-secondary"
+      [disabled]="vm.actionInProgress.has(order.id)"
+      (click)="vm.unassignCurierFromOrder(order)"
+    >
+      <app-line-icon name="close" />
+      Kuryerni olib tashlash
+    </button>
+  }
+
+  @if (vm.orderPayments.get(order.id)?.chekUrl) {
+    <button type="button" class="btn btn-secondary receipt-btn" (click)="vm.openViewReceiptModal(order)">
+      <app-line-icon name="file" />
+      Chekni ko‘rish
+    </button>
+  }
+  @if (vm.orderPayments.get(order.id); as payment) {
+    <a
+      class="btn btn-secondary"
+      [routerLink]="(vm.authState.isAdminMode() || vm.authState.isAdminRole()) ? ['/admin/payments', payment.id] : ['/payments', payment.id]"
+    >
+      <app-line-icon name="card" />
+      To‘lov tafsiloti
+    </a>
+  }
+
+  <!-- Shipped va undan keyin ko'rsatilmaydi; sabab oynasi bilan -->
+  @if (vm.canStaffCancel(order)) {
+    <button
+      type="button"
+      class="btn cancel-btn"
+      [disabled]="vm.actionInProgress.has(order.id)"
+      (click)="vm.openCancelModal(order)"
+    >
+      Bekor qilish
+    </button>
+  }
+</div>

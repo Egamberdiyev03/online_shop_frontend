@@ -1,0 +1,20 @@
+@if (items && items.length > 0) {
+  <ul class="items">
+    @for (item of items; track $index) {
+      <li>
+        <div class="item-text">
+          <span class="name">{{ item.productName || ('Mahsulot #' + item.productId) }}</span>
+          <span class="qty">
+            {{ item.quantity }} dona × {{ item.unitPrice | number:'1.0-0' }} so'm
+            @if (showIds) {
+              · ID {{ item.productId }}
+            }
+          </span>
+        </div>
+        <span class="sum">{{ (item.unitPrice * item.quantity) | number:'1.0-0' }} so'm</span>
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="none">Mahsulot ma'lumotlari mavjud emas.</p>
+}

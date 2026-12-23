@@ -1,0 +1,74 @@
+<div class="modal-overlay" *ngIf="vm.showCommentModal" (click)="vm.closeCommentModal()">
+  <div class="modal-content comment-modal" appDialog aria-labelledby="comment-modal-title" (dialogClose)="vm.closeCommentModal()" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title" id="comment-modal-title">Sharh qoldirish</h3>
+      <button type="button" class="modal-close btn btn-icon" aria-label="Yopish" (click)="vm.closeCommentModal()">
+        <app-line-icon name="close" [size]="20" />
+      </button>
+    </div>
+
+    <div class="modal-body" *ngIf="vm.orderForComment">
+      <div class="field">
+        <span class="form-sub-label" id="comment-product-label">Buyurtma #{{ vm.orderForComment.id }} mahsulotlari</span>
+        <div class="chips" role="group" aria-labelledby="comment-product-label">
+          @for (item of vm.orderForComment.orderItems; track $index) {
+            <button
+              type="button"
+              class="product-chip"
+              [class.selected]="vm.selectedProductForComment?.productId === item.productId"
+              [attr.aria-pressed]="vm.selectedProductForComment?.productId === item.productId"
+              (click)="vm.selectProductForComment(item)"
+            >
+              {{ item.productName || ('Mahsulot #' + item.productId) }}
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (vm.selectedProductForComment) {
+        <div class="field">
+          <span class="form-sub-label" id="comment-rating-label">Bahoyingiz</span>
+          <div class="stars" role="group" aria-labelledby="comment-rating-label">
+            @for (star of [1, 2, 3, 4, 5]; track star) {
+              <button
+                type="button"
+                [class.filled]="star <= vm.commentStarRating"
+                [attr.aria-label]="star + ' yulduz'"
+                [attr.aria-pressed]="star === vm.commentStarRating"
+                (click)="vm.setCommentRating(star)"
+              >
+                <app-line-icon name="star" [size]="30" />
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="form-sub-label" for="commentContent">Fikringiz</label>
+          <textarea
+            id="commentContent"
+            [(ngModel)]="vm.commentContent"
+            class="form-control"
+            rows="3"
+            placeholder="Mahsulot sifati, yetkazib berilishi haqida fikringiz..."
+          ></textarea>
+        </div>
+      } @else {
+        <div class="none">Sharh qoldirish uchun yuqoridagi mahsulotlardan birini tanlang.</div>
+      }
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="vm.closeCommentModal()">Bekor qilish</button>
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="!vm.selectedProductForComment || !vm.commentContent || vm.commentContent.length < 3 || vm.isSubmittingComment"
+        [attr.aria-busy]="vm.isSubmittingComment"
+        (click)="vm.submitComment()"
+      >
+        {{ vm.isSubmittingComment ? 'Yuborilmoqda...' : 'Yuborish' }}
+      </button>
+    </div>
+  </div>
+</div>

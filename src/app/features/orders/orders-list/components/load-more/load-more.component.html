@@ -1,0 +1,12 @@
+<div class="load-more-section">
+  <div class="page-info-text">
+    {{ shown }} / {{ total }} ta buyurtma
+  </div>
+  <button type="button" class="btn btn-secondary load-more-btn" (click)="more.emit()">
+    @if (total - shown >= pageSize) {
+      Yana {{ pageSize }} ta ko'rsatish
+    } @else {
+      Yana {{ total - shown }} ta ko'rsatish
+    }
+  </button>
+</div>

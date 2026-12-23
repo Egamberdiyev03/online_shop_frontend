@@ -1,0 +1,90 @@
+:host {
+  display: block;
+  margin-top: var(--space-6);
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+}
+
+.pagination-info,
+.page-size-picker {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.pagination-controls,
+.page-size-picker {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.page-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-target);
+  height: var(--touch-target);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-muted);
+}
+
+.page-btn:hover:not(:disabled):not(.active) {
+  background: var(--bg-subtle);
+}
+
+.page-btn.active {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.prev {
+  transform: rotate(180deg);
+}
+
+.page-dots {
+  color: var(--text-light);
+}
+
+.page-size-picker select {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  color: var(--text-main);
+  font-family: inherit;
+}
+
+@media (max-width: 640px) {
+  .pager {
+    justify-content: center;
+  }
+
+  .pagination-controls {
+    order: -1;
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Barcha tugmalar tor ekranga sig'ishi uchun */
+  .page-btn {
+    flex: 0 1 var(--touch-target);
+    min-width: 0;
+  }
+}

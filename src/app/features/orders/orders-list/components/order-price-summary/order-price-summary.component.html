@@ -1,0 +1,16 @@
+<dl class="price">
+  <div>
+    <dt>Mahsulotlar</dt>
+    <dd>{{ order.totalPrice | number:'1.0-0' }} so'm</dd>
+  </div>
+  <div>
+    <dt>Yetkazish ({{ order.distanceKm | number:'1.1-1' }} km)</dt>
+    <dd [class.free]="order.deliveryFee === 0">
+      {{ order.deliveryFee === 0 ? 'Bepul' : (order.deliveryFee | number:'1.0-0') + ' so\'m' }}
+    </dd>
+  </div>
+  <div class="total">
+    <dt>Jami to'lov</dt>
+    <dd>{{ order.grandTotal | number:'1.0-0' }} so'm</dd>
+  </div>
+</dl>

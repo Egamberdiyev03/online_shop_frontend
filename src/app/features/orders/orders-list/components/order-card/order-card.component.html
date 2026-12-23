@@ -1,0 +1,89 @@
+<article
+  class="ocard"
+  [attr.id]="'order-card-' + order.id"
+  [attr.aria-label]="'Buyurtma ' + order.id"
+  [class.highlight]="vm.highlightedOrderId === order.id"
+  [class.mismatch]="staffView && vm.hasPaymentMismatch(order)"
+>
+  <header class="ocard-head">
+    <div>
+      <h2 class="ocard-title">Buyurtma #{{ order.id }}</h2>
+      <p class="ocard-date">{{ order.createdAt | date:'dd.MM.yyyy HH:mm' }}</p>
+    </div>
+    <app-status-badge [status]="order.status"></app-status-badge>
+  </header>
+
+  @if (mismatchMessage; as message) {
+    <p class="notice" role="alert">
+      <app-line-icon name="alert" />
+      {{ message }}
+    </p>
+  }
+
+  <app-order-progress [status]="order.status"></app-order-progress>
+
+  <div class="ocard-body">
+    <div class="ocard-main">
+      <app-order-items-table [items]="order.orderItems" [showIds]="staffView"></app-order-items-table>
+
+      <ul class="meta">
+        @if (staffView) {
+          <li>
+            <app-line-icon name="user" />
+            <span class="sr-only">Mijoz:</span>
+            <span>{{ vm.getCustomerDisplayName(order) }}</span>
+          </li>
+        }
+        @if (order.deliveryAddress) {
+          <li>
+            <app-line-icon name="home" />
+            <span class="sr-only">Yetkazish manzili:</span>
+            <span>
+              {{ order.deliveryAddress }}
+              @if (order.deliveryNotes) {
+                <small>{{ order.deliveryNotes }}</small>
+              }
+            </span>
+          </li>
+        }
+        @if (order.companyBranchId) {
+          <li>
+            <app-line-icon name="store" />
+            <span class="sr-only">Filial:</span>
+            @if (vm.hasBranchCoords(order.companyBranchId)) {
+              <a
+                class="meta-link"
+                [routerLink]="['/map']"
+                [queryParams]="{ branch: order.companyBranchId }"
+                [attr.aria-label]="vm.getBranchName(order.companyBranchId) + ', xaritada ko‘rish'"
+              >
+                {{ vm.getBranchName(order.companyBranchId) }}
+                <app-line-icon name="chevronRight" [size]="16" />
+              </a>
+            } @else {
+              <span>{{ vm.getBranchName(order.companyBranchId) }}</span>
+            }
+          </li>
+        }
+        @if (!order.curier && (order.status === vm.OrderStatus.Pending || order.status === vm.OrderStatus.Confirmed)) {
+          <li>
+            <app-line-icon name="bike" />
+            <span>Kuryer tez orada tayinlanadi</span>
+          </li>
+        }
+      </ul>
+    </div>
+
+    <div class="ocard-side">
+      <app-order-price-summary [order]="order"></app-order-price-summary>
+      <app-order-payment-status [vm]="vm" [order]="order"></app-order-payment-status>
+      @if (staffView) {
+        <app-staff-order-actions [vm]="vm" [order]="order"></app-staff-order-actions>
+      } @else {
+        <app-my-order-actions [vm]="vm" [order]="order"></app-my-order-actions>
+      }
+    </div>
+  </div>
+
+  <app-order-override-panel [vm]="vm" [order]="order"></app-order-override-panel>
+</article>

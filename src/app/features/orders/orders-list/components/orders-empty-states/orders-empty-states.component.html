@@ -1,0 +1,86 @@
+<!-- Xato holati -->
+@if (!vm.isLoading && vm.hasError) {
+  <app-error-state [description]="vm.errorMessage" (retry)="vm.loadOrders()"></app-error-state>
+}
+
+<!-- Bo'sh holat: Agar umuman buyurtma bo'lmasa -->
+@if (!vm.isLoading && !vm.hasError && vm.totalItems === 0 && !vm.hasActiveAdminFilters && !vm.hasActiveMyFilters) {
+  @if (vm.authState.isAdminRole() || vm.authState.isAdminMode()) {
+    <app-empty-state
+      icon="🛍️"
+      title="Hozircha buyurtmalar yo'q"
+      description="Tizimda hali buyurtmalar mavjud emas."
+    ></app-empty-state>
+  } @else {
+    <app-empty-state
+      icon="🛍️"
+      title="Sizda hali buyurtmalar yo'q"
+      description="Xarid qilishni boshlash uchun mahsulotlar katalogiga o'ting."
+      actionText="Mahsulotlarga o'tish"
+      (actionClick)="vm.goToProducts()"
+    ></app-empty-state>
+  }
+}
+
+<!-- Bo'sh holat: Faol buyurtmalar yo'q (viewMode === 'my') -->
+@if (!vm.isLoading && !vm.hasError && vm.viewMode === 'my' && vm.activeTab === 'active' && vm.activeOrders.length === 0 && (vm.totalItems > 0 || vm.allOrders.length > 0) && !vm.hasActiveMyFilters) {
+  <app-empty-state
+    icon="✅"
+    title="Faol buyurtmalar yo'q"
+    description="Hozircha jarayondagi buyurtmalar mavjud emas. Eski buyurtmalarni ko'rish uchun 'Eski' tabini bosing."
+    actionText="Eski buyurtmalarni ko'rish"
+    (actionClick)="vm.setActiveTab('past')"
+  ></app-empty-state>
+}
+
+@if (!vm.isLoading && !vm.hasError && vm.viewMode === 'my' && vm.activeTab === 'active' && vm.activeOrders.length === 0 && (vm.totalItems > 0 || vm.allOrders.length > 0) && vm.hasActiveMyFilters) {
+  <app-empty-state
+    icon="🔍"
+    title="Bu filtr bo'yicha faol buyurtma topilmadi"
+    description="Qidiruv yoki filtrlash shartlarini o'zgartiring yoxud 'Eski' tabini tekshiring."
+    actionText="Filtrni tozalash"
+    (actionClick)="vm.onFilterReset()"
+  ></app-empty-state>
+}
+
+<!-- Bo'sh holat: Eski buyurtmalar yo'q (viewMode === 'my') -->
+@if (!vm.isLoading && !vm.hasError && vm.viewMode === 'my' && vm.activeTab === 'past' && !vm.serverMyPagedActive && vm.pastOrders.length === 0 && (vm.totalItems > 0 || vm.allOrders.length > 0) && !vm.hasActiveMyFilters) {
+  <app-empty-state
+    icon="📦"
+    title="Eski buyurtmalar yo'q"
+    description="Yetkazilgan yoki bekor qilingan buyurtmalar hali mavjud emas."
+    actionText="Faol buyurtmalarni ko'rish"
+    (actionClick)="vm.setActiveTab('active')"
+  ></app-empty-state>
+}
+
+@if (!vm.isLoading && !vm.hasError && vm.viewMode === 'my' && vm.activeTab === 'past' && (vm.serverMyPagedActive ? vm.paginatedOrders.length === 0 : vm.pastOrders.length === 0) && (vm.totalItems > 0 || vm.hasActiveMyFilters)) {
+  <app-empty-state
+    icon="🔍"
+    title="Bu filtr bo'yicha eski buyurtma topilmadi"
+    description="Qidiruv yoki filtrlash shartlarini o'zgartirib ko'ring."
+    actionText="Filtrni tozalash"
+    (actionClick)="vm.onFilterReset()"
+  ></app-empty-state>
+}
+
+<!-- Bo'sh holat: Filtrlangan eski buyurtmalar yo'q -->
+@if (!vm.isLoading && !vm.hasError && vm.viewMode === 'my' && vm.activeTab === 'past' && !vm.serverMyPagedActive && vm.pastOrders.length > 0 && vm.filteredPastOrders.length === 0) {
+  <app-empty-state
+    icon="🔍"
+    title="Bu filtr bo'yicha buyurtma topilmadi"
+    description="Boshqa filter tanlang."
+    actionText="Hammasini ko'rsatish"
+    (actionClick)="vm.setPastFilter('all')"
+  ></app-empty-state>
+}
+
+<!-- Bo'sh holat: Agar filtr bo'yicha buyurtma topilmasa (viewMode === 'all') -->
+<app-empty-state
+  *ngIf="!vm.isLoading && !vm.hasError && vm.viewMode === 'all' && vm.paginatedOrders.length === 0 && (vm.hasActiveAdminFilters || vm.totalItems > 0)"
+  icon="🔍"
+  title="Bu filtr bo'yicha buyurtma topilmadi"
+  description="Qidiruv yoki filtrlash shartlarini o'zgartirib ko'ring."
+  actionText="Filtrni tozalash"
+  (actionClick)="vm.onFilterReset()"
+></app-empty-state>

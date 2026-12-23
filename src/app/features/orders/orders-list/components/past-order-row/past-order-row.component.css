@@ -1,0 +1,114 @@
+:host {
+  display: block;
+}
+
+.row {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.row.highlight {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.row-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 72px;
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  color: var(--text-main);
+  transition: background var(--duration-fast) var(--ease-out);
+}
+
+.row-head:hover {
+  background: var(--bg-subtle);
+}
+
+.row-head:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--radius-lg);
+}
+
+.row-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.row-title {
+  font-weight: var(--weight-bold);
+}
+
+.row-sub {
+  font-size: 0.8125rem;
+  color: var(--text-light);
+}
+
+.row-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+}
+
+.row-total {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chevron {
+  color: var(--text-light);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.chevron.open {
+  transform: rotate(180deg);
+}
+
+.row-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.row-actions .btn {
+  flex: 1 1 calc(50% - var(--space-2));
+  min-width: min-content;
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-3);
+}
+
+.row-actions .comment-btn {
+  flex-basis: 100%;
+}
+
+@media (min-width: 640px) {
+  .row-end {
+    flex-direction: row-reverse;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .row-actions .btn,
+  .row-actions .comment-btn {
+    flex: 0 1 auto;
+  }
+}

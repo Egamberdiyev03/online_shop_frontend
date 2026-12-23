@@ -1,0 +1,16 @@
+/* Oynalar va panellardagi umumiy forma elementlari */
+.form-sub-label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-main);
+}
+
+.error-hint {
+  font-size: 0.8125rem;
+  font-weight: var(--weight-medium);
+  color: var(--danger-text);
+}
+
+textarea.is-invalid {
+  border-color: var(--danger);
+}

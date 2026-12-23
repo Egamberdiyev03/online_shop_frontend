@@ -1,0 +1,97 @@
+.facts {
+  display: flex;
+  flex-direction: column;
+}
+
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-sm);
+}
+
+.facts dt {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.facts dd {
+  font-weight: var(--weight-medium);
+  text-align: right;
+  color: var(--text-main);
+}
+
+.facts .sum {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.facts .danger {
+  color: var(--danger-text);
+}
+
+.no-receipt {
+  color: var(--warning-text);
+}
+
+.hint {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.receipt {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 180px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.receipt img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.receipt span {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: rgba(15, 23, 42, 0.8);
+  color: #ffffff;
+  font-size: var(--text-xs);
+}
+
+.receipt-link {
+  min-height: var(--touch-target);
+}
+
+.reject {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.reject-warning {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  font-size: var(--text-sm);
+}
+
+.reject-btn {
+  color: var(--danger-text);
+}

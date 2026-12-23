@@ -1,0 +1,33 @@
+<div class="modal-overlay" *ngIf="vm.showReceiptViewerModal" (click)="vm.closeReceiptViewerModal()">
+  <div class="modal-content receipt-viewer-modal" appDialog aria-labelledby="receipt-viewer-modal-title" (dialogClose)="vm.closeReceiptViewerModal()" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title" id="receipt-viewer-modal-title">To‘lov cheki</h3>
+      <button type="button" class="modal-close btn btn-icon" aria-label="Yopish" (click)="vm.closeReceiptViewerModal()">
+        <app-line-icon name="close" [size]="20" />
+      </button>
+    </div>
+
+    <div class="modal-body">
+      @if (vm.isPdfUrl(vm.viewingReceiptUrl)) {
+        <div class="pdf">
+          <app-line-icon name="file" [size]="48" />
+          <span>PDF to‘lov cheki</span>
+          <a [href]="vm.viewingReceiptUrl" target="_blank" rel="noopener" class="btn btn-secondary">
+            <app-line-icon name="external" />
+            PDF ni yangi oynada ochish
+          </a>
+        </div>
+      } @else {
+        <img [src]="vm.viewingReceiptUrl" alt="Chek rasmi" class="viewer-img" />
+      }
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" (click)="vm.closeReceiptViewerModal()">Yopish</button>
+      <a [href]="vm.viewingReceiptUrl" target="_blank" download class="btn btn-primary">
+        <app-line-icon name="download" />
+        Yuklab olish
+      </a>
+    </div>
+  </div>
+</div>

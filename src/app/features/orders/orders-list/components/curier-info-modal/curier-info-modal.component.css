@@ -1,0 +1,39 @@
+.curier-info-modal {
+  max-width: 420px;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary-text);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+
+.avatar img {
+  object-fit: cover;
+}
+
+.name {
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--text-main);
+}
+
+.vehicle {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}

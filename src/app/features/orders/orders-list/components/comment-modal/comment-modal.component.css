@@ -1,87 +1,53 @@
-:host {
-  display: contents;
-}
-
-.comment-modal {
-  max-width: 520px;
-}
-
-.modal-header-success {
-  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
-  border-bottom: 1px solid #a7f3d0;
-}
-
-.modal-header-success .modal-title {
-  color: #065f46;
-}
-
-.comment-product-info {
-  margin-bottom: 1.25rem;
-}
-
-.info-label {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: #334155;
-  margin-bottom: 0.75rem;
-}
-
-.product-chips {
+.chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .product-chip {
-  padding: 0.5rem 1rem;
-  background: #f1f5f9;
-  border: 2px solid #e2e8f0;
-  border-radius: 999px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: #475569;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.product-chip:hover {
-  background: #e2e8f0;
-  border-color: #cbd5e1;
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--text-main);
 }
 
 .product-chip.selected {
-  background: #dbeafe;
-  border-color: #3b82f6;
-  color: #1d4ed8;
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary-text);
 }
 
-.comment-form {
-  margin-top: 1rem;
-}
-
-.star-rating-input {
+.stars {
   display: flex;
-  gap: 0.25rem;
 }
 
-.star-btn {
-  font-size: 1.75rem;
-  color: #d1d5db;
-  cursor: pointer;
-  transition: color 0.15s, transform 0.15s;
+.stars button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  color: var(--border-strong);
 }
 
-.star-btn:hover {
-  transform: scale(1.1);
+.stars button:first-child {
+  margin-left: -9px;
 }
 
-.star-btn.filled {
-  color: #fbbf24;
+.stars .filled {
+  color: var(--warning);
 }
 
-.no-product-selected {
+.stars .filled app-line-icon {
+  --icon-fill: currentColor;
+}
+
+.none {
+  padding: var(--space-6) var(--space-4);
   text-align: center;
-  padding: 2rem 1rem;
-  color: #64748b;
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
 }

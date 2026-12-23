@@ -1,12 +1,7 @@
 <!-- Xato holati -->
-<app-empty-state
-  *ngIf="!vm.isLoading && vm.hasError"
-  icon="⚠️"
-  title="Xatolik yuz berdi"
-  [description]="vm.errorMessage"
-  actionText="Qayta urinish"
-  (actionClick)="vm.loadOrders()"
-></app-empty-state>
+@if (!vm.isLoading && vm.hasError) {
+  <app-error-state [description]="vm.errorMessage" (retry)="vm.loadOrders()"></app-error-state>
+}
 
 <!-- Bo'sh holat: Agar umuman buyurtma bo'lmasa -->
 @if (!vm.isLoading && !vm.hasError && vm.totalItems === 0 && !vm.hasActiveAdminFilters && !vm.hasActiveMyFilters) {

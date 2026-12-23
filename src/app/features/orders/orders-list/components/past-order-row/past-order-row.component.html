@@ -1,80 +1,51 @@
-<div
-  class="past-order-row"
+<article
+  class="row"
   [attr.id]="'order-card-' + order.id"
-  [class.order-highlight]="vm.highlightedOrderId === order.id"
-  [class.expanded]="vm.expandedOrderIds.has(order.id)"
-  [class.cancelled]="order.status === vm.OrderStatus.Cancelled || order.status === vm.OrderStatus.DeliveryFailed"
+  [class.highlight]="vm.highlightedOrderId === order.id"
 >
-  <!-- Compact Header (Always visible) -->
-  <div class="past-order-header" (click)="vm.toggleOrderExpand(order.id)">
-    <div class="past-order-main">
-      <span class="past-order-id">#{{ order.id }}</span>
-      <span class="past-order-date">{{ order.createdAt | date:'dd.MM.yyyy' }}</span>
-      <span class="past-order-items">{{ order.orderItems?.length || 0 }} ta mahsulot</span>
-    </div>
-    <div class="past-order-end">
-      <span class="past-order-total">{{ order.grandTotal | number:'1.0-0' }} so'm</span>
+  <button
+    type="button"
+    class="row-head past-order-header"
+    [attr.aria-expanded]="expanded"
+    [attr.aria-controls]="'order-details-' + order.id"
+    (click)="vm.toggleOrderExpand(order.id)"
+  >
+    <span class="row-main">
+      <span class="row-title">Buyurtma #{{ order.id }}</span>
+      <span class="row-sub">{{ order.createdAt | date:'dd.MM.yyyy' }} · {{ (order.orderItems || []).length }} ta mahsulot</span>
+    </span>
+    <span class="row-end">
+      <span class="row-total">{{ order.grandTotal | number:'1.0-0' }} so'm</span>
       <app-status-badge [status]="order.status"></app-status-badge>
-      <button type="button" class="expand-btn" [attr.aria-expanded]="vm.expandedOrderIds.has(order.id)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
-          <path d="M6 9l6 6 6-6"/>
-        </svg>
-      </button>
-    </div>
-  </div>
+    </span>
+    <app-line-icon class="chevron" [class.open]="expanded" name="chevronDown" [size]="20" />
+  </button>
 
-  <!-- Expanded Content -->
-  @if (vm.expandedOrderIds.has(order.id)) {
-    <div class="past-order-details">
-      <!-- Order Items -->
-      <div class="past-items-list">
-        @for (item of order.orderItems; track item.productId) {
-          <div class="past-item-row">
-            <span class="past-item-name">{{ item.productName || ('Mahsulot #' + item.productId) }}</span>
-            <span class="past-item-qty">{{ item.quantity }} × {{ item.unitPrice | number:'1.0-0' }}</span>
-            <span class="past-item-sum">{{ (item.unitPrice * item.quantity) | number:'1.0-0' }} so'm</span>
-          </div>
+  @if (expanded) {
+    <div class="row-details" [attr.id]="'order-details-' + order.id">
+      <app-order-items-table [items]="order.orderItems"></app-order-items-table>
+      <app-order-payment-status [vm]="vm" [order]="order" [showReason]="false"></app-order-payment-status>
+
+      <div class="row-actions">
+        @if (vm.canLeaveComment(order)) {
+          <button type="button" class="btn btn-primary comment-btn" (click)="vm.openCommentModal(order)">
+            <app-line-icon name="star" />
+            Sharh qoldirish
+          </button>
         }
-      </div>
-
-      <!-- Footer Actions -->
-      <div class="past-order-footer">
-        <div class="payment-badge-wrap">
-          <span
-            class="payment-pill"
-            [style.color]="vm.getOrderPaymentBadge(order).color"
-            [style.background]="vm.getOrderPaymentBadge(order).bg"
-          >
-            💳 {{ vm.getOrderPaymentBadge(order).label }}
-          </span>
-        </div>
-        <div class="past-order-actions">
-          <button
-            *ngIf="order.curier"
-            type="button"
-            class="btn btn-secondary btn-sm curier-info-btn"
-            (click)="vm.openCurierInfoModal(order); $event.stopPropagation()"
-            title="Kuryer ma'lumotlarini ko'rish"
-          >
-            {{ vm.getCurierVehicleIcon(order.curier.vehicleType) }} Kuryer
+        @if (order.curier) {
+          <button type="button" class="btn btn-secondary curier-info-btn" (click)="vm.openCurierInfoModal(order)">
+            <app-line-icon name="bike" />
+            Kuryer
           </button>
-          <button
-            *ngIf="vm.canLeaveComment(order)"
-            class="btn btn-success btn-sm comment-btn"
-            (click)="vm.openCommentModal(order); $event.stopPropagation()"
-          >
-            ⭐ Sharh qoldirish
-          </button>
-          <a
-            *ngIf="vm.orderPayments.get(order.id) as paymentObj"
-            [routerLink]="['/payments', paymentObj.id]"
-            class="btn btn-secondary btn-sm"
-            (click)="$event.stopPropagation()"
-          >
-            🔎 To'lovni ko'rish
+        }
+        @if (vm.orderPayments.get(order.id); as payment) {
+          <a class="btn btn-secondary" [routerLink]="['/payments', payment.id]">
+            <app-line-icon name="card" />
+            To'lov tafsiloti
           </a>
-        </div>
+        }
       </div>
     </div>
   }
-</div>
+</article>

@@ -1,16 +1,16 @@
-<div class="order-summary-breakdown">
-  <div class="summary-row">
-    <span class="summary-label">Mahsulotlar:</span>
-    <span class="summary-value">{{ order.totalPrice | number:'1.0-0' }} so'm</span>
+<dl class="price">
+  <div>
+    <dt>Mahsulotlar</dt>
+    <dd>{{ order.totalPrice | number:'1.0-0' }} so'm</dd>
   </div>
-  <div class="summary-row">
-    <span class="summary-label">Yetkazish ({{ order.distanceKm | number:'1.1-1' }} km):</span>
-    <span class="summary-value" [class.free-delivery]="order.deliveryFee === 0">
+  <div>
+    <dt>Yetkazish ({{ order.distanceKm | number:'1.1-1' }} km)</dt>
+    <dd [class.free]="order.deliveryFee === 0">
       {{ order.deliveryFee === 0 ? 'Bepul' : (order.deliveryFee | number:'1.0-0') + ' so\'m' }}
-    </span>
+    </dd>
   </div>
-  <div class="summary-row summary-total">
-    <span class="total-label">Jami to'lov:</span>
-    <span class="total-amount">{{ order.grandTotal | number:'1.0-0' }} so'm</span>
+  <div class="total">
+    <dt>Jami to'lov</dt>
+    <dd>{{ order.grandTotal | number:'1.0-0' }} so'm</dd>
   </div>
-</div>
+</dl>

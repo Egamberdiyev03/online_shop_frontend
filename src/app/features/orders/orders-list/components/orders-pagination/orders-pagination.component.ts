@@ -1,11 +1,12 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LineIconComponent } from '../../../../../shared/icons/line-icon.component';
 
 /** Server tomondagi sahifalash paneli. */
 @Component({
   selector: 'app-orders-pagination',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, LineIconComponent],
   templateUrl: './orders-pagination.component.html',
   styleUrls: ['./orders-pagination.component.css']
 })

@@ -1,19 +1,16 @@
-<div class="container">
-  <!-- Page Header -->
-  <div class="page-header">
-    <div>
-      <h1 class="page-title">
-        {{ authState.isBranchManager()
-            ? 'Filial buyurtmalari'
-            : (viewMode === 'my' ? 'Mening buyurtmalarim' : "Kompaniyalar bo'yicha buyurtmalar") }}
-      </h1>
-      <p class="page-subtitle" *ngIf="authState.isBranchManager() || viewMode !== 'my'">
-        {{ authState.isBranchManager()
-            ? 'Filial #' + (authState.userBranchId() || '') + ' - buyurtmalar boshqaruvi'
-            : 'Tizimdagi filiallar va mijozlarning buyurtmalari boshqaruvi' }}
-      </p>
-    </div>
-  </div>
+<div class="orders-page" [class.staff]="viewMode === 'all'">
+  <header class="orders-head">
+    <h1 class="orders-title">
+      {{ authState.isBranchManager()
+          ? 'Filial buyurtmalari'
+          : (viewMode === 'my' ? 'Mening buyurtmalarim' : "Kompaniyalar bo'yicha buyurtmalar") }}
+    </h1>
+    <p class="orders-subtitle" *ngIf="authState.isBranchManager() || viewMode !== 'my'">
+      {{ authState.isBranchManager()
+          ? 'Filial #' + (authState.userBranchId() || '') + ' - buyurtmalar boshqaruvi'
+          : 'Tizimdagi filiallar va mijozlarning buyurtmalari boshqaruvi' }}
+    </p>
+  </header>
 
   @if (viewMode === 'my') {
     <app-my-orders-tabs
@@ -48,7 +45,9 @@
     (reset)="onFilterReset()"
   ></app-order-filters>
 
-  <app-loading-spinner *ngIf="isLoading" message="Buyurtmalar yuklanmoqda..."></app-loading-spinner>
+  @if (isLoading) {
+    <app-orders-skeleton [compact]="viewMode === 'my' && activeTab === 'past'"></app-orders-skeleton>
+  }
 
   <app-orders-empty-states [vm]="this"></app-orders-empty-states>
 
@@ -72,7 +71,7 @@
 
   <!-- Eski buyurtmalar (viewMode === 'my') -->
   @if (!isLoading && !hasError && viewMode === 'my' && activeTab === 'past' && displayedPastOrders.length > 0) {
-    <div class="past-orders-container">
+    <div class="orders-container compact">
       @for (order of displayedPastOrders; track order.id) {
         <app-past-order-row [vm]="this" [order]="order"></app-past-order-row>
       }

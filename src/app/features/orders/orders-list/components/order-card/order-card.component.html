@@ -1,99 +1,89 @@
-<div
-  class="order-card card"
+<article
+  class="ocard"
   [attr.id]="'order-card-' + order.id"
-  [class.order-highlight]="vm.highlightedOrderId === order.id"
-  [class.order-mismatch-card]="staffView && vm.hasPaymentMismatch(order)"
+  [attr.aria-label]="'Buyurtma ' + order.id"
+  [class.highlight]="vm.highlightedOrderId === order.id"
+  [class.mismatch]="staffView && vm.hasPaymentMismatch(order)"
 >
-  <div class="order-header">
-    <div class="order-id-block">
-      <span class="order-number">Buyurtma #{{ order.id }}</span>
-      <span class="order-date">{{ order.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
+  <header class="ocard-head">
+    <div>
+      <h2 class="ocard-title">Buyurtma #{{ order.id }}</h2>
+      <p class="ocard-date">{{ order.createdAt | date:'dd.MM.yyyy HH:mm' }}</p>
+    </div>
+    <app-status-badge [status]="order.status"></app-status-badge>
+  </header>
+
+  @if (mismatchMessage; as message) {
+    <p class="notice" role="alert">
+      <app-line-icon name="alert" />
+      {{ message }}
+    </p>
+  }
+
+  <app-order-progress [status]="order.status"></app-order-progress>
+
+  <div class="ocard-body">
+    <div class="ocard-main">
+      <app-order-items-table [items]="order.orderItems" [showIds]="staffView"></app-order-items-table>
+
+      <ul class="meta">
+        @if (staffView) {
+          <li>
+            <app-line-icon name="user" />
+            <span class="sr-only">Mijoz:</span>
+            <span>{{ vm.getCustomerDisplayName(order) }}</span>
+          </li>
+        }
+        @if (order.deliveryAddress) {
+          <li>
+            <app-line-icon name="home" />
+            <span class="sr-only">Yetkazish manzili:</span>
+            <span>
+              {{ order.deliveryAddress }}
+              @if (order.deliveryNotes) {
+                <small>{{ order.deliveryNotes }}</small>
+              }
+            </span>
+          </li>
+        }
+        @if (order.companyBranchId) {
+          <li>
+            <app-line-icon name="store" />
+            <span class="sr-only">Filial:</span>
+            @if (vm.hasBranchCoords(order.companyBranchId)) {
+              <a
+                class="meta-link"
+                [routerLink]="['/map']"
+                [queryParams]="{ branch: order.companyBranchId }"
+                [attr.aria-label]="vm.getBranchName(order.companyBranchId) + ', xaritada ko‘rish'"
+              >
+                {{ vm.getBranchName(order.companyBranchId) }}
+                <app-line-icon name="chevronRight" [size]="16" />
+              </a>
+            } @else {
+              <span>{{ vm.getBranchName(order.companyBranchId) }}</span>
+            }
+          </li>
+        }
+        @if (!order.curier && (order.status === vm.OrderStatus.Pending || order.status === vm.OrderStatus.Confirmed)) {
+          <li>
+            <app-line-icon name="bike" />
+            <span>Kuryer tez orada tayinlanadi</span>
+          </li>
+        }
+      </ul>
     </div>
 
-    <div class="header-right">
-      <span class="customer-tag" *ngIf="staffView" title="Mijoz">
-        👤 {{ vm.getCustomerDisplayName(order) }}
-      </span>
-      <a
-        *ngIf="order.companyBranchId && vm.hasBranchCoords(order.companyBranchId)"
-        [routerLink]="['/map']"
-        [queryParams]="{ branch: order.companyBranchId }"
-        class="branch-tag branch-link"
-        title="Xaritada ko‘rish"
-        (click)="$event.stopPropagation()"
-      >
-        📍 {{ vm.getBranchName(order.companyBranchId) }}
-      </a>
-      <span
-        *ngIf="order.companyBranchId && !vm.hasBranchCoords(order.companyBranchId)"
-        class="branch-tag branch-no-coords"
-        title="Koordinata kiritilmagan"
-      >
-        📍 {{ vm.getBranchName(order.companyBranchId) }}
-      </span>
-      <app-status-badge [status]="order.status"></app-status-badge>
-    </div>
-  </div>
-
-  <!-- Order Timeline Progress Stepper -->
-  <div class="order-stepper-box">
-    <app-order-stepper [currentStatus]="order.status"></app-order-stepper>
-  </div>
-
-  <div class="order-delivery-strip" *ngIf="order.deliveryAddress">
-    <span>🏠 Yetkazish: <strong>{{ order.deliveryAddress }}</strong></span>
-    <span *ngIf="order.deliveryNotes" class="delivery-notes-chip">📝 {{ order.deliveryNotes }}</span>
-  </div>
-
-  <app-order-items-table [items]="order.orderItems"></app-order-items-table>
-
-  <!-- Order Footer & Actions -->
-  <div class="order-footer">
-    <!-- Payment vs Status mismatch warning -->
-    <div class="payment-mismatch-warning" *ngIf="mismatchMessage as mismatchMsg" role="alert">
-      <span class="mismatch-icon">⚠️</span>
-      <span class="mismatch-text">{{ mismatchMsg }}</span>
-    </div>
-
-    <div class="total-wrap">
+    <div class="ocard-side">
       <app-order-price-summary [order]="order"></app-order-price-summary>
-
-      <!-- To'lov statusi ko'rinishi -->
-      <div class="payment-badge-wrap">
-        <span
-          class="payment-pill"
-          [style.color]="vm.getOrderPaymentBadge(order).color"
-          [style.background]="vm.getOrderPaymentBadge(order).bg"
-        >
-          💳 {{ vm.getOrderPaymentBadge(order).label }}
-        </span>
-        <span
-          class="mismatch-pill"
-          *ngIf="staffView && vm.hasPaymentMismatch(order)"
-          [title]="vm.getPaymentMismatchMessage(order) || ''"
-        >
-          ⚠️ Nomuvofiqlik
-        </span>
-        <span
-          class="rejection-note"
-          *ngIf="vm.isPaymentFailed(vm.orderPayments.get(order.id)) && vm.orderPayments.get(order.id)?.rejectionReason"
-        >
-          Sabab: {{ vm.orderPayments.get(order.id)?.rejectionReason }}
-        </span>
-      </div>
+      <app-order-payment-status [vm]="vm" [order]="order"></app-order-payment-status>
+      @if (staffView) {
+        <app-staff-order-actions [vm]="vm" [order]="order"></app-staff-order-actions>
+      } @else {
+        <app-my-order-actions [vm]="vm" [order]="order"></app-my-order-actions>
+      }
     </div>
-
-    <!-- Kuryer tayinlanishi kutilmoqda -->
-    <div class="curier-waiting-note" *ngIf="!order.curier && (order.status === vm.OrderStatus.Pending || order.status === vm.OrderStatus.Confirmed)">
-      🛵 Kuryer tez orada tayinlanadi
-    </div>
-
-    @if (staffView) {
-      <app-staff-order-actions [vm]="vm" [order]="order"></app-staff-order-actions>
-    } @else {
-      <app-my-order-actions [vm]="vm" [order]="order"></app-my-order-actions>
-    }
   </div>
 
   <app-order-override-panel [vm]="vm" [order]="order"></app-order-override-panel>
-</div>
+</article>

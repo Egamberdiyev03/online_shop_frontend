@@ -1,0 +1,162 @@
+<div class="profile">
+  <header class="hero">
+    <div class="avatar">
+      @if (avatarUrl && !avatarBroken) {
+        <img [src]="avatarUrl | imageUrl" [alt]="displayName" width="64" height="64" (error)="avatarBroken = true" />
+      } @else {
+        <span aria-hidden="true">{{ initials }}</span>
+      }
+    </div>
+    <div class="who">
+      <h1>{{ displayName }}</h1>
+      <span class="phone" *ngIf="phoneNumber">{{ phoneNumber }}</span>
+      <span class="role" [class.staff]="authState.isAdminRole()">{{ roleLabel }}</span>
+    </div>
+    <button type="button" class="btn btn-icon settings" aria-label="Sozlamalar" (click)="openSettings()">
+      <app-line-icon name="settings" [size]="22" />
+    </button>
+  </header>
+
+  @if (isLoading) {
+    <div class="card-list loading">
+      <span class="sr-only" role="status">Profil yuklanmoqda...</span>
+      @for (i of [1, 2, 3, 4, 5]; track i) {
+        <div class="skeleton-row" aria-hidden="true">
+          <app-skeleton width="40px" height="40px" />
+          <app-skeleton width="160px" height="16px" />
+        </div>
+      }
+    </div>
+  } @else if (hasError) {
+    <app-error-state title="Ma'lumotlarni yuklashda xatolik" (retry)="loadProfile()"></app-error-state>
+  } @else {
+    <!-- Kuryer -->
+    @if (authState.isCurier()) {
+      <section class="card-list">
+        @if (!curierProfile || curierProfile.isActive) {
+          <a routerLink="/curier" class="menu-item" (click)="onMenuClick()">
+            <app-profile-row icon="bike" tone="success" label="Kuryer kabineti">
+              <span class="badges">
+                <span class="badge" [class.online]="curierProfile?.isActive && curierProfile?.isOnline">{{ curierStatusLabel }}</span>
+                <span class="badge debt" *ngIf="curierDebt !== null && curierDebt > 0">Qarz: {{ formatMoney(curierDebt) }}</span>
+              </span>
+            </app-profile-row>
+          </a>
+        } @else {
+          <div class="menu-item disabled">
+            <app-profile-row icon="bike" label="Kuryer kabineti" [arrow]="false">
+              <span class="badges"><span class="badge">Profil faol emas (kabinet yopiq)</span></span>
+            </app-profile-row>
+          </div>
+        }
+      </section>
+    }
+
+    <!-- Mijoz -->
+    @if (authState.isCustomer()) {
+      <section aria-labelledby="account-title">
+        <h2 id="account-title">Mening hisobim</h2>
+        <div class="card-list">
+          <a routerLink="/payments" class="menu-item" (click)="onMenuClick()">
+            <app-profile-row icon="card" tone="success" label="To'lovlarim" />
+          </a>
+          <button type="button" class="menu-item" (click)="openComments()">
+            <app-profile-row icon="chat" tone="violet" label="Sharhlarim" />
+          </button>
+          <a routerLink="/profile/become-curier" class="menu-item" (click)="onMenuClick()">
+            @switch (customerApplicationStatus) {
+              @case ('Pending') { <app-profile-row icon="bike" tone="warning" label="Kuryer bo'lish" value="Kutilmoqda" valueTone="warning" /> }
+              @case ('Rejected') { <app-profile-row icon="bike" tone="warning" label="Kuryer bo'lish" value="Rad etildi" valueTone="danger" /> }
+              @case ('Approved') { <app-profile-row icon="bike" tone="warning" label="Kuryer bo'lish" value="Tasdiqlandi" valueTone="success" /> }
+              @default { <app-profile-row icon="bike" tone="warning" label="Kuryer bo'lish" value="Ariza topshirish" /> }
+            }
+          </a>
+        </div>
+      </section>
+    }
+
+    <!-- Admin va filial xodimlari -->
+    @if (authState.isAdminRole()) {
+      <section aria-labelledby="manage-title">
+        <h2 id="manage-title">Boshqaruv</h2>
+        <div class="card-list">
+          <a *ngIf="authState.userRole() === 'BranchAdmin'" routerLink="/products" class="menu-item" (click)="onMenuClick()">
+            <app-profile-row icon="box" label="Mahsulotlar" value="Katalog" />
+          </a>
+          <a
+            *ngIf="authState.isBranchManager() && authState.userBranchId()"
+            [routerLink]="['/branches', authState.userBranchId()]"
+            class="menu-item"
+            (click)="onMenuClick()"
+          >
+            <app-profile-row icon="store" tone="info" label="Mening filialim" value="Boshqaruv" />
+          </a>
+          <a routerLink="/admin/payments" class="menu-item" (click)="onMenuClick()">
+            <app-profile-row icon="card" tone="success" label="To'lovlar" value="Tekshirish" />
+          </a>
+          <a routerLink="/admin/comments" class="menu-item" (click)="onMenuClick()">
+            <app-profile-row
+              icon="chat"
+              tone="violet"
+              label="Filial sharhlari"
+              [value]="(authState.isSuperAdmin() || authState.isCompanyAdmin()) ? 'Filtr bilan' : 'O\'z filiali'"
+            />
+          </a>
+          <a routerLink="/admin/curiers" class="menu-item" (click)="onMenuClick()">
+            <app-profile-row icon="bike" tone="warning" label="Kuryerlar" [value]="authState.isSuperAdmin() ? 'Boshqaruv' : 'Ro\'yxat'" />
+          </a>
+          @if (authState.isSuperAdmin() || authState.userRole() === 'BranchManager') {
+            <a routerLink="/admin/curier-applications" class="menu-item" (click)="onMenuClick()">
+              <app-profile-row icon="file" tone="warning" label="Kuryer arizalari" value="Tasdiqlash" />
+            </a>
+            <a routerLink="/admin/cash" class="menu-item" (click)="onMenuClick()">
+              <app-profile-row icon="cash" tone="success" label="Naqd pul hisobi" value="Inkassatsiya" />
+            </a>
+          }
+        </div>
+      </section>
+    }
+
+    <section aria-labelledby="app-title">
+      <h2 id="app-title">Ilova</h2>
+      <div class="card-list">
+        <button type="button" class="menu-item" (click)="openNotifications()">
+          <app-profile-row icon="bell" tone="warning" label="Bildirishnomalar" />
+        </button>
+        <a routerLink="/map" class="menu-item" (click)="onMenuClick()">
+          <app-profile-row icon="pin" tone="info" label="Filiallar joylashuvi" value="Xarita" />
+        </a>
+        <button
+          *ngIf="hasThemeSupport"
+          type="button"
+          class="menu-item"
+          role="switch"
+          aria-label="Tungi mavzu"
+          [attr.aria-checked]="themeService.isDarkMode()"
+          (click)="toggleTheme()"
+        >
+          <app-profile-row [icon]="themeService.isDarkMode() ? 'moon' : 'sun'" label="Mavzu" [value]="currentThemeLabel" [arrow]="false" />
+          <span class="switch" [class.on]="themeService.isDarkMode()" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="menu-item" (click)="openHelp()">
+          <app-profile-row icon="help" tone="violet" label="Yordam va aloqa" />
+        </button>
+      </div>
+    </section>
+
+    <button type="button" class="btn btn-block logout" (click)="logout()">
+      <app-line-icon name="logout" />
+      Chiqish
+    </button>
+  }
+
+  @if (showHelpModal) {
+    <app-profile-help-dialog
+      [username]="supportUsername"
+      [copied]="supportCopied"
+      (dismiss)="closeHelp()"
+      (copy)="copySupportHandle()"
+      (openTelegram)="openTelegramSupport()"
+    ></app-profile-help-dialog>
+  }
+</div>

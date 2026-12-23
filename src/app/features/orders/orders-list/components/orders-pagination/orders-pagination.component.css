@@ -1,58 +1,51 @@
 :host {
-  display: contents;
+  display: block;
+  margin-top: var(--space-6);
 }
 
-.pagination-bar {
+.pager {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1rem 1.25rem;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  margin-top: 1.5rem;
-  margin-bottom: 2rem;
-  gap: 1rem;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
 }
 
-.pagination-info {
-  font-size: 0.875rem;
-  color: #64748b;
+.pagination-info,
+.page-size-picker {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
 }
 
-.pagination-controls {
+.pagination-controls,
+.page-size-picker {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: var(--space-1);
 }
 
 .page-btn {
-  min-width: 36px;
-  height: 36px;
-  padding: 0 0.65rem;
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
-  background: #ffffff;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: #475569;
-  cursor: pointer;
-  transition: all 0.15s ease;
   display: flex;
   align-items: center;
   justify-content: center;
+  min-width: var(--touch-target);
+  height: var(--touch-target);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-muted);
 }
 
 .page-btn:hover:not(:disabled):not(.active) {
-  background: #f1f5f9;
-  border-color: #cbd5e1;
+  background: var(--bg-subtle);
 }
 
 .page-btn.active {
-  background: #4f46e5;
-  border-color: #4f46e5;
-  color: #ffffff;
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
 .page-btn:disabled {
@@ -60,43 +53,38 @@
   cursor: not-allowed;
 }
 
-.page-btn.nav-btn {
-  background: #f8fafc;
+.prev {
+  transform: rotate(180deg);
 }
 
 .page-dots {
-  color: #94a3b8;
-  padding: 0 0.25rem;
-}
-
-.page-size-picker {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.size-label {
-  font-size: 0.8125rem;
-  color: #64748b;
+  color: var(--text-light);
 }
 
 .page-size-picker select {
-  padding: 0.4rem 0.6rem;
-  border-radius: 6px;
-  border: 1px solid #e2e8f0;
-  font-size: 0.8125rem;
-  background: #ffffff;
-  cursor: pointer;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-input);
+  color: var(--text-main);
+  font-family: inherit;
 }
 
 @media (max-width: 640px) {
-  .pagination-bar {
+  .pager {
     justify-content: center;
   }
-  .pagination-info,
-  .page-size-picker {
+
+  .pagination-controls {
+    order: -1;
     width: 100%;
     justify-content: center;
-    text-align: center;
+  }
+
+  /* Barcha tugmalar tor ekranga sig'ishi uchun */
+  .page-btn {
+    flex: 0 1 var(--touch-target);
+    min-width: 0;
   }
 }

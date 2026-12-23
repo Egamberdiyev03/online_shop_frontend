@@ -12,4 +12,6 @@ import { OrderItem } from '../../../../../core/models/order.model';
 })
 export class OrderItemsTableComponent {
   @Input() items: OrderItem[] = [];
+  /** Xodimlar uchun mahsulot ID si ham ko'rsatiladi */
+  @Input() showIds = false;
 }

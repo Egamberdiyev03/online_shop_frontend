@@ -1,0 +1,31 @@
+/* Mijoz va xodim amallari: asosiy amal to'liq kenglikda, qolganlari yonma-yon */
+:host {
+  display: block;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.actions .btn {
+  flex: 1 1 calc(50% - var(--space-2));
+  min-width: min-content;
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-3);
+}
+
+.actions .main,
+.actions .cancel-btn {
+  flex-basis: 100%;
+}
+
+.actions .cancel-btn {
+  background: transparent;
+  color: var(--danger-text);
+}
+
+.actions .cancel-btn:hover:not(:disabled) {
+  background: var(--danger-bg);
+}

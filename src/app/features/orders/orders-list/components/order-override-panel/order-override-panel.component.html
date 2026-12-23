@@ -4,12 +4,14 @@
       type="button"
       class="override-toggle-btn"
       [class.active]="vm.overrideMenuOrderId === order.id"
+        [attr.aria-expanded]="vm.overrideMenuOrderId === order.id"
       [disabled]="vm.actionInProgress.has(order.id)"
       (click)="vm.toggleOverrideMenu(order); $event.stopPropagation()"
       title="Statusni qo'lda o'zgartirish (SuperAdmin)"
     >
-      <span>⚙️ Qo'lda o'zgartirish</span>
-      <span class="override-chevron">{{ vm.overrideMenuOrderId === order.id ? '▲' : '▼' }}</span>
+      <app-line-icon name="settings" [size]="16" />
+        Qo'lda o'zgartirish
+      <app-line-icon class="chevron" name="chevronDown" [size]="16" />
     </button>
   </div>
 
@@ -20,7 +22,7 @@
           <label class="form-sub-label" [attr.for]="'override-status-' + order.id">Yangi status *</label>
           <select
             [attr.id]="'override-status-' + order.id"
-            class="form-control form-control-sm"
+            class="form-control"
             [(ngModel)]="vm.overrideNewStatus"
             (ngModelChange)="vm.overrideError = false"
           >
@@ -39,14 +41,14 @@
           <label class="form-sub-label" [attr.for]="'override-reason-' + order.id">Sabab (majburiy) *</label>
           <textarea
             [attr.id]="'override-reason-' + order.id"
-            class="form-control form-control-sm"
+            class="form-control"
             [(ngModel)]="vm.overrideReason"
             rows="2"
             placeholder="Qo'lda o'zgartirish sababini yozing..."
             [class.is-invalid]="vm.overrideError && !vm.overrideReason.trim()"
             (input)="vm.overrideError = false"
           ></textarea>
-          <div class="text-danger error-hint" *ngIf="vm.overrideError && (vm.overrideNewStatus === null || vm.overrideNewStatus === undefined || !vm.overrideReason.trim())">
+          <div class="error-hint" role="alert" *ngIf="vm.overrideError && (vm.overrideNewStatus === null || vm.overrideNewStatus === undefined || !vm.overrideReason.trim())">
             {{ (vm.overrideNewStatus === null || vm.overrideNewStatus === undefined) ? 'Yangi statusni tanlang!' : "Qo'lda o'zgartirish sababini kiriting!" }}
           </div>
         </div>
@@ -55,7 +57,7 @@
       <div class="override-panel-actions">
         <button
           type="button"
-          class="btn btn-secondary btn-sm"
+          class="btn btn-secondary"
           [disabled]="vm.actionInProgress.has(order.id)"
           (click)="vm.closeOverrideMenu()"
         >
@@ -63,7 +65,7 @@
         </button>
         <button
           type="button"
-          class="btn btn-primary btn-sm"
+          class="btn btn-primary"
           [disabled]="vm.actionInProgress.has(order.id)"
           (click)="vm.submitOverrideStatus(order)"
         >

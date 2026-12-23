@@ -1,199 +1,172 @@
 <div class="modal-overlay" *ngIf="vm.showAdminPaymentModal" (click)="vm.closeAdminPaymentModal()">
-  <div class="modal-content admin-pay-modal" (click)="$event.stopPropagation()">
+  <div class="modal-content payment-review-modal" appDialog aria-labelledby="payment-review-modal-title" (dialogClose)="vm.closeAdminPaymentModal()" (click)="$event.stopPropagation()">
     <div class="modal-header">
-      <h3 class="modal-title">🧾 To‘lovni tekshirish (#{{ vm.adminReviewOrder?.id }}-buyurtma)</h3>
-      <button class="modal-close" (click)="vm.closeAdminPaymentModal()">&times;</button>
+      <h3 class="modal-title" id="payment-review-modal-title">To‘lovni tekshirish (#{{ vm.adminReviewOrder?.id }}-buyurtma)</h3>
+      <button type="button" class="modal-close btn btn-icon" aria-label="Yopish" (click)="vm.closeAdminPaymentModal()">
+        <app-line-icon name="close" [size]="20" />
+      </button>
     </div>
 
     <div class="modal-body" *ngIf="vm.adminReviewOrder">
-      <!-- Review Summary -->
-      <div class="admin-review-summary">
-        <div class="summary-line">
-          <span class="label">Mijoz:</span>
-          <strong class="text-dark">👤 {{ vm.getCustomerFullName(vm.adminReviewOrder) }}</strong>
+      <dl class="facts">
+        <div>
+          <dt>Mijoz</dt>
+          <dd>{{ vm.getCustomerFullName(vm.adminReviewOrder) }}</dd>
         </div>
-        <div class="summary-line" *ngIf="vm.getCustomerPhone(vm.adminReviewOrder)">
-          <span class="label">Telefon raqami:</span>
-          <strong>📞 {{ vm.getCustomerPhone(vm.adminReviewOrder) }}</strong>
+        <div *ngIf="vm.getCustomerPhone(vm.adminReviewOrder) as phone">
+          <dt>Telefon raqami</dt>
+          <dd>{{ phone }}</dd>
         </div>
-        <div class="summary-line">
-          <span class="label">Jami summa:</span>
-          <strong class="total-highlight">{{ vm.adminReviewOrder.totalPrice | number:'1.0-0' }} so‘m</strong>
+        <div>
+          <dt>Jami summa</dt>
+          <dd class="sum">{{ vm.adminReviewOrder.totalPrice | number:'1.0-0' }} so‘m</dd>
         </div>
-        <div class="summary-line">
-          <span class="label">To‘lov holati:</span>
-          <span 
-            *ngIf="vm.adminReviewPayment" 
-            class="payment-pill" 
-            [style.color]="vm.getPaymentBadge(vm.adminReviewPayment.status).color" 
-            [style.background]="vm.getPaymentBadge(vm.adminReviewPayment.status).bg"
-          >
-            {{ vm.getPaymentBadge(vm.adminReviewPayment.status).label }}
-          </span>
-          <span *ngIf="!vm.adminReviewPayment" class="payment-pill unpaid-pill">
-            ⚠️ Hali chek yuklanmagan
-          </span>
+        <div>
+          <dt>To‘lov holati</dt>
+          <dd>
+            @if (vm.adminReviewPayment) {
+              <app-payment-status-badge [status]="vm.adminReviewPayment.status"></app-payment-status-badge>
+            } @else {
+              <span class="no-receipt">Hali chek yuklanmagan</span>
+            }
+          </dd>
         </div>
-        <div class="summary-line" *ngIf="vm.adminReviewPayment?.paymentMethod">
-          <span class="label">To‘lov usuli:</span>
-          <span>{{ vm.adminReviewPayment?.paymentMethod }}</span>
+        <div *ngIf="vm.adminReviewPayment?.paymentMethod">
+          <dt>To‘lov usuli</dt>
+          <dd>{{ methodLabel }}</dd>
         </div>
-        <div class="summary-line" *ngIf="vm.adminReviewPayment?.transactionNote">
-          <span class="label">Mijoz izohi:</span>
-          <span class="note-text">{{ vm.adminReviewPayment?.transactionNote }}</span>
+        <div *ngIf="vm.adminReviewPayment?.transactionNote">
+          <dt>Mijoz izohi</dt>
+          <dd>{{ vm.adminReviewPayment?.transactionNote }}</dd>
         </div>
-        <div class="summary-line" *ngIf="vm.adminReviewPayment">
-          <span class="label">Chek yuborilgan vaqt:</span>
-          <span class="fw-bold">🕒 {{ vm.formatPaymentDate(vm.adminReviewPayment.createdAt, vm.adminReviewOrder.createdAt) }}</span>
+        <div *ngIf="vm.adminReviewPayment">
+          <dt>Chek yuborilgan vaqt</dt>
+          <dd>{{ vm.formatPaymentDate(vm.adminReviewPayment.createdAt, vm.adminReviewOrder.createdAt) }}</dd>
         </div>
-        <div class="summary-line" *ngIf="vm.adminReviewPayment?.confirmedAt">
-          <span class="label">Tasdiqlangan vaqt:</span>
-          <span>{{ vm.formatPaymentDate(vm.adminReviewPayment!.confirmedAt!) }} (Admin #{{ vm.adminReviewPayment?.confirmedByUserId }})</span>
+        <div *ngIf="vm.adminReviewPayment?.confirmedAt">
+          <dt>Tasdiqlangan vaqt</dt>
+          <dd>{{ vm.formatPaymentDate(vm.adminReviewPayment!.confirmedAt!) }} (Admin #{{ vm.adminReviewPayment?.confirmedByUserId }})</dd>
         </div>
-        <div class="summary-line" *ngIf="vm.adminReviewPayment?.rejectionReason">
-          <span class="label text-danger">Rad etish sababi:</span>
-          <span class="text-danger fw-bold">{{ vm.adminReviewPayment?.rejectionReason }}</span>
+        <div *ngIf="vm.adminReviewPayment?.rejectionReason">
+          <dt>Rad etish sababi</dt>
+          <dd class="danger">{{ vm.adminReviewPayment?.rejectionReason }}</dd>
         </div>
+      </dl>
+
+      <!-- Chek yuklangan -->
+      <div class="field" *ngIf="vm.adminReviewPayment?.chekUrl">
+        <span class="form-sub-label">Yuklangan to‘lov cheki</span>
+        <button type="button" class="receipt" aria-label="Chekni kattalashtirib ko‘rish" (click)="vm.openViewReceiptModal(vm.adminReviewOrder)">
+          <img [src]="vm.paymentService.getFullImageUrl(vm.adminReviewPayment?.chekUrl)" alt="Chek rasmi" />
+          <span><app-line-icon name="zoom" [size]="16" /> Kattalashtirish</span>
+        </button>
+        <a
+          class="btn btn-secondary receipt-link"
+          [href]="vm.paymentService.getFullImageUrl(vm.adminReviewPayment?.chekUrl)"
+          target="_blank"
+          rel="noopener"
+        >
+          <app-line-icon name="external" />
+          Yangi oynada ochish
+        </a>
       </div>
 
-      <!-- Case 1: Receipt Image Available -->
-      <div class="receipt-section" *ngIf="vm.adminReviewPayment?.chekUrl">
-        <label class="form-sub-label">Yuklangan to‘lov cheki:</label>
-        <div class="receipt-preview-card" (click)="vm.openViewReceiptModal(vm.adminReviewOrder)" title="Kattalashtirish">
-          <img
-            [src]="vm.paymentService.getFullImageUrl(vm.adminReviewPayment?.chekUrl)"
-            alt="Chek rasmi"
-            class="admin-thumb-img"
-          />
-          <div class="receipt-overlay">
-            <span>🔍 Kattalashtirib ko‘rish</span>
-          </div>
+      <!-- Chek yo'q, buyurtma kutilmoqda: filialda naqd / terminal orqali tasdiqlash -->
+      <div class="field" *ngIf="!vm.adminReviewPayment && vm.isOrderPending(vm.adminReviewOrder)">
+        <span class="form-sub-label" id="admin-method-label">Filialda to‘lovni qabul qilish</span>
+        <div class="hint">
+          Agar mijoz filialda naqd pul yoki terminal orqali to‘lagan bo‘lsa, usulni tanlab to‘lovni tasdiqlashingiz mumkin.
         </div>
-        <div class="receipt-quick-actions">
-          <button 
-            type="button" 
-            class="btn btn-secondary btn-sm"
-            (click)="vm.openViewReceiptModal(vm.adminReviewOrder)"
-          >
-            🔍 Chekni to‘liq ko‘rish
-          </button>
-          <a 
-            [href]="vm.paymentService.getFullImageUrl(vm.adminReviewPayment?.chekUrl)" 
-            target="_blank" 
-            class="btn btn-secondary btn-sm"
-          >
-            ↗ Yangi oynada ochish
-          </a>
-        </div>
-      </div>
-
-      <!-- Case 2: No Receipt yet but Order Pending (Manual Cash/Terminal confirmation at branch) -->
-      <div class="manual-payment-box" *ngIf="!vm.adminReviewPayment && vm.isOrderPending(vm.adminReviewOrder)">
-        <div class="manual-pay-title">
-          <span>💵 Filialda to‘lovni qabul qilish</span>
-        </div>
-        <p class="manual-pay-desc">
-          Agar mijoz filialda naqd pul yoki terminal orqali to‘lagan bo‘lsa, usulni tanlab to‘lovni tasdiqlashingiz mumkin:
-        </p>
-        <div class="method-selector">
-          <label class="radio-option">
-            <input type="radio" [(ngModel)]="vm.adminPaymentMethod" value="Cash" />
-            <span>💵 Naqd pul</span>
+        <div class="choices" role="radiogroup" aria-labelledby="admin-method-label">
+          <label class="choice">
+            <input type="radio" name="adminPayMethod" [(ngModel)]="vm.adminPaymentMethod" value="Cash" />
+            <span>Naqd pul</span>
           </label>
-          <label class="radio-option">
-            <input type="radio" [(ngModel)]="vm.adminPaymentMethod" value="CardTransfer" />
-            <span>💳 Terminal / Bank kartasi</span>
+          <label class="choice">
+            <input type="radio" name="adminPayMethod" [(ngModel)]="vm.adminPaymentMethod" value="CardTransfer" />
+            <span>Terminal / Bank kartasi</span>
           </label>
         </div>
-        <div class="form-group-compact mt-2">
-          <label class="form-sub-label">Kassa izohi (ixtiyoriy)</label>
-          <input
-            type="text"
-            class="form-control form-control-sm"
-            [(ngModel)]="vm.adminPaymentNote"
-            placeholder="Masalan: Kassa #1 ga qabul qilindi"
-          />
-        </div>
+        <label class="form-sub-label" for="adminPaymentNote">Kassa izohi (ixtiyoriy)</label>
+        <input
+          id="adminPaymentNote"
+          type="text"
+          class="form-control"
+          [(ngModel)]="vm.adminPaymentNote"
+          placeholder="Masalan: Kassa #1 ga qabul qilindi"
+        />
       </div>
 
-      <!-- Rejection Reason Input (shown only if rejecting) -->
-      <div class="reject-box" *ngIf="vm.showRejectReasonInput" id="adminRejectBox">
-        <label class="form-sub-label text-danger fw-bold">⚠️ Rad etish sababini kiriting (majburiy):</label>
-        <p style="font-size: 0.8rem; color: #b91c1c; margin: 4px 0 8px;">
+      <!-- Rad etish sababi (faqat rad etish rejimida) -->
+      <div class="reject" *ngIf="vm.showRejectReasonInput" id="adminRejectBox">
+        <label class="form-sub-label" for="adminRejectReasonInput">Rad etish sababi (majburiy) *</label>
+        <div class="reject-warning">
           Diqqat: To'lov rad etilsa, buyurtma avtomatik bekor qilinadi va mahsulotlar omborga qaytariladi.
-        </p>
+        </div>
         <textarea
           id="adminRejectReasonInput"
-          class="form-control reject-textarea"
+          class="form-control"
           [class.is-invalid]="vm.rejectReasonHasError && !vm.adminRejectReason.trim()"
+          [attr.aria-invalid]="vm.rejectReasonHasError && !vm.adminRejectReason.trim()"
           rows="2"
           [(ngModel)]="vm.adminRejectReason"
           placeholder="Masalan: Chek yaroqsiz, summa to‘liq tushmagan yoki boshqa sabab..."
           (input)="vm.rejectReasonHasError = false"
         ></textarea>
-        <div class="text-danger error-hint" *ngIf="vm.rejectReasonHasError && !vm.adminRejectReason.trim()">
+        <div class="error-hint" role="alert" *ngIf="vm.rejectReasonHasError && !vm.adminRejectReason.trim()">
           Iltimos, rad etish sababini yozing!
         </div>
       </div>
     </div>
 
     <div class="modal-footer">
-      <button type="button" class="btn btn-secondary btn-sm" (click)="vm.closeAdminPaymentModal()" [disabled]="vm.isAdminProcessingPayment">
-        Yopish
+      <!-- Karta to'lovi kutilmoqda: rad etish yoki tasdiqlash (Cash uchun yashirin) -->
+      <ng-container *ngIf="vm.adminReviewPayment && vm.isPaymentPending(vm.adminReviewPayment) && vm.adminReviewPayment.paymentMethod !== 'Cash'; else closeOnly">
+        @if (vm.showRejectReasonInput) {
+          <button type="button" class="btn btn-secondary" (click)="vm.cancelRejectMode()" [disabled]="vm.isAdminProcessingPayment">
+            Orqaga
+          </button>
+          <button
+            type="button"
+            class="btn btn-danger"
+            (click)="vm.confirmRejectPayment()"
+            [disabled]="vm.isAdminProcessingPayment"
+            [attr.aria-busy]="vm.isAdminProcessingPayment"
+          >
+            {{ vm.isAdminProcessingPayment ? 'Bajarilmoqda...' : 'Rad etishni tasdiqlash' }}
+          </button>
+        } @else {
+          <button type="button" class="btn btn-secondary reject-btn" (click)="vm.startRejectMode()" [disabled]="vm.isAdminProcessingPayment">
+            Rad etish
+          </button>
+          <button
+            type="button"
+            class="btn btn-success"
+            (click)="vm.confirmApprovePayment()"
+            [disabled]="vm.isAdminProcessingPayment"
+            [attr.aria-busy]="vm.isAdminProcessingPayment"
+          >
+            {{ vm.isAdminProcessingPayment ? 'Tasdiqlanmoqda...' : 'To‘lovni tasdiqlash' }}
+          </button>
+        }
+      </ng-container>
+      <ng-template #closeOnly>
+        <button type="button" class="btn btn-secondary" (click)="vm.closeAdminPaymentModal()" [disabled]="vm.isAdminProcessingPayment">
+          Yopish
+        </button>
+      </ng-template>
+
+      <!-- To'lov yozuvi yo'q: to'g'ridan-to'g'ri qabul qilish -->
+      <button
+        *ngIf="!vm.adminReviewPayment && vm.isOrderPending(vm.adminReviewOrder)"
+        type="button"
+        class="btn btn-success"
+        (click)="vm.confirmCashOrDirectPayment()"
+        [disabled]="vm.isAdminProcessingPayment"
+        [attr.aria-busy]="vm.isAdminProcessingPayment"
+      >
+        {{ vm.isAdminProcessingPayment ? 'Tasdiqlanmoqda...' : 'Qabul qilib tasdiqlash' }}
       </button>
-
-      <!-- Case A: CardTransfer Payment Pending -> Reject or Approve (Cash uchun yashirin) -->
-      <ng-container *ngIf="vm.adminReviewPayment && vm.isPaymentPending(vm.adminReviewPayment) && vm.adminReviewPayment.paymentMethod !== 'Cash'">
-        <button
-          *ngIf="!vm.showRejectReasonInput"
-          type="button"
-          class="btn btn-danger btn-sm"
-          (click)="vm.startRejectMode()"
-          [disabled]="vm.isAdminProcessingPayment"
-        >
-          ❌ Rad etish
-        </button>
-        <button
-          *ngIf="vm.showRejectReasonInput"
-          type="button"
-          class="btn btn-secondary btn-sm"
-          (click)="vm.cancelRejectMode()"
-          [disabled]="vm.isAdminProcessingPayment"
-        >
-          Bekor qilish
-        </button>
-        <button
-          *ngIf="vm.showRejectReasonInput"
-          type="button"
-          class="btn btn-danger btn-sm"
-          (click)="vm.confirmRejectPayment()"
-          [disabled]="vm.isAdminProcessingPayment"
-        >
-          <span *ngIf="vm.isAdminProcessingPayment" class="btn-spinner"></span>
-          {{ vm.isAdminProcessingPayment ? 'Bajarilmoqda...' : 'Rad etishni tasdiqlash' }}
-        </button>
-        <button
-          *ngIf="!vm.showRejectReasonInput"
-          type="button"
-          class="btn btn-success btn-sm"
-          (click)="vm.confirmApprovePayment()"
-          [disabled]="vm.isAdminProcessingPayment"
-        >
-          {{ vm.isAdminProcessingPayment ? 'Tasdiqlanmoqda...' : '✅ To‘lovni tasdiqlash' }}
-        </button>
-      </ng-container>
-
-      <!-- Case B: No payment record yet -> Direct cash confirmation -->
-      <ng-container *ngIf="!vm.adminReviewPayment && vm.isOrderPending(vm.adminReviewOrder)">
-        <button
-          type="button"
-          class="btn btn-success btn-sm"
-          (click)="vm.confirmCashOrDirectPayment()"
-          [disabled]="vm.isAdminProcessingPayment"
-        >
-          {{ vm.isAdminProcessingPayment ? 'Tasdiqlanmoqda...' : '✅ To‘lovni qabul qilib tasdiqlash' }}
-        </button>
-      </ng-container>
     </div>
   </div>
 </div>

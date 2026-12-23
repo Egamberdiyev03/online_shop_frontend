@@ -1,30 +1,33 @@
 <div class="modal-overlay" *ngIf="vm.showTrackCurierModal" (click)="vm.closeTrackCurierModal()">
-  <div class="modal-content track-curier-modal" (click)="$event.stopPropagation()">
+  <div class="modal-content track-curier-modal" appDialog aria-labelledby="track-curier-modal-title" (dialogClose)="vm.closeTrackCurierModal()" (click)="$event.stopPropagation()">
     <div class="modal-header">
-      <h3 class="modal-title">📍 Buyurtma #{{ vm.trackingOrder?.id }} — Jonli kuzatuv</h3>
-      <button class="modal-close" (click)="vm.closeTrackCurierModal()">&times;</button>
+      <h3 class="modal-title" id="track-curier-modal-title">Buyurtma #{{ vm.trackingOrder?.id }}: jonli kuzatuv</h3>
+      <button type="button" class="modal-close btn btn-icon" aria-label="Yopish" (click)="vm.closeTrackCurierModal()">
+        <app-line-icon name="close" [size]="20" />
+      </button>
     </div>
+
     <div class="modal-body">
       <!-- Curier summary bar -->
       <div *ngIf="vm.trackedCurier" class="track-curier-card">
         <div class="track-curier-identity">
-          <span class="track-curier-icon">{{ vm.getCurierVehicleIcon(vm.trackedCurier.vehicleType) }}</span>
+          <span class="track-curier-icon"><app-line-icon name="bike" [size]="22" /></span>
           <div>
             <div class="track-curier-name">{{ vm.trackedCurier.name }}</div>
             <div class="track-curier-meta">
               {{ vm.getCurierVehicleLabel(vm.trackedCurier.vehicleType) }} ·
-              <span [style.color]="vm.trackedCurier.isOnline ? '#16a34a' : '#64748b'">
-                {{ vm.trackedCurier.isOnline ? '🟢 Online' : '⚫ Offline' }}
+              <span [style.color]="vm.trackedCurier.isOnline ? 'var(--success-text)' : 'var(--text-muted)'">
+                {{ vm.trackedCurier.isOnline ? 'Online' : 'Offline' }}
               </span>
             </div>
           </div>
         </div>
         <div class="track-curier-actions">
-          <a *ngIf="vm.trackedCurier.phoneNumber" [href]="'tel:' + vm.trackedCurier.phoneNumber" class="btn btn-secondary btn-sm">
-            📞 {{ vm.trackedCurier.phoneNumber }}
+          <a *ngIf="vm.trackedCurier.phoneNumber" [href]="'tel:' + vm.trackedCurier.phoneNumber" class="btn btn-secondary">
+            <app-line-icon name="phone" /> {{ vm.trackedCurier.phoneNumber }}
           </a>
-          <button type="button" class="btn btn-secondary btn-sm" (click)="vm.refreshTrackedCurier()" [disabled]="vm.isLoadingTrack" title="Yangilash">
-            🔄
+          <button type="button" class="btn btn-secondary" (click)="vm.refreshTrackedCurier()" [disabled]="vm.isLoadingTrack" aria-label="Yangilash">
+                <app-line-icon name="refresh" />
           </button>
         </div>
       </div>
@@ -33,15 +36,15 @@
       <div *ngIf="vm.trackEstimate || vm.trackingOrder?.deliveryAddress" class="track-eta-card">
         <div class="track-eta-top" *ngIf="vm.trackEstimate">
           <div class="track-eta-main">
-            <span class="track-eta-badge">⏱️ Taxminiy vaqt: <strong>{{ vm.trackEstimate.minMinutes }}–{{ vm.trackEstimate.maxMinutes }} daqiqa</strong></span>
-            <span class="track-eta-dist">📏 {{ vm.trackEstimate.distanceKm }} km</span>
+            <span class="track-eta-badge">Taxminiy vaqt: <strong>{{ vm.trackEstimate.minMinutes }}–{{ vm.trackEstimate.maxMinutes }} daqiqa</strong></span>
+            <span class="track-eta-dist">{{ vm.trackEstimate.distanceKm }} km</span>
           </div>
           <span class="track-eta-sub">{{ vm.trackLegLabel }} · {{ vm.trackEstimate.isRoadRoute ? "ko'chalar bo'yicha" : 'taxminiy masofa' }}</span>
         </div>
         <div class="track-address-row" *ngIf="vm.trackingOrder">
-          <span>🏢 <strong>Filial:</strong> {{ vm.getBranchName(vm.trackingOrder.companyBranchId) }}</span>
-          <span *ngIf="vm.trackingOrder.deliveryAddress">🏠 <strong>Manzil:</strong> {{ vm.trackingOrder.deliveryAddress }}</span>
-          <span *ngIf="vm.trackingOrder.deliveryNotes" class="track-notes-text">📝 {{ vm.trackingOrder.deliveryNotes }}</span>
+          <span><strong>Filial:</strong> {{ vm.getBranchName(vm.trackingOrder.companyBranchId) }}</span>
+          <span *ngIf="vm.trackingOrder.deliveryAddress"><strong>Manzil:</strong> {{ vm.trackingOrder.deliveryAddress }}</span>
+          <span *ngIf="vm.trackingOrder.deliveryNotes" class="track-notes-text">{{ vm.trackingOrder.deliveryNotes }}</span>
         </div>
       </div>
 
@@ -73,7 +76,7 @@
         *ngIf="vm.trackingOrder && !vm.hasDeliveryCoords(vm.trackingOrder)"
         class="track-info-hint"
       >
-        ℹ️ Buyurtmada yetkazish nuqtasi koordinatasi saqlanmagan — xaritada mavjud nuqtalar ko'rsatilmoqda.
+        Buyurtmada yetkazish nuqtasi koordinatasi saqlanmagan — xaritada mavjud nuqtalar ko'rsatilmoqda.
       </div>
 
       <div *ngIf="vm.hasAnyTrackMapPoint" class="track-footer-meta">
@@ -84,7 +87,7 @@
       </div>
     </div>
     <div class="modal-footer">
-      <button type="button" class="btn btn-primary btn-sm" (click)="vm.closeTrackCurierModal()">
+      <button type="button" class="btn btn-secondary" (click)="vm.closeTrackCurierModal()">
         Yopish
       </button>
     </div>

@@ -1,53 +1,54 @@
 <div class="modal-overlay" *ngIf="vm.showCancelModal" (click)="vm.closeCancelModal()">
-  <div class="modal-content cancel-modal" (click)="$event.stopPropagation()">
-    <div class="modal-header modal-header-danger">
-      <h3 class="modal-title">⚠️ Buyurtmani bekor qilasizmi?</h3>
-      <button class="modal-close" (click)="vm.closeCancelModal()">&times;</button>
+  <div class="modal-content cancel-order-modal" appDialog aria-labelledby="cancel-order-modal-title" (dialogClose)="vm.closeCancelModal()" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3 class="modal-title" id="cancel-order-modal-title">Buyurtmani bekor qilasizmi?</h3>
+      <button type="button" class="modal-close btn btn-icon" aria-label="Yopish" (click)="vm.closeCancelModal()">
+        <app-line-icon name="close" [size]="20" />
+      </button>
     </div>
 
     <div class="modal-body">
-      <p class="cancel-modal-text">
-        Haqiqatan ham <strong>#{{ vm.orderToCancel?.id }}</strong>-raqamli buyurtmani bekor qilishni xohlaysizmi?
-      </p>
-      <div class="cancel-order-summary" *ngIf="vm.orderToCancel">
-        <div class="summary-row">
-          <span>Jami summa:</span>
-          <strong>{{ vm.orderToCancel.grandTotal | number:'1.0-0' }} so'm</strong>
-        </div>
-        <div class="summary-row">
-          <span>Sana:</span>
+      <div class="order" *ngIf="vm.orderToCancel">
+        <div>
+          <strong>Buyurtma #{{ vm.orderToCancel.id }}</strong>
           <span>{{ vm.orderToCancel.createdAt | date:'dd.MM.yyyy HH:mm' }}</span>
         </div>
+        <strong>{{ vm.orderToCancel.grandTotal | number:'1.0-0' }} so'm</strong>
       </div>
-      <!-- Staff uchun bekor qilish sababi (majburiy) -->
-      <div class="cancel-reason-box" *ngIf="vm.isStaffOrderView()">
+
+      <!-- Xodimlar uchun sabab majburiy -->
+      <div class="field" *ngIf="vm.isStaffOrderView()">
         <label class="form-sub-label" for="staffCancelReasonInput">Bekor qilish sababi (majburiy) *</label>
         <textarea
           id="staffCancelReasonInput"
-          class="form-control form-control-sm"
+          class="form-control"
           [(ngModel)]="vm.cancelReason"
           rows="2"
           placeholder="Masalan: Mijoz bilan bog'lanib bo'lmadi, mahsulot tugadi..."
           [class.is-invalid]="vm.cancelReasonError && !vm.cancelReason.trim()"
+          [attr.aria-invalid]="vm.cancelReasonError && !vm.cancelReason.trim()"
           (input)="vm.cancelReasonError = false"
         ></textarea>
-        <div class="text-danger error-hint" *ngIf="vm.cancelReasonError && !vm.cancelReason.trim()">
+        <div class="error-hint" role="alert" *ngIf="vm.cancelReasonError && !vm.cancelReason.trim()">
           Iltimos, bekor qilish sababini kiriting!
         </div>
       </div>
-      <p class="cancel-warning-note">
-        ⚠️ Bekor qilingach, ushbu buyurtma qayta tiklanmaydi.
-      </p>
+
+      <div class="warning">
+        <app-line-icon name="alert" />
+        Bekor qilingach, ushbu buyurtma qayta tiklanmaydi.
+      </div>
     </div>
 
     <div class="modal-footer">
       <button type="button" class="btn btn-secondary" [disabled]="vm.isCancelling" (click)="vm.closeCancelModal()">
         Yo'q, qolsin
       </button>
-      <button 
-        type="button" 
-        class="btn btn-danger" 
+      <button
+        type="button"
+        class="btn btn-danger"
         [disabled]="vm.isCancelling || !!(vm.orderToCancel && vm.actionInProgress.has(vm.orderToCancel.id))"
+        [attr.aria-busy]="vm.isCancelling"
         (click)="vm.confirmCancelOrder()"
       >
         {{ vm.isCancelling ? 'Bekor qilinmoqda...' : 'Ha, bekor qilinsin' }}

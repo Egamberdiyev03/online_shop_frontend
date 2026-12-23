@@ -20,7 +20,6 @@ import { CurierService } from '../../../core/services/curier.service';
 import { MapService, MapLocation, RouteEstimate } from '../../../core/services/map.service';
 import { CurierResponseDto, TransportTypeLabels, TransportTypeIcons } from '../../../core/models/curier.model';
 import { CreateCommentDto } from '../../../core/models/comment.model';
-import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { StatusChipsComponent } from '../../../shared/components/status-chips/status-chips.component';
 import { OrderFiltersComponent } from '../../../shared/components/order-filters/order-filters.component';
 import { getVisiblePages } from '../../../core/utils/pagination.utils';
@@ -37,6 +36,7 @@ import { OrdersEmptyStatesComponent } from './components/orders-empty-states/ord
 import { OrdersPaginationComponent } from './components/orders-pagination/orders-pagination.component';
 import { LoadMoreComponent } from './components/load-more/load-more.component';
 import { PastOrderRowComponent } from './components/past-order-row/past-order-row.component';
+import { OrdersSkeletonComponent } from './components/orders-skeleton/orders-skeleton.component';
 import { OrderCardComponent } from './components/order-card/order-card.component';
 
 @Component({
@@ -44,7 +44,7 @@ import { OrderCardComponent } from './components/order-card/order-card.component
   standalone: true,
   imports: [
     CommonModule,
-    LoadingSpinnerComponent,
+    OrdersSkeletonComponent,
     StatusChipsComponent,
     OrderFiltersComponent,
     PayModalComponent,

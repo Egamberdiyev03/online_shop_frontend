@@ -1,63 +1,53 @@
-<div class="order-actions">
-  <button
-    *ngIf="order.curier"
-    type="button"
-    class="btn btn-secondary btn-sm curier-info-btn"
-    (click)="vm.openCurierInfoModal(order); $event.stopPropagation()"
-    title="Kuryer ma'lumotlarini ko'rish"
-  >
-    {{ vm.getCurierVehicleIcon(order.curier.vehicleType) }} Kuryer
-  </button>
-  <button
-    *ngIf="vm.canCustomerPay(order)"
-    class="btn btn-primary btn-sm pay-btn"
-    (click)="vm.openPayModal(order)"
-  >
-    💳 {{ vm.orderPayments.get(order.id) ? 'Chekni yangilash' : 'To\'lov qilish' }}
-  </button>
-  <button
-    *ngIf="vm.canAssignCurier(order)"
-    class="btn btn-primary btn-sm"
-    (click)="vm.openAssignCurierModal(order)"
-  >
-    🛵 Kuryer biriktirish
-  </button>
-  <button
-    *ngIf="vm.canUnassignCurier(order)"
-    class="btn btn-secondary btn-sm"
-    (click)="vm.unassignCurierFromOrder(order)"
-  >
-    ✖ Kuryerni olib tashlash
-  </button>
-  <button
-    *ngIf="vm.canTrackCurier(order)"
-    class="btn btn-primary btn-sm"
-    (click)="vm.openTrackCurierModal(order)"
-  >
-    📍 Kuryerni kuzatish
-  </button>
-  <button
-    *ngIf="vm.orderPayments.get(order.id)?.chekUrl"
-    class="btn btn-secondary btn-sm"
-    (click)="vm.openViewReceiptModal(order)"
-    title="Chek rasmini ko'rish"
-  >
-    🧾 Chekni ko'rish
-  </button>
-  <a
-    *ngIf="vm.orderPayments.get(order.id) as paymentObj"
-    [routerLink]="['/payments', paymentObj.id]"
-    class="btn btn-secondary btn-sm"
-    title="To'lov tafsiloti va chekni ko'rish"
-  >
-    🔎 To'lovni ko'rish
-  </a>
-  <button
-    *ngIf="vm.canCancel(order.status)"
-    class="btn btn-danger btn-sm cancel-btn"
-    [disabled]="vm.actionInProgress.has(order.id)"
-    (click)="vm.openCancelModal(order)"
-  >
-    ✕ Buyurtmani bekor qilish
-  </button>
+<div class="actions">
+  @if (vm.canCustomerPay(order)) {
+    <button type="button" class="btn btn-primary main pay-btn" (click)="vm.openPayModal(order)">
+      <app-line-icon name="card" />
+      {{ vm.orderPayments.get(order.id) ? 'Chekni yangilash' : 'To\'lov qilish' }}
+    </button>
+  }
+  @if (vm.canTrackCurier(order)) {
+    <button type="button" class="btn btn-primary main track-btn" (click)="vm.openTrackCurierModal(order)">
+      <app-line-icon name="pin" />
+      Kuryerni kuzatish
+    </button>
+  }
+  @if (vm.canAssignCurier(order)) {
+    <button type="button" class="btn btn-primary main" (click)="vm.openAssignCurierModal(order)">
+      <app-line-icon name="bike" />
+      Kuryer biriktirish
+    </button>
+  }
+  @if (order.curier) {
+    <button type="button" class="btn btn-secondary curier-info-btn" (click)="vm.openCurierInfoModal(order)">
+      <app-line-icon name="bike" />
+      Kuryer
+    </button>
+  }
+  @if (vm.orderPayments.get(order.id)?.chekUrl) {
+    <button type="button" class="btn btn-secondary receipt-btn" (click)="vm.openViewReceiptModal(order)">
+      <app-line-icon name="file" />
+      Chekni ko'rish
+    </button>
+  }
+  @if (vm.orderPayments.get(order.id); as payment) {
+    <a class="btn btn-secondary" [routerLink]="['/payments', payment.id]">
+      <app-line-icon name="card" />
+      To'lov tafsiloti
+    </a>
+  }
+  @if (vm.canUnassignCurier(order)) {
+    <button type="button" class="btn btn-secondary" (click)="vm.unassignCurierFromOrder(order)">
+      Kuryerni olib tashlash
+    </button>
+  }
+  @if (vm.canCancel(order.status)) {
+    <button
+      type="button"
+      class="btn cancel-btn"
+      [disabled]="vm.actionInProgress.has(order.id)"
+      (click)="vm.openCancelModal(order)"
+    >
+      Buyurtmani bekor qilish
+    </button>
+  }
 </div>

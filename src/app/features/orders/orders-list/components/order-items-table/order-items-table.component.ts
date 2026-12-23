@@ -11,7 +11,7 @@ import { OrderItem } from '../../../../../core/models/order.model';
   styleUrls: ['../orders-common.css', './order-items-table.component.css']
 })
 export class OrderItemsTableComponent {
-  @Input() items: OrderItem[] = [];
+  @Input() items: Omit<OrderItem, 'orderId'>[] = [];
   /** Xodimlar uchun mahsulot ID si ham ko'rsatiladi */
   @Input() showIds = false;
 }

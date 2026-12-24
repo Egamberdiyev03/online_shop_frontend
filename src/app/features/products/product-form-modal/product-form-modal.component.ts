@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, OnDestroy, Output, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, OnDestroy, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Product, CreateProductDto, UpdateProductDto } from '../../../core/models/product.model';
@@ -104,8 +104,8 @@ import { environment } from '../../../../environments/environment';
                 <div class="image-preview-row" *ngIf="imagePreviewUrl || existingImageUrl">
                   <div class="image-preview">
                     <img [src]="imagePreviewUrl || existingImageUrl" alt="Rasm preview" />
-                    <button type="button" class="remove-image-btn" (click)="removeImage()" title="Rasmni olib tashlash">
-                      &times;
+                    <button type="button" class="remove-image-btn" (click)="removeImage()" title="Rasmni olib tashlash" aria-label="Rasmni olib tashlash">
+                      <span class="remove-image-icon" aria-hidden="true">&times;</span>
                     </button>
                   </div>
                   <div class="change-image-row">
@@ -160,7 +160,7 @@ import { environment } from '../../../../environments/environment';
             <button type="button" class="btn btn-secondary" (click)="onCancel()">
               Bekor qilish
             </button>
-            <button type="submit" class="btn btn-primary" [disabled]="form.invalid || isSubmitting">
+            <button type="submit" class="btn btn-primary" [disabled]="form.invalid || isSubmitting || isReadingImage">
               {{ submitBtnText }}
             </button>
           </div>
@@ -260,27 +260,36 @@ import { environment } from '../../../../environments/environment';
       height: 100%;
       object-fit: cover;
     }
+    /* Bosish maydoni 44px, ko'rinadigan doira esa kichik: global min-height uni cho'zib yubormaydi */
     .remove-image-btn {
       position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: rgba(239, 68, 68, 0.9);
-      color: white;
-      font-size: 0.875rem;
-      font-weight: bold;
+      top: 0;
+      right: 0;
+      width: 44px;
+      height: 44px;
+      padding: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
-      transition: all 0.2s;
+      background: transparent;
       border: none;
-      line-height: 1;
+      cursor: pointer;
     }
-    .remove-image-btn:hover {
+    .remove-image-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
       background: #dc2626;
+      color: white;
+      font-size: 1rem;
+      font-weight: bold;
+      line-height: 1;
+      transition: transform 0.2s;
+    }
+    .remove-image-btn:hover .remove-image-icon {
       transform: scale(1.1);
     }
     .upload-zone {
@@ -380,6 +389,11 @@ export class ProductFormModalComponent implements OnInit, OnDestroy {
   imagePreviewUrl: string | null = null;
   existingImageUrl: string | null = null;
   imageError: string | null = null;
+  isReadingImage = false;
+  // Ota komponent OnPush: o'qish tugagach ko'rinishni o'zimiz yangilaymiz
+  private cdr = inject(ChangeDetectorRef);
+  /** Har yangi tanlov yoki o'chirishda oshadi: eskirgan o'qish natijasi tashlab yuboriladi */
+  private imageReadId = 0;
 
   private readonly MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
   private readonly ALLOWED_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
@@ -391,6 +405,7 @@ export class ProductFormModalComponent implements OnInit, OnDestroy {
 
   get submitBtnText(): string {
     if (this.isSubmitting) return "Saqlanmoqda...";
+    if (this.isReadingImage) return "Rasm o'qilmoqda...";
     return this.product ? "Saqlash" : "Qo'shish";
   }
 
@@ -401,6 +416,7 @@ export class ProductFormModalComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.imageReadId++;
     // Preview URL ni tozalash
     if (this.imagePreviewUrl) {
       URL.revokeObjectURL(this.imagePreviewUrl);
@@ -429,7 +445,7 @@ export class ProductFormModalComponent implements OnInit, OnDestroy {
     }
   }
 
-  onFileSelected(event: Event): void {
+  async onFileSelected(event: Event): Promise<void> {
     const input = event.target as HTMLInputElement;
     if (!input.files || input.files.length === 0) return;
 
@@ -451,18 +467,40 @@ export class ProductFormModalComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // Rasm darhol xotiraga nusxalanadi. Aks holda galereya faylni tanlovdan keyin o'zgartirsa,
+    // brauzer uni yubormaydi va bu "internet yo'q" xatosidek ko'rinadi.
+    const readId = ++this.imageReadId;
+    this.isReadingImage = true;
+    let copy: File;
+    try {
+      copy = new File([await file.arrayBuffer()], file.name, { type: file.type, lastModified: file.lastModified });
+    } catch {
+      if (readId === this.imageReadId) {
+        this.isReadingImage = false;
+        this.imageError = "Rasmni o'qib bo'lmadi. Uni qayta tanlang yoki boshqa rasm tanlang.";
+        input.value = '';
+        this.cdr.markForCheck();
+      }
+      return;
+    }
+    if (readId !== this.imageReadId) return;
+    this.isReadingImage = false;
+
     // Eski preview ni tozalash
     if (this.imagePreviewUrl) {
       URL.revokeObjectURL(this.imagePreviewUrl);
     }
 
-    this.selectedFile = file;
-    this.imagePreviewUrl = URL.createObjectURL(file);
+    this.selectedFile = copy;
+    this.imagePreviewUrl = URL.createObjectURL(copy);
     this.existingImageUrl = null;
     input.value = '';
+    this.cdr.markForCheck();
   }
 
   removeImage(): void {
+    this.imageReadId++;
+    this.isReadingImage = false;
     if (this.imagePreviewUrl) {
       URL.revokeObjectURL(this.imagePreviewUrl);
     }
@@ -499,7 +537,7 @@ export class ProductFormModalComponent implements OnInit, OnDestroy {
   }
 
   onSubmit(): void {
-    if (this.form.invalid) return;
+    if (this.form.invalid || this.isReadingImage) return;
     this.isSubmitting = true;
 
     const val = this.form.value;

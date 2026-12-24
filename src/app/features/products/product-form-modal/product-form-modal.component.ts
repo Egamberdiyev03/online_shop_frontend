@@ -7,6 +7,7 @@ import { CompanyBranch } from '../../../core/models/company-branch.model';
 import { CategoryService } from '../../../core/services/category.service';
 import { AuthStateService } from '../../../core/services/auth-state.service';
 import { CompanyService } from '../../../core/services/company.service';
+import { prepareImageForUpload } from '../../../core/utils/image.utils';
 import { environment } from '../../../../environments/environment';
 
 @Component({
@@ -405,7 +406,7 @@ export class ProductFormModalComponent implements OnInit, OnDestroy {
 
   get submitBtnText(): string {
     if (this.isSubmitting) return "Saqlanmoqda...";
-    if (this.isReadingImage) return "Rasm o'qilmoqda...";
+    if (this.isReadingImage) return "Rasm tayyorlanmoqda...";
     return this.product ? "Saqlash" : "Qo'shish";
   }
 
@@ -467,13 +468,11 @@ export class ProductFormModalComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // Rasm darhol xotiraga nusxalanadi. Aks holda galereya faylni tanlovdan keyin o'zgartirsa,
-    // brauzer uni yubormaydi va bu "internet yo'q" xatosidek ko'rinadi.
     const readId = ++this.imageReadId;
     this.isReadingImage = true;
-    let copy: File;
+    let prepared: File;
     try {
-      copy = new File([await file.arrayBuffer()], file.name, { type: file.type, lastModified: file.lastModified });
+      prepared = await prepareImageForUpload(file);
     } catch {
       if (readId === this.imageReadId) {
         this.isReadingImage = false;
@@ -491,8 +490,8 @@ export class ProductFormModalComponent implements OnInit, OnDestroy {
       URL.revokeObjectURL(this.imagePreviewUrl);
     }
 
-    this.selectedFile = copy;
-    this.imagePreviewUrl = URL.createObjectURL(copy);
+    this.selectedFile = prepared;
+    this.imagePreviewUrl = URL.createObjectURL(prepared);
     this.existingImageUrl = null;
     input.value = '';
     this.cdr.markForCheck();

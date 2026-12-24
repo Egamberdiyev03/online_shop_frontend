@@ -109,8 +109,9 @@ export class ProductListComponent implements OnInit {
     label: opt.label
   }));
 
-  /** Kompaniya adminining o'z filiallari. Boshqa rollarda cheklov yo'q: null */
+  /** Kompaniya yoki filial adminining o'z filiallari. Boshqa rollarda cheklov yo'q: null */
   private ownBranchIds = computed<Set<number> | null>(() => {
+    if (this.authState.isBranchManager()) return new Set([Number(this.authState.userBranchId())]);
     if (!this.authState.isCompanyAdmin()) return null;
     const companyId = Number(this.authState.userCompanyId());
     return new Set(this.branches().filter(b => Number(b.companyId) === companyId).map(b => b.id));
@@ -433,7 +434,7 @@ export class ProductListComponent implements OnInit {
     this.quickCart.change(product, step);
   }
 
-  /** Kompaniya admini faqat o'z filiallaridagi mahsulotni tahrirlaydi va o'chiradi */
+  /** Kompaniya va filial admini faqat o'z filialidagi mahsulotni tahrirlaydi va o'chiradi */
   canManageProduct(product: Product): boolean {
     const own = this.ownBranchIds();
     return this.canManage() && (!own || own.has(product.companyBranchId ?? 0));

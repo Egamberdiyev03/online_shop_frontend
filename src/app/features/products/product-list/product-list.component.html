@@ -64,12 +64,14 @@
   }
 
   <div class="catalog-tools" [appNearViewport]="1600" (nearChange)="isFarDown.set(!$event)">
-    <app-dropdown
-      [options]="branchOptions()"
-      [value]="selectedBranchId()"
-      allLabel="Barcha filiallar"
-      (valueChange)="selectBranch($event)"
-    ></app-dropdown>
+    @if (!authState.isBranchManager()) {
+      <app-dropdown
+        [options]="branchOptions()"
+        [value]="selectedBranchId()"
+        allLabel="Barcha filiallar"
+        (valueChange)="selectBranch($event)"
+      ></app-dropdown>
+    }
     <app-dropdown
       [options]="sortDropdownOptions"
       [value]="sortBy()"

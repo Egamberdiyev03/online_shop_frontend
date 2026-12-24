@@ -64,12 +64,14 @@
   }
 
   <div class="catalog-tools" [appNearViewport]="1600" (nearChange)="isFarDown.set(!$event)">
-    <app-dropdown
-      [options]="branchOptions()"
-      [value]="selectedBranchId()"
-      allLabel="Barcha filiallar"
-      (valueChange)="selectBranch($event)"
-    ></app-dropdown>
+    @if (!authState.isBranchManager()) {
+      <app-dropdown
+        [options]="branchOptions()"
+        [value]="selectedBranchId()"
+        allLabel="Barcha filiallar"
+        (valueChange)="selectBranch($event)"
+      ></app-dropdown>
+    }
     <app-dropdown
       [options]="sortDropdownOptions"
       [value]="sortBy()"
@@ -114,7 +116,7 @@
           [wide]="i % 9 === 8"
           [inCart]="quickCart.quantities().get(product.id) ?? 0"
           [canBuy]="authState.canUseCart()"
-          [canManage]="canManage()"
+          [canManage]="canManageProduct(product)"
           [lowStockThreshold]="LOW_STOCK_THRESHOLD"
           (opened)="tg.hapticImpact('light')"
           (step)="changeQuantity(product, $event)"

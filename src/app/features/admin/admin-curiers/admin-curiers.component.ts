@@ -11,17 +11,19 @@ import { CompanyService } from '../../../core/services/company.service';
 import { AuthStateService } from '../../../core/services/auth-state.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { UserNotificationService } from '../../../core/services/user-notification.service';
-import { CurierResponseDto, TransportType, TransportTypeIcons, TransportTypeLabels, parseCurierStatus } from '../../../core/models/curier.model';
+import { CurierResponseDto, TransportType, TransportTypeLabels, parseCurierStatus } from '../../../core/models/curier.model';
 import { Order, OrderStatus, parseOrderStatus } from '../../../core/models/order.model';
 import { Company } from '../../../core/models/company.model';
 import { CompanyBranch } from '../../../core/models/company-branch.model';
 import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
+import { LineIconComponent } from '../../../shared/icons/line-icon.component';
+import { PickupTextPipe } from '../../../shared/pipes/pickup-text.pipe';
 
 @Component({
   selector: 'app-admin-curiers',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, ImageUrlPipe, StatusBadgeComponent],
+  imports: [CommonModule, FormsModule, RouterModule, ImageUrlPipe, StatusBadgeComponent, LineIconComponent, PickupTextPipe],
   templateUrl: './admin-curiers.component.html',
   styleUrl: './admin-curiers.component.css'
 })
@@ -284,7 +286,7 @@ export class AdminCuriersComponent implements OnInit, OnDestroy {
         fillOpacity: 0.95
       }).addTo(this.listMap!);
       marker.bindPopup(
-        `<strong>${c.name}</strong><br>${this.getTransportLabel(c.vehicleType)}<br>${c.phoneNumber}<br>${c.isOnline ? '🟢 Online' : '⚫ Offline'}`
+        `<strong>${c.name}</strong><br>${this.getTransportLabel(c.vehicleType)}<br>${c.phoneNumber}<br>${c.isOnline ? 'Onlayn' : 'Oflayn'}`
       );
     });
 
@@ -311,7 +313,7 @@ export class AdminCuriersComponent implements OnInit, OnDestroy {
       fillOpacity: 0.95
     })
       .addTo(this.detailMap)
-      .bindPopup(`<strong>${c.name}</strong><br>${c.isOnline ? '🟢 Online' : '⚫ Offline'}`)
+      .bindPopup(`<strong>${c.name}</strong><br>${c.isOnline ? 'Onlayn' : 'Oflayn'}`)
       .openPopup();
   }
 
@@ -409,10 +411,6 @@ export class AdminCuriersComponent implements OnInit, OnDestroy {
 
   getTransportLabel(type: TransportType | string | number): string {
     return TransportTypeLabels[type] || "Noma'lum";
-  }
-
-  getTransportIcon(type: TransportType | string | number): string {
-    return TransportTypeIcons[type] || '🛵';
   }
 
   getCompanyBranchLabel(c: CurierResponseDto): string {

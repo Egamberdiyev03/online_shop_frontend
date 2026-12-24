@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import * as L from 'leaflet';
 import { MapService, MapLocation } from '../../../core/services/map.service';
+import { LineIconComponent } from '../../icons/line-icon.component';
 
 export interface SelectedLocation {
   latitude: number;
@@ -13,7 +14,7 @@ export interface SelectedLocation {
 @Component({
   selector: 'app-location-picker',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, LineIconComponent],
   template: `
     <div class="location-picker">
       <!-- Header -->
@@ -25,7 +26,7 @@ export interface SelectedLocation {
       <!-- Manzil input -->
       <div class="address-input-row">
         <div class="input-wrapper">
-          <span class="input-icon">📍</span>
+          <span class="input-icon"><app-line-icon name="pin" size="1.1em" /></span>
           <input
             type="text"
             [(ngModel)]="addressText"
@@ -40,7 +41,7 @@ export interface SelectedLocation {
           [disabled]="isLocating"
           title="Mening joylashuvim"
         >
-          <span *ngIf="!isLocating">📍</span>
+          <span *ngIf="!isLocating"><app-line-icon name="pin" size="1.1em" /></span>
           <span *ngIf="isLocating" class="locating-spinner"></span>
         </button>
       </div>
@@ -57,7 +58,7 @@ export interface SelectedLocation {
 
       <!-- Tanlangan joy info -->
       <div class="selected-info" *ngIf="selectedLocation">
-        <div class="info-icon">✅</div>
+        <div class="info-icon"><app-line-icon name="check" size="1.1em" /></div>
         <div class="info-content">
           <span class="info-label">Tanlangan joy:</span>
           <span class="info-coords">

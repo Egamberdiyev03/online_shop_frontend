@@ -21,7 +21,7 @@
         [class.active]="activeTab() === 'applications'"
         (click)="activeTab.set('applications')"
       >
-        📝 Kuryer arizalari
+        <app-line-icon name="file" size="1.1em" /> Kuryer arizalari
         @if (applications.length > 0) {
           <span class="tab-count">{{ applications.length }}</span>
         }
@@ -33,11 +33,11 @@
           [class.active]="activeTab() === 'curiers'"
           (click)="activeTab.set('curiers')"
         >
-          🛵 Faol kuryerlar ({{ activeCuriers.length }})
+          <app-line-icon name="bike" size="1.1em" /> Faol kuryerlar ({{ activeCuriers.length }})
         </button>
       } @else {
         <a routerLink="/admin/curiers" class="tab-btn">
-          🛵 Faol kuryerlar ({{ activeCuriers.length }})
+          <app-line-icon name="bike" size="1.1em" /> Faol kuryerlar ({{ activeCuriers.length }})
         </a>
       }
     </div>
@@ -69,7 +69,7 @@
         </div>
       } @else if (applications.length === 0) {
         <div class="empty-state">
-          <div class="empty-icon">📝</div>
+          <div class="empty-icon"><app-line-icon name="file" size="1.1em" /></div>
           <p>Hozircha tasdiqlashni kutayotgan kuryer arizalari yo'q</p>
         </div>
       } @else {
@@ -102,7 +102,7 @@
                     <td data-label="Telefon">{{ c.phoneNumber || '—' }}</td>
                     <td data-label="Transport">
                       <span class="transport-badge">
-                        {{ getTransportIcon(c.vehicleType) }} {{ getTransportLabel(c.vehicleType) }}
+                        {{ getTransportLabel(c.vehicleType) }}
                       </span>
                     </td>
                     <td data-label="Guvohnoma">{{ c.license || '—' }}</td>
@@ -119,7 +119,7 @@
                           (click)="requestAction(c, 'approve')"
                           [disabled]="actionLoading() === c.id"
                         >
-                          {{ actionLoading() === c.id ? 'Kuting...' : '✓ Tasdiqlash' }}
+                          {{ actionLoading() === c.id ? 'Kuting...' : 'Tasdiqlash' }}
                         </button>
                         <button
                           type="button"
@@ -127,7 +127,7 @@
                           (click)="requestAction(c, 'reject')"
                           [disabled]="actionLoading() === c.id"
                         >
-                          ✕ Rad etish
+                          Rad etish
                         </button>
                         <button type="button" class="btn btn-detail btn-sm" (click)="openDetails(c.id)">
                           Ko'rish
@@ -178,8 +178,8 @@
             (ngModelChange)="onOnlineFilterChange($event)"
           >
             <option value="all">Barchasi</option>
-            <option value="online">Faqat Online</option>
-            <option value="offline">Faqat Offline</option>
+            <option value="online">Faqat onlayn</option>
+            <option value="offline">Faqat oflayn</option>
           </select>
           <button
             type="button"
@@ -265,7 +265,7 @@
                     <td data-label="Telefon">{{ c.phoneNumber }}</td>
                     <td data-label="Transport">
                       <span class="transport-badge">
-                        {{ getTransportIcon(c.vehicleType) }} {{ getTransportLabel(c.vehicleType) }}
+                        {{ getTransportLabel(c.vehicleType) }}
                       </span>
                     </td>
                     <td data-label="Holat">
@@ -383,7 +383,7 @@
               <h4>{{ sc.name }}</h4>
               <p class="profile-phone">{{ sc.phoneNumber }}</p>
               <span class="transport-badge">
-                {{ getTransportIcon(sc.vehicleType) }} {{ getTransportLabel(sc.vehicleType) }}
+                {{ getTransportLabel(sc.vehicleType) }}
               </span>
             </div>
           </div>
@@ -456,7 +456,7 @@
           <div>
             <h3>{{ oc.name }} — Buyurtmalari</h3>
             <p class="orders-curier-info">
-              {{ getTransportIcon(oc.vehicleType) }} {{ getTransportLabel(oc.vehicleType) }} · {{ oc.phoneNumber }} ·
+              {{ getTransportLabel(oc.vehicleType) }} · {{ oc.phoneNumber }} ·
               <span [style.color]="oc.isOnline ? '#16a34a' : '#64748b'">
                 {{ oc.isOnline ? 'Online' : 'Offline' }}
               </span>
@@ -513,7 +513,7 @@
                 <div class="order-meta">
                   <span><strong>{{ formatMoney(o.totalPrice) }}</strong></span>
                   @if (o.deliveryAddress) {
-                    <span>{{ o.deliveryAddress }}</span>
+                    <span>{{ o.deliveryAddress | pickupText }}</span>
                   }
                 </div>
 
@@ -568,7 +568,7 @@
           <h3>
             {{ pending.action === 'approve' ? 'Kuryer arizasini tasdiqlash' : 'Kuryer arizasini rad etish' }}
           </h3>
-          <button type="button" class="modal-close" (click)="cancelConfirm()" [disabled]="actionLoading() === pending.curier.id">✕</button>
+          <button type="button" class="modal-close" (click)="cancelConfirm()" [disabled]="actionLoading() === pending.curier.id"><app-line-icon name="close" size="1.1em" /></button>
         </div>
         <div class="modal-body">
           @if (pending.action === 'approve') {

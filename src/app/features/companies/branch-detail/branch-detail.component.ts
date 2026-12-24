@@ -20,6 +20,8 @@ import { MapViewComponent } from '../../../shared/components/map-view/map-view.c
 import { StatCardComponent } from '../../../shared/components/dashboard/stat-card/stat-card.component';
 import { ChartCardComponent, DonutSlice, BarDataPoint } from '../../../shared/components/dashboard/chart-card/chart-card.component';
 import { StarRatingComponent } from '../../../shared/components/star-rating/star-rating.component';
+import { roleLabel } from '../../../core/utils/role-labels';
+import { LineIconComponent, LineIconName } from '../../../shared/icons/line-icon.component';
 
 @Component({
   selector: 'app-branch-detail',
@@ -33,7 +35,8 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
     MapViewComponent,
     StatCardComponent,
     ChartCardComponent,
-    StarRatingComponent
+    StarRatingComponent,
+    LineIconComponent
   ],
   template: `
     <div class="branch-detail-wrapper" *ngIf="branch">
@@ -42,7 +45,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
         <div class="header-left-col">
           <div class="header-top-row">
             <a *ngIf="authState.isBranchManager()" routerLink="/admin" class="back-link">
-              &larr; Admin Panelga qaytish
+              &larr; Boshqaruv paneliga qaytish
             </a>
             <a *ngIf="!authState.isBranchManager()" [routerLink]="['/companies', branch.companyId]" class="back-link">
               &larr; Kompaniyaga qaytish
@@ -50,20 +53,20 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
           </div>
 
           <div class="branch-identity-row">
-            <div class="branch-avatar">🏬</div>
+            <div class="branch-avatar"><app-line-icon name="store" size="1.1em" /></div>
             <div class="branch-title-block">
               <div class="branch-title-line">
                 <h1 class="branch-title">{{ branch.name }}</h1>
                 <span class="branch-id-badge">#{{ branch.id }}</span>
-                <span class="loc-badge" *ngIf="branch.latitude && branch.longitude">🌐 {{ branch.latitude | number:'1.4-4' }}, {{ branch.longitude | number:'1.4-4' }}</span>
+                <span class="loc-badge" *ngIf="branch.latitude && branch.longitude"><app-line-icon name="locate" size="1.1em" /> {{ branch.latitude | number:'1.4-4' }}, {{ branch.longitude | number:'1.4-4' }}</span>
               </div>
               <div class="branch-chips-line">
                 <span class="info-chip" title="Filial manzili">
-                  <span class="chip-icon">📍</span>
+                  <span class="chip-icon"><app-line-icon name="pin" size="1.1em" /></span>
                   <span class="chip-text">{{ branch.address }}</span>
                 </span>
                 <span class="info-chip" *ngIf="branch.phoneNumber" title="Telefon raqami">
-                  <span class="chip-icon">📞</span>
+                  <span class="chip-icon"><app-line-icon name="phone" size="1.1em" /></span>
                   <span class="chip-text">{{ branch.phoneNumber }}</span>
                 </span>
                 <button 
@@ -72,7 +75,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
                   (click)="setTab('location')"
                   title="Filial joylashuvini xaritada ko'rish"
                 >
-                  <span class="chip-icon">🗺️</span>
+                  <span class="chip-icon"><app-line-icon name="map" size="1.1em" /></span>
                   <span>Joylashuv</span>
                 </button>
                 <a 
@@ -83,7 +86,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
                   class="action-chip route-btn"
                   title="Google Maps orqali yo'nalish olish"
                 >
-                  <span class="chip-icon">🧭</span>
+                  <span class="chip-icon"><app-line-icon name="send" size="1.1em" /></span>
                   <span>Yo'nalish</span>
                 </a>
               </div>
@@ -94,13 +97,13 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
         <!-- Admin Actions Right -->
         <div class="header-right-actions" *ngIf="authState.isAdminMode() && !authState.isBranchManager()">
           <button class="btn btn-outline-primary btn-sm" (click)="openAssignModal()" title="Filialga mudir tayinlash">
-            <span>👤</span> Mudir Tayinlash
+            <span><app-line-icon name="user" size="1.1em" /></span> Mudir Tayinlash
           </button>
           <button class="btn btn-secondary btn-sm" (click)="openEditModal()" title="Filial maʻlumotlarini tahrirlash">
-            <span>✏️</span> Tahrirlash
+            <span><app-line-icon name="note" size="1.1em" /></span> Tahrirlash
           </button>
           <button class="btn btn-danger btn-sm" *ngIf="authState.isSuperAdmin()" (click)="deleteBranch()" title="Filialni oʻchirish">
-            <span>🗑️</span> Oʻchirish
+            <span><app-line-icon name="trash" size="1.1em" /></span> Oʻchirish
           </button>
         </div>
       </div>
@@ -112,7 +115,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
         <div class="kpi-grid">
           <app-stat-card
             label="Jami Mahsulotlar"
-            icon="📦"
+            icon="box"
             [value]="products.length"
             unit="ta"
             [growth]="null"
@@ -124,7 +127,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
 
           <app-stat-card
             label="Filial Buyurtmalari"
-            icon="📋"
+            icon="file"
             [value]="branchOrdersCount !== null ? branchOrdersCount : 0"
             unit="ta"
             [growth]="null"
@@ -136,7 +139,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
 
           <app-stat-card
             label="Filial Tushumi"
-            icon="💰"
+            icon="cash"
             [value]="formattedBranchRevenue"
             [unit]="revenueUnit"
             [growth]="null"
@@ -148,7 +151,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
 
           <app-stat-card
             label="Faol Xodimlar"
-            icon="👥"
+            icon="users"
             [value]="branchUsersTotal || branchUsers.length"
             unit="nafar"
             [growth]="null"
@@ -166,7 +169,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
             [class.active]="activeTab === 'products'" 
             (click)="setTab('products')"
           >
-            <span class="tab-icon">📦</span>
+            <span class="tab-icon"><app-line-icon name="box" size="1.1em" /></span>
             <span>Mahsulotlar</span>
             <span class="tab-badge">{{ products.length }}</span>
           </button>
@@ -176,7 +179,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
             [class.active]="activeTab === 'users'" 
             (click)="setTab('users')"
           >
-            <span class="tab-icon">👥</span>
+            <span class="tab-icon"><app-line-icon name="users" size="1.1em" /></span>
             <span>Xodimlar</span>
             <span class="tab-badge">{{ branchUsersTotal || branchUsers.length }}</span>
           </button>
@@ -186,7 +189,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
             [class.active]="activeTab === 'analytics'" 
             (click)="setTab('analytics')"
           >
-            <span class="tab-icon">📊</span>
+            <span class="tab-icon"><app-line-icon name="chart" size="1.1em" /></span>
             <span>Analitika</span>
             <span class="tab-badge" *ngIf="branchOrdersCount">{{ branchOrdersCount }}</span>
           </button>
@@ -196,7 +199,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
             [class.active]="activeTab === 'comments'" 
             (click)="setTab('comments')"
           >
-            <span class="tab-icon">⭐</span>
+            <span class="tab-icon"><app-line-icon name="star" size="1.1em" /></span>
             <span>Sharhlar</span>
             <span class="tab-badge" *ngIf="branchCommentsTotal > 0">{{ branchCommentsTotal }}</span>
           </button>
@@ -206,7 +209,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
             [class.active]="activeTab === 'location'" 
             (click)="setTab('location')"
           >
-            <span class="tab-icon">🗺️</span>
+            <span class="tab-icon"><app-line-icon name="map" size="1.1em" /></span>
             <span>Joylashuv</span>
           </button>
         </div>
@@ -220,7 +223,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
             </div>
 
             <div class="table-search-box" *ngIf="products.length > 0">
-              <span class="search-ico">🔍</span>
+              <span class="search-ico"><app-line-icon name="search" size="1.1em" /></span>
               <input 
                 type="text" 
                 [(ngModel)]="productSearch" 
@@ -235,9 +238,9 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
           <div class="stock-health-widget" *ngIf="products.length > 0">
             <div class="health-header-row">
               <div class="health-title-col">
-                <div class="health-icon-badge" [ngClass]="stockHealthThemeClass">{{ stockHealthIcon }}</div>
+                <div class="health-icon-badge" [ngClass]="stockHealthThemeClass"><app-line-icon [name]="stockHealthIcon" size="1em" /></div>
                 <div>
-                  <h4 class="health-title">Ombor Salomatligi Holati (Stock Health)</h4>
+                  <h4 class="health-title">Ombor Salomatligi Holati</h4>
                   <p class="health-desc">{{ stockHealthDescription }}</p>
                 </div>
               </div>
@@ -349,7 +352,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
                   <td class="date-cell" data-label="Sana">{{ p.createdAt ? (p.createdAt | date:'dd.MM.yyyy') : '—' }}</td>
                   <td class="text-right card-actions">
                     <a [routerLink]="['/products', p.id]" class="btn btn-outline-primary btn-xs">
-                      👁️ Koʻrish
+                      <app-line-icon name="eye" size="1.1em" /> Koʻrish
                     </a>
                   </td>
                 </tr>
@@ -358,7 +361,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
           </div>
 
           <div *ngIf="!isProductsLoading && products.length === 0" class="empty-tab-state">
-            <div class="empty-icon">📦</div>
+            <div class="empty-icon"><app-line-icon name="box" size="1.1em" /></div>
             <h4>Filialda mahsulotlar mavjud emas</h4>
             <p>Ushbu filial omboriga hozircha tovarlar biriktirilmagan.</p>
           </div>
@@ -380,7 +383,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
               <p class="tab-section-subtitle">Ushbu filial faoliyatini boshqaruvchi masʻul shaxslar</p>
             </div>
             <button class="btn btn-primary btn-sm" (click)="openAssignModal()" *ngIf="authState.isAdminMode()">
-              <span>👤</span> Mudir Tayinlash
+              <span><app-line-icon name="user" size="1.1em" /></span> Mudir Tayinlash
             </button>
           </div>
 
@@ -406,12 +409,12 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
                   <td data-label="Telefon">{{ u.phoneNumber || 'Kiritilmagan' }}</td>
                   <td data-label="Roli">
                     <span class="role-pill" [class.manager]="u.role === 'BranchManager'">
-                      {{ u.role === 'BranchManager' ? '🏬 Filial Mudiri' : (u.role || 'Xodim') }}
+                      {{ roleLabel(u.role) || 'Xodim' }}
                     </span>
                   </td>
                   <td *ngIf="authState.isAdminMode()" class="text-right card-actions">
                     <button class="btn btn-danger btn-xs" (click)="removeManager(u)" title="Mudir vazifasidan ozod qilish">
-                      ❌ Vazifadan olish
+                      <app-line-icon name="close" size="1.1em" /> Vazifadan olish
                     </button>
                   </td>
                 </tr>
@@ -426,11 +429,11 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
           </div>
 
           <div *ngIf="!isUsersLoading && branchUsers.length === 0" class="empty-tab-state">
-            <div class="empty-icon">👥</div>
+            <div class="empty-icon"><app-line-icon name="users" size="1.1em" /></div>
             <h4>Hozircha filialga mudir yoki xodim tayinlanmagan</h4>
             <p>Filial ishini yoʻlga qoʻyish uchun masʻul mudirni biriktiring.</p>
             <button class="btn btn-primary btn-sm" (click)="openAssignModal()" *ngIf="authState.isAdminMode()" style="margin-top: 0.5rem;">
-              👤 Birinchi mudirni tayinlash
+              <app-line-icon name="user" size="1.1em" /> Birinchi mudirni tayinlash
             </button>
           </div>
         </div>
@@ -443,7 +446,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
               <p class="tab-section-subtitle">Buyurtmalar taqsimoti, savdo dinamikasi va tovarlar ulushi</p>
             </div>
             <a [routerLink]="['/orders']" [queryParams]="{ branch: branch.id }" class="btn btn-outline-primary btn-sm">
-              📋 Buyurtmalarni ko'rish &rarr;
+              <app-line-icon name="file" size="1.1em" /> Buyurtmalarni ko'rish &rarr;
             </a>
           </div>
 
@@ -482,21 +485,21 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
               <p class="tab-section-subtitle">Mijozlar tomonidan qoldirilgan fikr va baholar ({{ branchCommentsTotal }} ta)</p>
             </div>
             <a routerLink="/admin/comments" class="btn btn-outline-primary btn-sm">
-              💬 Barcha sharhlar &rarr;
+              <app-line-icon name="chat" size="1.1em" /> Barcha sharhlar &rarr;
             </a>
           </div>
 
           <div *ngIf="isCommentsLoading" class="tab-loading">Sharhlar yuklanmoqda...</div>
 
           <div *ngIf="!isCommentsLoading && commentsError" class="empty-tab-state">
-            <div class="empty-icon">⚠️</div>
+            <div class="empty-icon"><app-line-icon name="alert" size="1.1em" /></div>
             <h4>Sharhlarni yuklashda xatolik</h4>
             <p>{{ commentsError }}</p>
             <button type="button" class="btn btn-primary btn-sm" (click)="loadBranchComments()">Qayta urinish</button>
           </div>
 
           <div *ngIf="!isCommentsLoading && !commentsError && branchComments.length === 0" class="empty-tab-state">
-            <div class="empty-icon">⭐</div>
+            <div class="empty-icon"><app-line-icon name="star" size="1.1em" /></div>
             <h4>Sharhlar mavjud emas</h4>
             <p>Ushbu filial tovarlariga hozircha sharhlar qoldirilmagan.</p>
           </div>
@@ -506,9 +509,9 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
               <div class="branch-comment-top">
                 <div class="branch-comment-meta">
                   <a [routerLink]="['/products', c.productId]" class="comment-product-link">
-                    📦 {{ c.productName || ('Mahsulot #' + c.productId) }}
+                    <app-line-icon name="box" size="1.1em" /> {{ c.productName || ('Mahsulot #' + c.productId) }}
                   </a>
-                  <span class="comment-author">👤 {{ c.userName || ('Mijoz #' + c.userId) }}</span>
+                  <span class="comment-author"><app-line-icon name="user" size="1.1em" /> {{ c.userName || ('Mijoz #' + c.userId) }}</span>
                 </div>
                 <div class="branch-comment-right">
                   <app-star-rating [rating]="c.starRating"></app-star-rating>
@@ -535,10 +538,10 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
                 rel="noopener noreferrer" 
                 class="btn btn-outline-primary btn-sm"
               >
-                🧭 Google Maps yo'nalishi
+                <app-line-icon name="send" size="1.1em" /> Google Maps yo'nalishi
               </a>
               <a routerLink="/map" [queryParams]="{ branch: branch.id }" class="btn btn-secondary btn-sm">
-                🗺️ Katta xaritada ochish &rarr;
+                <app-line-icon name="map" size="1.1em" /> Katta xaritada ochish &rarr;
               </a>
             </div>
           </div>
@@ -558,7 +561,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
 
             <!-- Koordinata kiritilmagan bo'lsa -->
             <div *ngIf="!branch.latitude || !branch.longitude" class="empty-tab-state">
-              <div class="empty-icon">📍</div>
+              <div class="empty-icon"><app-line-icon name="pin" size="1.1em" /></div>
               <h4>Bu filial uchun koordinata kiritilmagan</h4>
               <p>Filial xaritada to'g'ri ko'rinishi uchun tahrirlash orqali kenglik va uzunlik koordinatalarini kiriting.</p>
             </div>
@@ -567,7 +570,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
             <div class="branch-info-cards-col">
               <!-- Contact & Location Card -->
               <div class="info-stat-box">
-                <h4 class="box-title">📍 Bog'lanish & Mo'ljal</h4>
+                <h4 class="box-title">Bog'lanish & Mo'ljal</h4>
                 <div class="info-row">
                   <span class="info-row-lbl">Manzil:</span>
                   <span class="info-row-val">{{ branch.address }}</span>
@@ -584,7 +587,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
 
               <!-- Branch Statistics Card -->
               <div class="info-stat-box">
-                <h4 class="box-title">📊 Filial Ko'rsatkichlari</h4>
+                <h4 class="box-title">Filial Ko'rsatkichlari</h4>
                 <div class="stats-mini-grid">
                   <div class="mini-stat-item">
                     <span class="m-val">{{ products.length }}</span>
@@ -1898,6 +1901,7 @@ export class BranchDetailComponent implements OnInit {
   branch: CompanyBranch | null = null;
   isLoading = true;
 
+  readonly roleLabel = roleLabel;
   activeTab: 'products' | 'users' | 'comments' | 'location' | 'analytics' = 'products';
   
   products: Product[] = [];
@@ -2031,12 +2035,12 @@ export class BranchDetailComponent implements OnInit {
     return "health-critical";
   }
 
-  get stockHealthIcon(): string {
+  get stockHealthIcon(): LineIconName {
     const pct = this.stockHealthPercent;
-    if (pct >= 80) return "✅";
-    if (pct >= 50) return "📈";
-    if (pct >= 20) return "⚠️";
-    return "🚨";
+    if (pct >= 80) return 'check';
+    if (pct >= 50) return 'chart';
+    if (pct >= 20) return 'alert';
+    return 'alert';
   }
 
   getStatusPillClass(qty: number): string {

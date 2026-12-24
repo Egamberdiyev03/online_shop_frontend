@@ -1277,19 +1277,19 @@ export class OrdersListComponent implements OnInit, OnDestroy {
   getAdminPaymentBtnLabel(order: Order): string {
     const payment = this.getPayment(order.id);
     if (!payment) {
-      return this.isOrderPending(order) ? '💵 To‘lovni qabul qilish' : '🔎 To‘lovni ko‘rish';
+      return this.isOrderPending(order) ? 'To‘lovni qabul qilish' : 'To‘lovni ko‘rish';
     }
     const pStatus = parsePaymentStatus(payment.status);
     if (pStatus === PaymentStatus.Pending) {
-      return this.isPaidAtBranch(order) ? '💵 To‘lovni qabul qilish' : '⏳ To‘lovni tekshirish';
+      return this.isPaidAtBranch(order) ? 'To‘lovni qabul qilish' : 'To‘lovni tekshirish';
     }
     if (pStatus === PaymentStatus.Completed) {
-      return '✅ To‘lov tasdiqlangan';
+      return 'To‘lov tasdiqlangan';
     }
     if (pStatus === PaymentStatus.Failed) {
-      return '⚠️ To‘lov rad etilgan';
+      return 'To‘lov rad etilgan';
     }
-    return '💳 To‘lov ma’lumotlari';
+    return 'To‘lov ma’lumotlari';
   }
 
   getAdminPaymentBtnClass(order: Order): string {
@@ -2037,7 +2037,7 @@ export class OrdersListComponent implements OnInit, OnDestroy {
       const curierEmoji = this.getCurierVehicleIcon(c.vehicleType);
       const safeCName = this.mapService.escapeHtml(c.name || 'Kuryer');
       const safeCPhone = this.mapService.escapeHtml(c.phoneNumber || '');
-      const popupHtml = `${curierEmoji} <strong>${safeCName}</strong><br>${safeCPhone}<br><small>${c.isOnline ? '🟢 Online' : '⚫ Offline'}</small>`;
+      const popupHtml = `${curierEmoji} <strong>${safeCName}</strong><br>${safeCPhone}<br><small>${c.isOnline ? 'Onlayn' : 'Oflayn'}</small>`;
       if (!this.trackCurierMarker) {
         this.trackCurierMarker = L.marker([curierLoc.latitude, curierLoc.longitude], {
           icon: this.createTrackBadgeIcon(curierEmoji, curierBg),

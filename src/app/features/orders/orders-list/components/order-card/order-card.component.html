@@ -39,7 +39,7 @@
             <app-line-icon name="home" />
             <span class="sr-only">Yetkazish manzili:</span>
             <span>
-              {{ order.deliveryAddress }}
+              {{ order.deliveryAddress | pickupText }}
               @if (order.deliveryNotes) {
                 <small>{{ order.deliveryNotes }}</small>
               }

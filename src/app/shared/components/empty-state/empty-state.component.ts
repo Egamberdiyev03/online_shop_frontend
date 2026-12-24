@@ -1,13 +1,14 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LineIconComponent, LineIconName } from '../../icons/line-icon.component';
 
 @Component({
   selector: 'app-empty-state',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, LineIconComponent],
   template: `
     <div class="empty-state">
-      <div class="empty-icon" aria-hidden="true">{{ icon }}</div>
+      <div class="empty-icon" aria-hidden="true"><app-line-icon [name]="icon" size="1.1em" /></div>
       <h3 class="empty-title">{{ title }}</h3>
       <p class="empty-desc" *ngIf="description">{{ description }}</p>
       <button
@@ -56,7 +57,7 @@ import { CommonModule } from '@angular/common';
   `]
 })
 export class EmptyStateComponent {
-  @Input() icon: string = '📦';
+  @Input() icon: LineIconName = 'box';
   @Input() title: string = "Ma'lumot topilmadi";
   @Input() description: string = "Hozircha hech qanday ma'lumot mavjud emas.";
   @Input() actionText?: string;

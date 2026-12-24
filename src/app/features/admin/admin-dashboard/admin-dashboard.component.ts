@@ -9,12 +9,14 @@ import { AuthStateService } from '../../../core/services/auth-state.service';
 import { Order, OrderStatus, countsAsRevenue, parseOrderStatus } from '../../../core/models/order.model';
 import { PaymentStatus } from '../../../core/models/payment.model';
 import { Product } from '../../../core/models/product.model';
+import { roleLabel } from '../../../core/utils/role-labels';
 import { AdminPendingService } from '../../../core/services/admin-pending.service';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
 import { StatCardComponent } from '../../../shared/components/dashboard/stat-card/stat-card.component';
 import { LowStockWidgetComponent, LowStockItemDto } from '../../../shared/components/dashboard/low-stock-widget/low-stock-widget.component';
 import { ChartCardComponent, DonutSlice, BarDataPoint } from '../../../shared/components/dashboard/chart-card/chart-card.component';
 import { PendingWorkComponent, PendingWorkItem } from './pending-work/pending-work.component';
+import { LineIconComponent, LineIconName } from '../../../shared/icons/line-icon.component';
 
 export interface TopProductItem {
   id: number;
@@ -34,7 +36,8 @@ export interface TopProductItem {
     StatCardComponent,
     LowStockWidgetComponent,
     ChartCardComponent,
-    PendingWorkComponent
+    PendingWorkComponent,
+    LineIconComponent
   ],
   template: `
     <div class="dashboard-wrapper">
@@ -43,7 +46,7 @@ export interface TopProductItem {
         <div class="header-left">
           <div class="header-badge">
             <span class="live-dot"></span>
-            <span>{{ dashboardBadgeText }} &bull; {{ authState.userRole()?.toUpperCase() || 'ADMIN' }}</span>
+            <span>{{ dashboardBadgeText }}</span>
           </div>
           <h1 class="dash-title">Boshqaruv Paneli</h1>
           <p class="dash-subtitle">{{ dashboardSubtitle }}</p>
@@ -51,10 +54,10 @@ export interface TopProductItem {
 
         <div class="header-right">
           <div class="admin-profile-pill">
-            <span class="avatar-icon">👑</span>
+            <span class="avatar-icon"><app-line-icon name="user" size="1.1em" /></span>
             <div class="admin-meta">
               <span class="admin-name">{{ authState.userName() || 'Administrator' }}</span>
-              <span class="admin-role">{{ authState.userRole() || 'SuperAdmin' }}</span>
+              <span class="admin-role">{{ roleLabel(authState.userRole()) }}</span>
             </div>
           </div>
         </div>
@@ -71,7 +74,7 @@ export interface TopProductItem {
           unit="ta tovar"
           [growth]="null"
           timeframe="Aktiv katalog"
-          icon="📦"
+          icon="box"
           theme="blue"
         ></app-stat-card>
 
@@ -82,7 +85,7 @@ export interface TopProductItem {
           unit="ta buyurtma"
           [growth]="null"
           timeframe="Barcha buyurtmalar"
-          icon="📋"
+          icon="file"
           theme="green"
         ></app-stat-card>
 
@@ -93,7 +96,7 @@ export interface TopProductItem {
           unit="so'm"
           [growth]="null"
           timeframe="Jami tushum"
-          icon="💰"
+          icon="cash"
           theme="emerald"
         ></app-stat-card>
 
@@ -113,7 +116,7 @@ export interface TopProductItem {
         <!-- Revenue Analytics (7 vs 30 days) -->
         <div class="analytics-col-main">
           <app-chart-card
-            title="Tushum Analitikasi (Revenue Analytics)"
+            title="Tushum tahlili"
             [subtitle]="revenueChartSubtitle"
             type="bar"
             [showPeriodToggle]="true"
@@ -148,7 +151,7 @@ export interface TopProductItem {
           <div class="top-selling-card">
             <div class="top-selling-header">
               <div class="flex-title-box">
-                <span class="trophy-icon">🏆</span>
+                <span class="trophy-icon"><app-line-icon name="star" size="1.1em" /></span>
                 <div>
                   <h3 class="top-title">Eng Ko'p Sotilgan Tovarlar</h3>
                   <p class="top-subtitle">Oxirgi davrdagi yetakchi mahsulotlar (Top 5)</p>
@@ -210,7 +213,7 @@ export interface TopProductItem {
                   </td>
                   <td class="text-right card-actions">
                     <a [routerLink]="['/orders']" [queryParams]="{ orderId: order.id }" class="table-action-btn" title="Ko'rish">
-                      👁️ Ko'rish
+                      <app-line-icon name="eye" size="1.1em" /> Ko'rish
                     </a>
                   </td>
                 </tr>
@@ -224,11 +227,11 @@ export interface TopProductItem {
 
         <!-- Quick Action Navigation Hub -->
         <div class="quick-actions-card">
-          <h3 class="quick-title">⚡ Tezkor O'tish va Boshqaruv</h3>
+          <h3 class="quick-title">Tezkor O'tish va Boshqaruv</h3>
           <div class="actions-list">
             <!-- Kompaniyalar & Filiallar (SuperAdmin) -->
             <a *ngIf="authState.isSuperAdmin()" routerLink="/companies" class="action-item">
-              <span class="item-icon">🏢</span>
+              <span class="item-icon"><app-line-icon name="building" size="1.1em" /></span>
               <div class="item-text">
                 <span class="item-head">Kompaniyalar & Filiallar</span>
                 <span class="item-sub">Kompaniyalar va filiallar boshqaruvi</span>
@@ -238,7 +241,7 @@ export interface TopProductItem {
 
             <!-- Kategoriyalar va mijozlar (SuperAdmin): telefonda boshqa havolasi yo'q -->
             <a *ngIf="authState.isSuperAdmin()" routerLink="/categories" class="action-item">
-              <span class="item-icon">🏷️</span>
+              <span class="item-icon"><app-line-icon name="tag" size="1.1em" /></span>
               <div class="item-text">
                 <span class="item-head">Kategoriyalar</span>
                 <span class="item-sub">Mahsulot kategoriyalari boshqaruvi</span>
@@ -246,7 +249,7 @@ export interface TopProductItem {
               <span class="item-arrow">&rarr;</span>
             </a>
             <a *ngIf="authState.isSuperAdmin()" routerLink="/customers" class="action-item">
-              <span class="item-icon">👥</span>
+              <span class="item-icon"><app-line-icon name="users" size="1.1em" /></span>
               <div class="item-text">
                 <span class="item-head">Mijozlar</span>
                 <span class="item-sub">Foydalanuvchilar ro'yxati va rollari</span>
@@ -256,7 +259,7 @@ export interface TopProductItem {
 
             <!-- Filiallar (CompanyAdmin) -->
             <a *ngIf="authState.isCompanyAdmin() && authState.userCompanyId()" [routerLink]="['/companies', authState.userCompanyId()]" class="action-item">
-              <span class="item-icon">🏢</span>
+              <span class="item-icon"><app-line-icon name="building" size="1.1em" /></span>
               <div class="item-text">
                 <span class="item-head">Mening Filiallarim</span>
                 <span class="item-sub">O'z kompaniyangiz filiallari</span>
@@ -266,7 +269,7 @@ export interface TopProductItem {
 
             <!-- Mening Filialim (BranchManager) -->
             <a *ngIf="authState.isBranchManager() && authState.userBranchId()" [routerLink]="['/branches', authState.userBranchId()]" class="action-item">
-              <span class="item-icon">🏬</span>
+              <span class="item-icon"><app-line-icon name="store" size="1.1em" /></span>
               <div class="item-text">
                 <span class="item-head">Mening Filialim</span>
                 <span class="item-sub">Filial ma'lumotlari va zaxiralari</span>
@@ -276,7 +279,7 @@ export interface TopProductItem {
 
             <!-- Mahsulotlar Bazasi -->
             <a routerLink="/products" class="action-item">
-              <span class="item-icon">📦</span>
+              <span class="item-icon"><app-line-icon name="box" size="1.1em" /></span>
               <div class="item-text">
                 <span class="item-head">Mahsulotlar Katalogi</span>
                 <span class="item-sub">Narxlar, ombor va tavsiflar</span>
@@ -286,7 +289,7 @@ export interface TopProductItem {
 
             <!-- Buyurtmalar -->
             <a routerLink="/orders" class="action-item">
-              <span class="item-icon">📋</span>
+              <span class="item-icon"><app-line-icon name="file" size="1.1em" /></span>
               <div class="item-text">
                 <span class="item-head">Buyurtmalar</span>
                 <span class="item-sub">Mijozlar buyurtmalari monitoringi</span>
@@ -296,7 +299,7 @@ export interface TopProductItem {
 
             <!-- To'lovlar -->
             <a routerLink="/admin/payments" class="action-item">
-              <span class="item-icon">💳</span>
+              <span class="item-icon"><app-line-icon name="card" size="1.1em" /></span>
               <div class="item-text">
                 <span class="item-head">To'lovlar Monitoringi</span>
                 <span class="item-sub">Tranzaksiyalar va cheklar nazorati</span>
@@ -306,7 +309,7 @@ export interface TopProductItem {
 
             <!-- Kuryerlar -->
             <a routerLink="/admin/curiers" class="action-item">
-              <span class="item-icon">🛵</span>
+              <span class="item-icon"><app-line-icon name="bike" size="1.1em" /></span>
               <div class="item-text">
                 <span class="item-head">Kuryerlar Boshqaruvi</span>
                 <span class="item-sub">Arizalar va faol kuryerlar</span>
@@ -316,7 +319,7 @@ export interface TopProductItem {
 
             <!-- Kuryer arizalari (SuperAdmin / BranchManager / BranchAdmin) -->
             <a *ngIf="authState.canManageCurierApplications()" routerLink="/admin/curier-applications" class="action-item">
-              <span class="item-icon">📝</span>
+              <span class="item-icon"><app-line-icon name="file" size="1.1em" /></span>
               <div class="item-text">
                 <span class="item-head">Kuryer Arizalari</span>
                 <span class="item-sub">Yangi arizalarni ko'rib chiqish</span>
@@ -326,7 +329,7 @@ export interface TopProductItem {
 
             <!-- Filial sharhlari -->
             <a routerLink="/admin/comments" class="action-item">
-              <span class="item-icon">💬</span>
+              <span class="item-icon"><app-line-icon name="chat" size="1.1em" /></span>
               <div class="item-text">
                 <span class="item-head">Filial Sharhlari</span>
                 <span class="item-sub">Mijoz baholari va fikrlari</span>
@@ -336,7 +339,7 @@ export interface TopProductItem {
 
             <!-- Naqd pul hisobi (SuperAdmin / BranchManager) -->
             <a *ngIf="authState.isSuperAdmin() || authState.userRole() === 'BranchManager'" routerLink="/admin/cash" class="action-item">
-              <span class="item-icon">💵</span>
+              <span class="item-icon"><app-line-icon name="cash" size="1.1em" /></span>
               <div class="item-text">
                 <span class="item-head">Naqd Pul Hisobi</span>
                 <span class="item-sub">Kuryerlar qarzi va inkassatsiya</span>
@@ -872,6 +875,7 @@ export class AdminDashboardComponent implements OnInit {
   private productMap = new Map<number, Product>();
 
   authState = inject(AuthStateService);
+  readonly roleLabel = roleLabel;
   private pending = inject(AdminPendingService);
   private customerService = inject(CustomerService);
   private productService = inject(ProductService);
@@ -948,10 +952,10 @@ export class AdminDashboardComponent implements OnInit {
     return "Filialingizning statistikasi, moliyaviy ko'rsatkichlari va tezkor boshqaruv menyusi";
   }
 
-  get statsFirstCardIcon(): string {
-    if (this.authState.isSuperAdmin()) return '👥';
-    if (this.authState.isCompanyAdmin()) return '🏪';
-    return '🏬';
+  get statsFirstCardIcon(): LineIconName {
+    if (this.authState.isSuperAdmin()) return 'users';
+    if (this.authState.isCompanyAdmin()) return 'store';
+    return 'store';
   }
 
   get statsFirstCardLabel(): string {

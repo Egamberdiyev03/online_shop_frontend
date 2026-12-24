@@ -4,11 +4,12 @@ import { RouterModule } from '@angular/router';
 import * as L from 'leaflet';
 import { MapService, MapLocation } from '../../../core/services/map.service';
 import { CompanyBranch } from '../../../core/models/company-branch.model';
+import { LineIconComponent } from '../../icons/line-icon.component';
 
 @Component({
   selector: 'app-map-view',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, LineIconComponent],
   template: `
     <div class="map-container" [style.height]="height">
       <div [id]="mapId" class="map-element"></div>
@@ -21,7 +22,7 @@ import { CompanyBranch } from '../../../core/models/company-branch.model';
 
       <!-- Xarita bo'sh holati -->
       <div class="map-empty" *ngIf="!isLoading && branches.length === 0 && showEmptyState">
-        <span class="empty-icon">🗺️</span>
+        <span class="empty-icon"><app-line-icon name="map" size="1.1em" /></span>
         <p>Lokatsiyali filiallar topilmadi</p>
       </div>
     </div>

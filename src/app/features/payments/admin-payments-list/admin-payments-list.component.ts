@@ -13,11 +13,12 @@ import { Company } from '../../../core/models/company.model';
 import { CompanyBranch } from '../../../core/models/company-branch.model';
 import { PaymentStatusBadgeComponent } from '../../../shared/components/payment-status-badge/payment-status-badge.component';
 import { FilterPanelComponent } from '../../../shared/components/filter-panel/filter-panel.component';
+import { LineIconComponent } from '../../../shared/icons/line-icon.component';
 
 @Component({
   selector: 'app-admin-payments-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, PaymentStatusBadgeComponent, FilterPanelComponent],
+  imports: [CommonModule, RouterModule, FormsModule, PaymentStatusBadgeComponent, FilterPanelComponent, LineIconComponent],
   template: `
     <div class="payments-page-wrapper">
       <!-- Page Header -->
@@ -28,13 +29,13 @@ import { FilterPanelComponent } from '../../../shared/components/filter-panel/fi
             <span class="breadcrumb-sep">&gt;</span>
             <span class="breadcrumb-current">To‘lovlar boshqaruvi</span>
           </div>
-          <h1 class="page-title">💳 To‘lovlar Boshqaruvi</h1>
+          <h1 class="page-title">To‘lovlar Boshqaruvi</h1>
           <p class="page-subtitle">Barcha buyurtmalar to‘lovlari, cheklar tekshiruvi va tasdiqlash markazi</p>
         </div>
 
         <div class="header-right">
           <button class="btn btn-secondary refresh-btn" (click)="loadData()" [disabled]="isLoading" title="Ma'lumotlarni yangilash">
-            <span class="refresh-icon" [class.spinning]="isLoading">🔄</span>
+            <span class="refresh-icon" [class.spinning]="isLoading"><app-line-icon name="refresh" size="1.1em" /></span>
             <span>Yangilash</span>
           </button>
         </div>
@@ -45,7 +46,7 @@ import { FilterPanelComponent } from '../../../shared/components/filter-panel/fi
         <!-- 1. Jami to'lovlar -->
         <div class="summary-card total">
           <div class="card-icon-box">
-            <span class="card-emoji">💳</span>
+            <span class="card-emoji"><app-line-icon name="card" size="1.1em" /></span>
           </div>
           <div class="card-info">
             <span class="card-label">Jami To‘lovlar</span>
@@ -57,7 +58,7 @@ import { FilterPanelComponent } from '../../../shared/components/filter-panel/fi
         <!-- 2. Kutilmoqda -->
         <div class="summary-card pending">
           <div class="card-icon-box">
-            <span class="card-emoji">⏳</span>
+            <span class="card-emoji"><app-line-icon name="clock" size="1.1em" /></span>
           </div>
           <div class="card-info">
             <span class="card-label">Tekshiruv Kutilmoqda</span>
@@ -71,7 +72,7 @@ import { FilterPanelComponent } from '../../../shared/components/filter-panel/fi
         <!-- 3. Tasdiqlangan -->
         <div class="summary-card completed">
           <div class="card-icon-box">
-            <span class="card-emoji">✅</span>
+            <span class="card-emoji"><app-line-icon name="check" size="1.1em" /></span>
           </div>
           <div class="card-info">
             <span class="card-label">Tasdiqlangan</span>
@@ -83,7 +84,7 @@ import { FilterPanelComponent } from '../../../shared/components/filter-panel/fi
         <!-- 4. Rad etilgan -->
         <div class="summary-card failed">
           <div class="card-icon-box">
-            <span class="card-emoji">❌</span>
+            <span class="card-emoji"><app-line-icon name="close" size="1.1em" /></span>
           </div>
           <div class="card-info">
             <span class="card-label">Rad Etilgan</span>
@@ -100,7 +101,7 @@ import { FilterPanelComponent } from '../../../shared/components/filter-panel/fi
           <div class="filter-item search-item">
             <label class="filter-label">Qidiruv</label>
             <div class="search-input-wrapper">
-              <span class="search-icon">🔍</span>
+              <span class="search-icon"><app-line-icon name="search" size="1.1em" /></span>
               <input 
                 type="text" 
                 class="form-control search-input" 
@@ -108,7 +109,7 @@ import { FilterPanelComponent } from '../../../shared/components/filter-panel/fi
                 [ngModel]="searchQuery"
                 (ngModelChange)="onSearchChange($event)"
               />
-              <button *ngIf="searchQuery" class="clear-search-btn" (click)="clearSearch()">✕</button>
+              <button *ngIf="searchQuery" class="clear-search-btn" (click)="clearSearch()"><app-line-icon name="close" size="1.1em" /></button>
             </div>
           </div>
 
@@ -223,7 +224,7 @@ import { FilterPanelComponent } from '../../../shared/components/filter-panel/fi
 
         <!-- Error State -->
         <div class="error-container" *ngIf="hasError && !isLoading">
-          <div class="error-icon">⚠️</div>
+          <div class="error-icon"><app-line-icon name="alert" size="1.1em" /></div>
           <h3 class="error-title">To‘lovlarni yuklashda xatolik yuz berdi</h3>
           <p class="error-message">Serverdan ma‘lumotlarni olish imkoni bo‘lmadi. Internet aloqasini tekshiring.</p>
           <button class="btn btn-primary" (click)="loadData()">Qayta urinish</button>
@@ -231,7 +232,7 @@ import { FilterPanelComponent } from '../../../shared/components/filter-panel/fi
 
         <!-- Empty State -->
         <div class="empty-container" *ngIf="!isLoading && !hasError && payments.length === 0">
-          <div class="empty-icon">📭</div>
+          <div class="empty-icon"><app-line-icon name="mail" size="1.1em" /></div>
           <h3 class="empty-title">To‘lovlar topilmadi</h3>
           <p class="empty-message">Tanlangan parametrlar bo‘yicha hech qanday to‘lov ma‘lumoti mavjud emas.</p>
           <button *ngIf="hasActiveFilters" class="btn btn-secondary" (click)="resetFilters()">
@@ -249,11 +250,11 @@ import { FilterPanelComponent } from '../../../shared/components/filter-panel/fi
                 <th class="th-customer">Mijoz</th>
                 <th class="th-branch">Filial</th>
                 <th class="th-amount" (click)="toggleSort('amount')">
-                  Summa <span class="sort-icon">{{ sortBy === 'amount' ? (sortDirection === 'asc' ? '▲' : '▼') : '↕' }}</span>
+                  Summa <span class="sort-icon">{{ sortBy === 'amount' ? (sortDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
                 </th>
                 <th class="th-status">Holat</th>
                 <th class="th-date" (click)="toggleSort('createdAt')">
-                  Sana <span class="sort-icon">{{ sortBy === 'createdAt' ? (sortDirection === 'asc' ? '▲' : '▼') : '↕' }}</span>
+                  Sana <span class="sort-icon">{{ sortBy === 'createdAt' ? (sortDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
                 </th>
                 <th class="th-actions text-end">Amallar</th>
               </tr>
@@ -325,7 +326,7 @@ import { FilterPanelComponent } from '../../../shared/components/filter-panel/fi
                       (click)="viewDetails(p.id)"
                       title="Batafsil ko'rish"
                     >
-                      👁️ Ko‘rish
+                      <app-line-icon name="eye" size="1.1em" /> Ko‘rish
                     </button>
 
                     <!-- Tezkor Tasdiqlash (Pending karta to'lovi yoki filialda to'lanadigan olib ketish) -->
@@ -336,7 +337,7 @@ import { FilterPanelComponent } from '../../../shared/components/filter-panel/fi
                       (click)="openConfirmModal(p)"
                       title="To'lovni tasdiqlash"
                     >
-                      ✓ {{ isPaidAtBranch(p) ? 'To‘lov olindi' : 'Tasdiqlash' }}
+                      <app-line-icon name="check" size="1.1em" /> {{ isPaidAtBranch(p) ? 'To‘lov olindi' : 'Tasdiqlash' }}
                     </button>
 
                     <!-- Tezkor Rad etish (faqat CardTransfer Pending holatda; Cash uchun yashirin) -->
@@ -347,7 +348,7 @@ import { FilterPanelComponent } from '../../../shared/components/filter-panel/fi
                       (click)="openRejectModal(p)"
                       title="To'lovni rad etish"
                     >
-                      ✕ Rad etish
+                      <app-line-icon name="close" size="1.1em" /> Rad etish
                     </button>
                   </div>
                 </td>
@@ -402,7 +403,7 @@ import { FilterPanelComponent } from '../../../shared/components/filter-panel/fi
       <div class="modal-overlay" *ngIf="showConfirmModal" (click)="closeConfirmModal()">
         <div class="modal-content confirm-modal-card" (click)="$event.stopPropagation()">
           <div class="modal-header">
-            <h3 class="modal-title">✓ To‘lovni tasdiqlash</h3>
+            <h3 class="modal-title">To‘lovni tasdiqlash</h3>
             <button class="modal-close" (click)="closeConfirmModal()">&times;</button>
           </div>
 
@@ -446,7 +447,7 @@ import { FilterPanelComponent } from '../../../shared/components/filter-panel/fi
       <div class="modal-overlay" *ngIf="showRejectModal" (click)="closeRejectModal()">
         <div class="modal-content reject-modal-card" (click)="$event.stopPropagation()">
           <div class="modal-header">
-            <h3 class="modal-title">✕ To‘lovni rad etish</h3>
+            <h3 class="modal-title">To‘lovni rad etish</h3>
             <button class="modal-close" (click)="closeRejectModal()">&times;</button>
           </div>
 
@@ -455,7 +456,7 @@ import { FilterPanelComponent } from '../../../shared/components/filter-panel/fi
               <strong>#{{ selectedPaymentForAction.id }}</strong>-sonli to‘lovni rad etish sababini kiriting. Ushbu ma‘lumot mijozga ko‘rsatiladi.
             </p>
             <p style="font-size: 0.85rem; color: #b91c1c; background: #fee2e2; padding: 8px 10px; border-radius: 6px; margin-top: 8px;">
-              ⚠️ Diqqat: To'lov rad etilsa, buyurtma avtomatik bekor qilinadi va mahsulotlar omborga qaytariladi.
+              <app-line-icon name="alert" size="1.1em" /> Diqqat: To'lov rad etilsa, buyurtma avtomatik bekor qilinadi va mahsulotlar omborga qaytariladi.
             </p>
 
             <div class="form-group mt-3">
@@ -588,10 +589,10 @@ import { FilterPanelComponent } from '../../../shared/components/filter-panel/fi
       font-size: 1.5rem;
       flex-shrink: 0;
     }
-    .summary-card.total .card-icon-box { background: #e0e7ff; }
-    .summary-card.pending .card-icon-box { background: #fef3c7; }
-    .summary-card.completed .card-icon-box { background: #dcfce7; }
-    .summary-card.failed .card-icon-box { background: #fee2e2; }
+    .summary-card.total .card-icon-box { background: #e0e7ff; color: #4338ca; }
+    .summary-card.pending .card-icon-box { background: #fef3c7; color: #b45309; }
+    .summary-card.completed .card-icon-box { background: #dcfce7; color: #15803d; }
+    .summary-card.failed .card-icon-box { background: #fee2e2; color: #b91c1c; }
 
     .card-info {
       flex: 1;

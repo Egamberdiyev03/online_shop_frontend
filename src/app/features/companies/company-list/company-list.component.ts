@@ -11,6 +11,7 @@ import { AuthStateService } from '../../../core/services/auth-state.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
+import { LineIconComponent } from '../../../shared/icons/line-icon.component';
 
 @Component({
   selector: 'app-company-list',
@@ -21,7 +22,8 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
     ReactiveFormsModule, 
     FormsModule,
     LoadingSpinnerComponent, 
-    EmptyStateComponent
+    EmptyStateComponent,
+    LineIconComponent
   ],
   template: `
     <div class="container">
@@ -34,10 +36,10 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
 
         <div class="header-btns" *ngIf="authState.isAdminMode()">
           <button class="btn btn-secondary" (click)="openBranchModal()">
-            <span>📍</span> Yangi Filial Qo'shish
+            <span><app-line-icon name="pin" size="1.1em" /></span> Yangi Filial Qo'shish
           </button>
           <button class="btn btn-primary" *ngIf="authState.isSuperAdmin()" (click)="openCompanyModal()">
-            <span>➕</span> Yangi Kompaniya
+            <span><app-line-icon name="plus" size="1.1em" /></span> Yangi Kompaniya
           </button>
         </div>
       </div>
@@ -45,7 +47,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
       <!-- Stat Overview Cards (Matching UI Spec: **0** Kompaniya, **0** Filial) -->
       <div class="stats-overview-grid">
         <div class="stat-card">
-          <div class="stat-icon-wrap company-stat-icon">🏢</div>
+          <div class="stat-icon-wrap company-stat-icon"><app-line-icon name="building" size="1.1em" /></div>
           <div class="stat-text-wrap">
             <span class="stat-num company-count-val">{{ companies.length }}</span>
             <span class="stat-name">Kompaniya</span>
@@ -53,7 +55,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
         </div>
 
         <div class="stat-card">
-          <div class="stat-icon-wrap branch-stat-icon">📍</div>
+          <div class="stat-icon-wrap branch-stat-icon"><app-line-icon name="pin" size="1.1em" /></div>
           <div class="stat-text-wrap">
             <span class="stat-num branch-count-val">{{ totalBranchesCount }}</span>
             <span class="stat-name">Filial</span>
@@ -61,10 +63,10 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
         </div>
       </div>
 
-      <!-- Search Bar (Matching UI Spec: 🔍) -->
+      <!-- Search Bar (Matching UI Spec) -->
       <div class="filter-bar card">
         <div class="search-box">
-          <span class="search-icon">🔍</span>
+          <span class="search-icon"><app-line-icon name="search" size="1.1em" /></span>
           <input 
             type="text" 
             [(ngModel)]="searchQuery" 
@@ -82,7 +84,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
 
       <app-empty-state 
         *ngIf="!isLoading && filteredCompanies.length === 0"
-        icon="🏢"
+        icon="building"
         title="Kompaniyalar topilmadi"
         description="Qidiruv natijasida birorta ham kompaniya topilmadi."
         [actionText]="emptyActionText"
@@ -93,7 +95,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
       <div class="companies-grid" *ngIf="!isLoading && filteredCompanies.length > 0 && !authState.isCompanyAdmin()">
         <div class="company-card card" *ngFor="let company of filteredCompanies">
           <div class="card-top">
-            <div class="company-icon">🏢</div>
+            <div class="company-icon"><app-line-icon name="building" size="1.1em" /></div>
             <div class="company-title-wrap">
               <h3 class="company-name" [routerLink]="['/companies', company.id]" title="Kompaniya sahifasiga kirish">
                 {{ company.name }} &rarr;
@@ -104,11 +106,11 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
 
           <div class="company-details">
             <div class="detail-item">
-              <span class="detail-icon">📍</span>
+              <span class="detail-icon"><app-line-icon name="pin" size="1.1em" /></span>
               <span class="detail-text">{{ company.address }}</span>
             </div>
             <div class="detail-item">
-              <span class="detail-icon">📞</span>
+              <span class="detail-icon"><app-line-icon name="phone" size="1.1em" /></span>
               <span class="detail-text">{{ company.phoneNumber }}</span>
             </div>
           </div>
@@ -116,7 +118,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
           <!-- Direct Company Link Button -->
           <div class="view-link-row">
             <a [routerLink]="['/companies', company.id]" class="btn btn-outline-primary btn-sm full-btn">
-              👁️ Kompaniya va Filiallarini ko'rish &rarr;
+              <app-line-icon name="eye" size="1.1em" /> Kompaniya va Filiallarini ko'rish &rarr;
             </a>
           </div>
 
@@ -128,7 +130,8 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
                 class="view-branches-btn"
                 (click)="toggleBranches(company)"
               >
-                {{ expandedCompanyId === company.id ? "Yopish ▲" : ("Filiallar (" + getBranchesCount(company.id) + ") ▼") }}
+                {{ expandedCompanyId === company.id ? "Yopish" : ("Filiallar (" + getBranchesCount(company.id) + ")") }}
+                <app-line-icon [name]="expandedCompanyId === company.id ? 'chevronUp' : 'chevronDown'" size="1.1em" />
               </button>
             </div>
 
@@ -142,13 +145,13 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
 
               <div class="branch-item" *ngFor="let branch of companyBranches[company.id]" [routerLink]="['/branches', branch.id]" title="Filial ichiga kirish">
                 <div class="branch-name-row">
-                  <span class="b-name">📍 {{ branch.name }}</span>
+                  <span class="b-name"><app-line-icon name="pin" size="1.1em" /> {{ branch.name }}</span>
                   <span class="b-id">#{{ branch.id }}</span>
                   <span class="b-arrow">&rarr;</span>
                 </div>
-                <div class="b-address">📍 {{ branch.address }}</div>
-                <div class="b-phone" *ngIf="branch.phoneNumber">📞 {{ branch.phoneNumber }}</div>
-                <div class="b-loc" *ngIf="branch.latitude && branch.longitude">🌐 {{ branch.latitude | number:'1.2-2' }}, {{ branch.longitude | number:'1.2-2' }}</div>
+                <div class="b-address"><app-line-icon name="pin" size="1.1em" /> {{ branch.address }}</div>
+                <div class="b-phone" *ngIf="branch.phoneNumber"><app-line-icon name="phone" size="1.1em" /> {{ branch.phoneNumber }}</div>
+                <div class="b-loc" *ngIf="branch.latitude && branch.longitude"><app-line-icon name="locate" size="1.1em" /> {{ branch.latitude | number:'1.2-2' }}, {{ branch.longitude | number:'1.2-2' }}</div>
               </div>
             </div>
           </div>
@@ -156,13 +159,13 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
           <!-- Admin Actions -->
           <div class="company-actions" *ngIf="authState.isAdminMode()">
             <button class="btn btn-primary btn-sm" (click)="openAssignAdminModal(company)" *ngIf="authState.isSuperAdmin()" title="Kompaniyaga admin tayinlash">
-              👤 Admin
+              <app-line-icon name="user" size="1.1em" /> Admin
             </button>
             <button class="btn btn-secondary btn-sm" (click)="openEditCompanyModal(company)">
-              ✏️ Tahrirlash
+              <app-line-icon name="note" size="1.1em" /> Tahrirlash
             </button>
             <button class="btn btn-danger btn-sm" *ngIf="authState.isSuperAdmin()" (click)="deleteCompany(company)">
-              🗑️ O'chirish
+              <app-line-icon name="trash" size="1.1em" /> O'chirish
             </button>
           </div>
         </div>
@@ -172,22 +175,22 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
       <div class="company-admin-dashboard" *ngIf="!isLoading && companies.length > 0 && authState.isCompanyAdmin()">
         <div class="company-header-card card">
            <div class="card-top" style="margin-bottom: 0;">
-              <div class="company-icon">💼</div>
+              <div class="company-icon"><app-line-icon name="building" size="1.1em" /></div>
               <div class="company-title-wrap">
                 <h3 class="company-name" style="font-size: 1.5rem;">{{ companies[0].name }}</h3>
                 <span class="inn-badge">INN: {{ companies[0].inn }}</span>
               </div>
               <button class="btn btn-secondary" style="margin-left: auto;" (click)="openEditCompanyModal(companies[0])">
-                ✏️ Tahrirlash
+                <app-line-icon name="note" size="1.1em" /> Tahrirlash
               </button>
            </div>
            <div class="company-details" style="display: flex; gap: 2rem; margin-top: 1.5rem;">
               <div class="detail-item">
-                <span class="detail-icon">📍</span>
+                <span class="detail-icon"><app-line-icon name="pin" size="1.1em" /></span>
                 <span class="detail-text">{{ companies[0].address }}</span>
               </div>
               <div class="detail-item">
-                <span class="detail-icon">📞</span>
+                <span class="detail-icon"><app-line-icon name="phone" size="1.1em" /></span>
                 <span class="detail-text">{{ companies[0].phoneNumber }}</span>
               </div>
            </div>
@@ -206,9 +209,9 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
                   <span class="b-name" style="font-size: 1.25rem;">{{ branch.name }}</span>
                   <span class="b-id">#{{ branch.id }}</span>
                 </div>
-                <div class="b-address" style="margin-top: 0.75rem;">📍 {{ branch.address }}</div>
-                <div class="b-phone" *ngIf="branch.phoneNumber">📞 {{ branch.phoneNumber }}</div>
-                <div class="b-loc" *ngIf="branch.latitude && branch.longitude">🌐 {{ branch.latitude | number:'1.2-2' }}, {{ branch.longitude | number:'1.2-2' }}</div>
+                <div class="b-address" style="margin-top: 0.75rem;"><app-line-icon name="pin" size="1.1em" /> {{ branch.address }}</div>
+                <div class="b-phone" *ngIf="branch.phoneNumber"><app-line-icon name="phone" size="1.1em" /> {{ branch.phoneNumber }}</div>
+                <div class="b-loc" *ngIf="branch.latitude && branch.longitude"><app-line-icon name="locate" size="1.1em" /> {{ branch.latitude | number:'1.2-2' }}, {{ branch.longitude | number:'1.2-2' }}</div>
            </div>
         </div>
       </div>

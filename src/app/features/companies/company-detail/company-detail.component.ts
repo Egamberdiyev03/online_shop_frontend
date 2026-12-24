@@ -11,6 +11,7 @@ import { Customer } from '../../../core/models/customer.model';
 import { AuthStateService } from '../../../core/services/auth-state.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { LocationPickerComponent, SelectedLocation } from '../../../shared/components/location-picker/location-picker.component';
+import { LineIconComponent } from '../../../shared/icons/line-icon.component';
 
 @Component({
   selector: 'app-company-detail',
@@ -21,7 +22,8 @@ import { LocationPickerComponent, SelectedLocation } from '../../../shared/compo
     ReactiveFormsModule,
     FormsModule,
     LoadingSpinnerComponent,
-    LocationPickerComponent
+    LocationPickerComponent,
+    LineIconComponent
   ],
   template: `
     <div class="company-detail-wrapper" *ngIf="company">
@@ -40,7 +42,7 @@ import { LocationPickerComponent, SelectedLocation } from '../../../shared/compo
 
         <div class="header-actions" *ngIf="authState.isAdminMode()">
           <button class="btn btn-primary" (click)="openCreateBranchModal()">
-            <span>📍</span> Yangi Filial Qoʻshish
+            <span><app-line-icon name="pin" size="1.1em" /></span> Yangi Filial Qoʻshish
           </button>
         </div>
       </div>
@@ -51,7 +53,7 @@ import { LocationPickerComponent, SelectedLocation } from '../../../shared/compo
         <!-- Company Header Info Card -->
         <div class="company-header-card card">
           <div class="company-info-main">
-            <div class="company-icon-box">🏢</div>
+            <div class="company-icon-box"><app-line-icon name="building" size="1.1em" /></div>
             <div class="company-meta-wrap">
               <div class="company-title-row">
                 <h2 class="company-heading">{{ company.name }}</h2>
@@ -59,15 +61,15 @@ import { LocationPickerComponent, SelectedLocation } from '../../../shared/compo
               </div>
               <div class="company-details-row">
                 <div class="detail-pill">
-                  <span class="pill-icon">📍</span>
+                  <span class="pill-icon"><app-line-icon name="pin" size="1.1em" /></span>
                   <span class="pill-text">{{ company.address }}</span>
                 </div>
                 <div class="detail-pill">
-                  <span class="pill-icon">📞</span>
+                  <span class="pill-icon"><app-line-icon name="phone" size="1.1em" /></span>
                   <span class="pill-text">{{ company.phoneNumber }}</span>
                 </div>
                 <div class="detail-pill filial-pill">
-                  <span class="pill-icon">🏬</span>
+                  <span class="pill-icon"><app-line-icon name="store" size="1.1em" /></span>
                   <span class="pill-text"><strong>{{ branches.length }}</strong> ta filial</span>
                 </div>
               </div>
@@ -85,7 +87,7 @@ import { LocationPickerComponent, SelectedLocation } from '../../../shared/compo
 
             <!-- Search box for branches -->
             <div class="branch-search-box" *ngIf="branches.length > 1">
-              <span class="search-ico">🔍</span>
+              <span class="search-ico"><app-line-icon name="search" size="1.1em" /></span>
               <input 
                 type="text" 
                 [(ngModel)]="branchSearch" 
@@ -98,7 +100,7 @@ import { LocationPickerComponent, SelectedLocation } from '../../../shared/compo
 
           <!-- Empty State -->
           <div *ngIf="filteredBranches.length === 0" class="empty-branches-card card">
-            <div class="empty-icon">🏬</div>
+            <div class="empty-icon"><app-line-icon name="store" size="1.1em" /></div>
             <h3 class="empty-title">{{ branches.length === 0 ? "Hozircha filiallar qoʻshilmagan" : "Qidiruv boʻyicha filial topilmadi" }}</h3>
             <p class="empty-desc">
               {{ branches.length === 0 ? "Ushbu kompaniyada hozircha filiallar mavjud emas. Yangi filial qoʻshishingiz mumkin." : "Boshqa qidiruv soʻzini kiritib koʻring." }}
@@ -108,7 +110,7 @@ import { LocationPickerComponent, SelectedLocation } from '../../../shared/compo
               *ngIf="branches.length === 0 && authState.isAdminMode()"
               (click)="openCreateBranchModal()"
             >
-              ➕ Birinchi filialni qoʻshish
+              <app-line-icon name="plus" size="1.1em" /> Birinchi filialni qoʻshish
             </button>
           </div>
 
@@ -118,7 +120,7 @@ import { LocationPickerComponent, SelectedLocation } from '../../../shared/compo
               <!-- Top Row -->
               <div class="branch-card-header">
                 <div class="branch-icon-title">
-                  <span class="branch-ico">📍</span>
+                  <span class="branch-ico"><app-line-icon name="pin" size="1.1em" /></span>
                   <h3
                     class="branch-title"
                     [routerLink]="authState.canViewBranchDetails(branch) ? ['/branches', branch.id] : ['/map']"
@@ -134,15 +136,15 @@ import { LocationPickerComponent, SelectedLocation } from '../../../shared/compo
               <!-- Details -->
               <div class="branch-details-list">
                 <div class="branch-detail-item">
-                  <span class="b-icon">📍</span>
+                  <span class="b-icon"><app-line-icon name="pin" size="1.1em" /></span>
                   <span class="b-val">{{ branch.address }}</span>
                 </div>
                 <div class="branch-detail-item" *ngIf="branch.phoneNumber">
-                  <span class="b-icon">📞</span>
+                  <span class="b-icon"><app-line-icon name="phone" size="1.1em" /></span>
                   <span class="b-val">{{ branch.phoneNumber }}</span>
                 </div>
                 <div class="branch-detail-item coords-item" *ngIf="branch.latitude && branch.longitude">
-                  <span class="b-icon">🗺️</span>
+                  <span class="b-icon"><app-line-icon name="map" size="1.1em" /></span>
                   <span class="b-val coords-val">Xaritada belgilangan ({{ branch.latitude | number:'1.2-2' }}, {{ branch.longitude | number:'1.2-2' }})</span>
                 </div>
               </div>
@@ -150,10 +152,10 @@ import { LocationPickerComponent, SelectedLocation } from '../../../shared/compo
               <!-- Main View Link Button -->
               <div class="branch-view-row">
                 <a *ngIf="authState.canViewBranchDetails(branch)" [routerLink]="['/branches', branch.id]" class="btn btn-outline-primary btn-sm full-btn">
-                  👁️ Filial Mahsulotlari va Boshqaruvi &rarr;
+                  <app-line-icon name="eye" size="1.1em" /> Filial Mahsulotlari va Boshqaruvi &rarr;
                 </a>
                 <a *ngIf="!authState.canViewBranchDetails(branch)" [routerLink]="['/map']" [queryParams]="{ branch: branch.id }" class="btn btn-outline-secondary btn-sm full-btn">
-                  🗺️ Xaritada koʻrish &rarr;
+                  <app-line-icon name="map" size="1.1em" /> Xaritada koʻrish &rarr;
                 </a>
               </div>
 
@@ -164,14 +166,14 @@ import { LocationPickerComponent, SelectedLocation } from '../../../shared/compo
                   (click)="openAssignModal(branch, $event)" 
                   title="Filialga mudir tayinlash"
                 >
-                  👤 Mudir
+                  <app-line-icon name="user" size="1.1em" /> Mudir
                 </button>
                 <button 
                   class="btn btn-secondary btn-xs" 
                   (click)="openEditBranchModal(branch, $event)" 
                   title="Filial maʻlumotlarini tahrirlash"
                 >
-                  ✏️ Tahrirlash
+                  <app-line-icon name="note" size="1.1em" /> Tahrirlash
                 </button>
                 <button 
                   class="btn btn-danger btn-xs" 
@@ -179,7 +181,7 @@ import { LocationPickerComponent, SelectedLocation } from '../../../shared/compo
                   (click)="deleteBranch(branch, $event)" 
                   title="Filialni oʻchirish"
                 >
-                  🗑️ Oʻchirish
+                  <app-line-icon name="trash" size="1.1em" /> Oʻchirish
                 </button>
               </div>
             </div>
@@ -237,7 +239,7 @@ import { LocationPickerComponent, SelectedLocation } from '../../../shared/compo
               <label class="form-label">Xaritadagi joylashuv</label>
               <div class="location-field-box" *ngIf="branchLocation">
                 <div class="loc-coords">
-                  <span class="loc-icon">📍</span>
+                  <span class="loc-icon"><app-line-icon name="pin" size="1.1em" /></span>
                   <span class="loc-text">{{ branchLocation.latitude.toFixed(6) }}, {{ branchLocation.longitude.toFixed(6) }}</span>
                 </div>
                 <button type="button" class="change-loc-btn" (click)="showBranchLocationPicker = true">
@@ -250,7 +252,7 @@ import { LocationPickerComponent, SelectedLocation } from '../../../shared/compo
                 class="btn btn-outline-primary btn-location"
                 (click)="showBranchLocationPicker = true"
               >
-                <span>🗺️</span> Xaritadan tanlash
+                <span><app-line-icon name="map" size="1.1em" /></span> Xaritadan tanlash
               </button>
               <p class="form-hint">Filial joylashuvini xaritada belgilash orqali mijozlarga yo'nalish ko'rsatish imkonini berasiz.</p>
             </div>

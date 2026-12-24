@@ -9,11 +9,12 @@ import { AuthStateService } from '../../../core/services/auth-state.service';
 import { CompanyService } from '../../../core/services/company.service';
 import { prepareImageForUpload } from '../../../core/utils/image.utils';
 import { environment } from '../../../../environments/environment';
+import { LineIconComponent } from '../../../shared/icons/line-icon.component';
 
 @Component({
   selector: 'app-product-form-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, LineIconComponent],
   template: `
     <div class="modal-overlay" (click)="onCancel()">
       <div class="modal-content" (click)="$event.stopPropagation()">
@@ -85,7 +86,7 @@ import { environment } from '../../../../environments/environment';
               </div>
 
               <div class="form-group">
-                <label class="form-label">Filial (Branch) *</label>
+                <label class="form-label">Filial *</label>
                 <select class="form-control" id="companyBranchId" name="companyBranchId" formControlName="companyBranchId">
                   <option [ngValue]="null" disabled>Filial tanlang</option>
                   <option *ngFor="let branch of branches" [value]="branch.id">
@@ -135,7 +136,7 @@ import { environment } from '../../../../environments/environment';
                     class="file-input"
                   />
                   <label for="imageFile" class="upload-label">
-                    <span class="upload-icon">📷</span>
+                    <span class="upload-icon"><app-line-icon name="camera" size="1.1em" /></span>
                     <span class="upload-text">Rasm tanlash</span>
                     <span class="upload-hint">.jpg, .jpeg, .png, .webp (max 5MB)</span>
                   </label>
@@ -147,7 +148,7 @@ import { environment } from '../../../../environments/environment';
             </div>
 
             <div class="form-group">
-              <label class="form-label">Tavsif (Description)</label>
+              <label class="form-label">Tavsif</label>
               <textarea
                 class="form-control"
                 formControlName="description"

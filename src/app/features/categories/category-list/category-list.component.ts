@@ -8,6 +8,7 @@ import { AuthStateService } from '../../../core/services/auth-state.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
+import { LineIconComponent } from '../../../shared/icons/line-icon.component';
 
 @Component({
   selector: 'app-category-list',
@@ -18,7 +19,8 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
     FormsModule,
     RouterModule, 
     LoadingSpinnerComponent, 
-    EmptyStateComponent
+    EmptyStateComponent,
+    LineIconComponent
   ],
   template: `
     <div class="container">
@@ -30,14 +32,14 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
         </div>
 
         <button class="btn btn-primary" (click)="openCreateModal()">
-          <span>➕</span> Yangi Kategoriya
+          <span><app-line-icon name="plus" size="1.1em" /></span> Yangi Kategoriya
         </button>
       </div>
 
-      <!-- Search Bar (Matching UI Spec: 🔍) -->
+      <!-- Search Bar (Matching UI Spec) -->
       <div class="filter-bar card" *ngIf="categories.length > 0 || searchQuery">
         <div class="search-box">
-          <span class="search-icon">🔍</span>
+          <span class="search-icon"><app-line-icon name="search" size="1.1em" /></span>
           <input 
             type="text" 
             [(ngModel)]="searchQuery" 
@@ -55,7 +57,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
 
       <app-empty-state 
         *ngIf="!isLoading && filteredCategories.length === 0"
-        icon="🏷️"
+        icon="tag"
         title="Kategoriyalar topilmadi"
         description="Qidiruv bo'yicha hech qanday kategoriya topilmadi yoki hali qo'shilmagan."
         [actionText]="emptyActionText"
@@ -89,10 +91,10 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
               </td>
               <td class="text-right actions-cell card-actions">
                 <button class="btn btn-secondary btn-sm" (click)="openEditModal(cat)" title="Tahrirlash">
-                  ✏️ Tahrirlash
+                  <app-line-icon name="note" size="1.1em" /> Tahrirlash
                 </button>
                 <button class="btn btn-danger btn-sm" (click)="openDeleteModal(cat)" title="O'chirish">
-                  🗑️ O'chirish
+                  <app-line-icon name="trash" size="1.1em" /> O'chirish
                 </button>
               </td>
             </tr>
@@ -155,7 +157,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
       <div class="modal-overlay" *ngIf="showDeleteModal" (click)="closeDeleteModal()">
         <div class="modal-content modal-sm" (click)="$event.stopPropagation()">
           <div class="modal-header modal-header-danger">
-            <h3 class="modal-title">⚠️ O'chirishni tasdiqlang</h3>
+            <h3 class="modal-title">O'chirishni tasdiqlang</h3>
             <button class="modal-close" (click)="closeDeleteModal()">&times;</button>
           </div>
           <div class="modal-body">
@@ -174,7 +176,7 @@ import { EmptyStateComponent } from '../../../shared/components/empty-state/empt
               [disabled]="isDeleting"
               (click)="confirmDeleteCategory()"
             >
-              {{ isDeleting ? 'O‘chirilmoqda...' : '🗑️ Ha, o‘chirilsin' }}
+              {{ isDeleting ? 'O‘chirilmoqda...' : 'Ha, o‘chirilsin' }}
             </button>
           </div>
         </div>

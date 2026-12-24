@@ -7,16 +7,9 @@ import { Customer } from '../../../core/models/customer.model';
 import { CustomerService } from '../../../core/services/customer.service';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
+import { roleLabel } from '../../../core/utils/role-labels';
 import { getVisiblePages } from '../../../core/utils/pagination.utils';
-
-const ROLE_LABELS: Record<string, string> = {
-  Customer: 'Mijoz',
-  Curier: 'Kuryer',
-  BranchManager: 'Filial Mudiri',
-  BranchAdmin: 'Filial Admin',
-  CompanyAdmin: 'Kompaniya Admini',
-  SuperAdmin: 'Super Admin'
-};
+import { LineIconComponent } from '../../../shared/icons/line-icon.component';
 
 @Component({
   selector: 'app-customer-list',
@@ -25,7 +18,8 @@ const ROLE_LABELS: Record<string, string> = {
     CommonModule, 
     FormsModule,
     LoadingSpinnerComponent, 
-    EmptyStateComponent
+    EmptyStateComponent,
+    LineIconComponent
   ],
   template: `
     <div class="container">
@@ -39,7 +33,7 @@ const ROLE_LABELS: Record<string, string> = {
       <!-- Filters Toolbar -->
       <div class="filters-bar card">
         <div class="search-box">
-          <span class="search-icon">🔍</span>
+          <span class="search-icon"><app-line-icon name="search" size="1.1em" /></span>
           <input
             type="text"
             class="form-control search-input"
@@ -47,7 +41,7 @@ const ROLE_LABELS: Record<string, string> = {
             (ngModelChange)="onSearchChange($event)"
             placeholder="Ism, email, telefon yoki #ID bo'yicha qidirish..."
           />
-          <button *ngIf="searchTerm" type="button" class="clear-search-btn" (click)="clearSearch()">✕</button>
+          <button *ngIf="searchTerm" type="button" class="clear-search-btn" (click)="clearSearch()"><app-line-icon name="close" size="1.1em" /></button>
         </div>
 
         <select class="form-control filter-select" [(ngModel)]="selectedRole" (ngModelChange)="onFilterChange()">
@@ -71,7 +65,7 @@ const ROLE_LABELS: Record<string, string> = {
 
       <app-empty-state 
         *ngIf="!isLoading && customers.length === 0"
-        icon="👥"
+        icon="users"
         [title]="emptyTitle"
         [description]="emptyDescription"
         [actionText]="emptyActionText"
@@ -403,9 +397,7 @@ export class CustomerListComponent implements OnInit, OnDestroy {
     return this.hasActiveFilters ? "Filtrni tozalash" : "";
   }
 
-  roleLabel(role: string): string {
-    return ROLE_LABELS[role] ?? role;
-  }
+  readonly roleLabel = roleLabel;
 
   get visiblePages(): number[] {
     return getVisiblePages(this.currentPage, this.totalPages);

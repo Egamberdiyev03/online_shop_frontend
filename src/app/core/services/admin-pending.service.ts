@@ -22,6 +22,7 @@ export class AdminPendingService {
 
   private lastFetchAt = 0;
   private lastUser = '';
+  private applicationsDenied = false;
 
   refresh(): void {
     const role = this.authState.userRole();
@@ -44,9 +45,13 @@ export class AdminPendingService {
       ).subscribe(res => this.orders.set(res?.totalCount ?? null));
     }
 
-    if (role === 'SuperAdmin' || role === 'BranchManager') {
+    if (this.authState.canManageCurierApplications() && !this.applicationsDenied) {
       this.curierService.getPendingApplications(1, 1).pipe(
-        catchError(() => of(null))
+        catchError(err => {
+          // Server bu rolga ruxsat bermasa, har sahifada ogohlantirish chiqmasligi uchun qayta so'ralmaydi
+          this.applicationsDenied = err?.status === 403;
+          return of(null);
+        })
       ).subscribe(res => this.curierApplications.set(res?.totalCount ?? null));
     }
   }
@@ -56,5 +61,6 @@ export class AdminPendingService {
     this.receipts.set(null);
     this.curierApplications.set(null);
     this.lastFetchAt = 0;
+    this.applicationsDenied = false;
   }
 }

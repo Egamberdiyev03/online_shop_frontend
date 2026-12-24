@@ -314,8 +314,8 @@ export interface TopProductItem {
               <span class="item-arrow">&rarr;</span>
             </a>
 
-            <!-- Kuryer arizalari (SuperAdmin / BranchManager) -->
-            <a *ngIf="authState.isSuperAdmin() || authState.userRole() === 'BranchManager'" routerLink="/admin/curier-applications" class="action-item">
+            <!-- Kuryer arizalari (SuperAdmin / BranchManager / BranchAdmin) -->
+            <a *ngIf="authState.canManageCurierApplications()" routerLink="/admin/curier-applications" class="action-item">
               <span class="item-icon">📝</span>
               <div class="item-text">
                 <span class="item-head">Kuryer Arizalari</span>
@@ -897,7 +897,7 @@ export class AdminDashboardComponent implements OnInit {
         queryParams: { status: PaymentStatus.Pending }
       }
     ];
-    if (this.authState.isSuperAdmin() || this.authState.userRole() === 'BranchManager') {
+    if (this.authState.canManageCurierApplications()) {
       items.push({
         label: 'Kuryer arizasi',
         count: this.pending.curierApplications(),

@@ -83,7 +83,7 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
 
               <a routerLink="/admin/curiers" routerLinkActive="active" class="nav-link">
                 <span>Kuryerlar</span>
-                @if ((authState.isSuperAdmin() || authState.userRole() === 'BranchManager') && pendingCurierAppsCount > 0) {
+                @if (authState.canManageCurierApplications() && pendingCurierAppsCount > 0) {
                   <span class="nav-count-badge">{{ pendingCurierAppsCount }}</span>
                 }
               </a>

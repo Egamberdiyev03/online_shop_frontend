@@ -261,7 +261,7 @@ export const curierGuard: CanActivateFn = (route, state) => {
 };
 
 /**
- * Faqat SuperAdmin va BranchManager uchun kuryer arizalari guardi
+ * Faqat SuperAdmin, BranchManager va BranchAdmin uchun kuryer arizalari guardi
  */
 export const curierApplicationsGuard: CanActivateFn = (route, state) => {
   const authState = inject(AuthStateService);
@@ -273,11 +273,11 @@ export const curierApplicationsGuard: CanActivateFn = (route, state) => {
     return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
   }
 
-  if (authState.isSuperAdmin() || authState.userRole() === 'BranchManager') {
+  if (authState.canManageCurierApplications()) {
     return true;
   }
 
-  notification.error("Kuryer arizalarini faqat SuperAdmin va Filial mudiri ko'rishi mumkin.");
+  notification.error("Kuryer arizalarini faqat SuperAdmin va filial rahbarlari ko'rishi mumkin.");
   return router.createUrlTree([authState.isCurier() ? '/curier' : '/admin']);
 };
 

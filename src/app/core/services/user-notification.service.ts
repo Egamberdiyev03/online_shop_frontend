@@ -588,7 +588,7 @@ export class UserNotificationService implements OnDestroy {
     }
 
     if (this.isCurierApplicationType(item.type)) {
-      if (this.authState.isSuperAdmin() || this.authState.userRole() === 'BranchManager') {
+      if (this.authState.canManageCurierApplications()) {
         this.router.navigate(['/admin/curier-applications']);
       } else {
         this.router.navigate(['/admin/curiers']);

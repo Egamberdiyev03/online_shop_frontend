@@ -11,9 +11,10 @@ import { Payment, PaymentStatus, PaymentStatusLabels, PagedResult, parsePaymentS
 import { Customer } from '../../../core/models/customer.model';
 import { OrderService } from '../../../core/services/order.service';
 import { CompanyService } from '../../../core/services/company.service';
-import { isPaidAtBranch } from '../../../core/utils/pickup.utils';
+import { isPaidAtBranch, isPickupOrder } from '../../../core/utils/pickup.utils';
 import { PaymentService } from '../../../core/services/payment.service';
 import { CustomerService } from '../../../core/services/customer.service';
+import { TelegramService } from '../../../core/services/telegram.service';
 import { AuthStateService } from '../../../core/services/auth-state.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { CommentService } from '../../../core/services/comment.service';
@@ -74,6 +75,7 @@ export class OrdersListComponent implements OnInit, OnDestroy {
   public authState = inject(AuthStateService);
   private notification = inject(NotificationService);
   private mapService = inject(MapService);
+  private telegramService = inject(TelegramService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
@@ -1699,9 +1701,42 @@ export class OrdersListComponent implements OnInit, OnDestroy {
   }
 
   canAssignCurier(order: Order): boolean {
-    if (!this.isStaffOrderView() || order.curierProfileId) return false;
+    // Olib ketishda kuryer kerak emas: mijoz o'zi filialga keladi
+    if (!this.isStaffOrderView() || order.curierProfileId || isPickupOrder(order)) return false;
     const s = parseOrderStatus(order.status);
     return s === OrderStatus.Pending || s === OrderStatus.Confirmed;
+  }
+
+  /** Olib ketish: to'lov olingach, xodim tovarni mijozga topshirib buyurtmani yakunlaydi */
+  canHandOver(order: Order): boolean {
+    return this.isStaffOrderView()
+      && isPickupOrder(order)
+      && !this.isOrderFinal(order.status)
+      && this.isPaymentCompleted(this.getPayment(order.id));
+  }
+
+  async handOverOrder(order: Order): Promise<void> {
+    if (this.actionInProgress.has(order.id)) return;
+    this.actionInProgress.add(order.id);
+
+    const confirmed = await this.telegramService.showConfirm(
+      `#${order.id} buyurtma mijozga topshirildimi? Shundan keyin buyurtma yakunlanadi.`
+    );
+    if (!confirmed) {
+      this.actionInProgress.delete(order.id);
+      return;
+    }
+
+    this.orderService.updateStatus(order.id, OrderStatus.Delivered).subscribe({
+      next: () => {
+        this.notification.success(`#${order.id} buyurtma mijozga topshirildi`);
+        this.reloadOrder(order.id, () => this.actionInProgress.delete(order.id));
+      },
+      error: (err) => {
+        this.actionInProgress.delete(order.id);
+        this.notification.error(this.extractErrorMessage(err, 'Buyurtmani yakunlashda xatolik yuz berdi'));
+      }
+    });
   }
 
   canReassignCurier(order: Order): boolean {

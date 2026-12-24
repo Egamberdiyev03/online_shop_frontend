@@ -2,6 +2,7 @@ import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { Order, OrderStatus } from '../../../../../core/models/order.model';
+import { isPickupOrder } from '../../../../../core/utils/pickup.utils';
 import { StatusBadgeComponent } from '../../../../../shared/components/status-badge/status-badge.component';
 import { OrderItemsTableComponent } from '../order-items-table/order-items-table.component';
 import { OrderPriceSummaryComponent } from '../order-price-summary/order-price-summary.component';
@@ -27,6 +28,13 @@ export class OrderCardComponent {
 
   get staffView(): boolean {
     return this.vm.viewMode === 'all';
+  }
+
+  /** Yetkaziladigan buyurtma, lekin kuryer hali biriktirilmagan */
+  get awaitingCurier(): boolean {
+    const { status } = this.order;
+    return !this.order.curier && !isPickupOrder(this.order)
+      && (status === OrderStatus.Pending || status === OrderStatus.Confirmed);
   }
 
   get mismatchMessage(): string | null {

@@ -65,7 +65,7 @@
             }
           </li>
         }
-        @if (!order.curier && (order.status === vm.OrderStatus.Pending || order.status === vm.OrderStatus.Confirmed)) {
+        @if (awaitingCurier) {
           <li>
             <app-line-icon name="bike" />
             <span>Kuryer tez orada tayinlanadi</span>

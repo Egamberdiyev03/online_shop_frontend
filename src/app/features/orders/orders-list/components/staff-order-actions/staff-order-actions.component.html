@@ -13,6 +13,19 @@
     </button>
   }
 
+  <!-- Olib ketish: to'lov olingach tovarni topshirish -->
+  @if (vm.canHandOver(order)) {
+    <button
+      type="button"
+      class="btn btn-primary main handover-btn"
+      [disabled]="vm.actionInProgress.has(order.id)"
+      (click)="vm.handOverOrder(order)"
+    >
+      <app-line-icon name="check" />
+      Mijozga topshirildi
+    </button>
+  }
+
   <!-- Kuryer biriktirish / almashtirish / olib tashlash (faqat olinmagan bo'lsa) -->
   @if (vm.canAssignCurier(order)) {
     <button

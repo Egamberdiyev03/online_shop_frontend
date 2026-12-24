@@ -72,7 +72,7 @@ export class AdminCuriersComponent implements OnInit, OnDestroy {
   }
 
   get canManageApplications(): boolean {
-    return this.authState.isSuperAdmin() || this.authState.userRole() === 'BranchManager';
+    return this.authState.canManageCurierApplications();
   }
 
   ngOnInit(): void {

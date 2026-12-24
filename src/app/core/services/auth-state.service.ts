@@ -77,6 +77,9 @@ export class AuthStateService {
     return role === 'SuperAdmin' || role === 'CompanyAdmin' || role === 'BranchManager' || role === 'BranchAdmin';
   });
 
+  /** Kuryer arizalarini ko'rish, tasdiqlash va rad etish: SuperAdmin, BranchManager, BranchAdmin */
+  canManageCurierApplications = computed(() => this.isSuperAdmin() || this.isBranchManager());
+
   hasAnyRole(roles: string[]): boolean {
     const current = this.userRole();
     return current ? roles.includes(current) : false;

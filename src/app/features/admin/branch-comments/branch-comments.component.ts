@@ -17,6 +17,7 @@ import { NotificationService } from '../../../core/services/notification.service
 import { StarRatingComponent } from '../../../shared/components/star-rating/star-rating.component';
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
+import { FilterPanelComponent } from '../../../shared/components/filter-panel/filter-panel.component';
 
 type CommentSortOption = 'date_desc' | 'date_asc' | 'rating_asc' | 'rating_desc';
 
@@ -29,7 +30,8 @@ type CommentSortOption = 'date_desc' | 'date_asc' | 'rating_asc' | 'rating_desc'
     RouterModule,
     StarRatingComponent,
     LoadingSpinnerComponent,
-    EmptyStateComponent
+    EmptyStateComponent,
+    FilterPanelComponent
   ],
   template: `
     <div class="branch-comments-page">
@@ -77,7 +79,7 @@ type CommentSortOption = 'date_desc' | 'date_asc' | 'rating_asc' | 'rating_desc'
       </div>
 
       <!-- Filters Card -->
-      <div class="filters-card card">
+      <app-filter-panel class="filters-card card" [activeCount]="activeFiltersCount" (cleared)="resetFilters()">
         <div class="filters-grid">
           <!-- Comment text search -->
           <div class="filter-item search-item">
@@ -180,7 +182,7 @@ type CommentSortOption = 'date_desc' | 'date_asc' | 'rating_asc' | 'rating_desc'
             </button>
           </div>
         </div>
-      </div>
+      </app-filter-panel>
 
       <!-- Loading -->
       <app-loading-spinner *ngIf="isLoading" message="Sharhlar yuklanmoqda..."></app-loading-spinner>
@@ -553,6 +555,11 @@ type CommentSortOption = 'date_desc' | 'date_asc' | 'rating_asc' | 'rating_desc'
 
     .reset-btn {
       height: 42px;
+    }
+
+    @media (max-width: 768px) {
+      .filters-card { padding: 0.375rem 0.875rem; }
+      .filter-item.reset-item { display: none; }
     }
 
     /* Error card */
@@ -1023,13 +1030,17 @@ export class BranchCommentsComponent implements OnInit, OnDestroy {
   }
 
   get hasActiveFilters(): boolean {
-    return !!(
-      this.contentSearch.trim() ||
-      (this.canSelectBranch && this.selectedBranchId) ||
-      this.selectedProductId ||
-      this.selectedRating ||
+    return this.activeFiltersCount > 0;
+  }
+
+  get activeFiltersCount(): number {
+    return [
+      this.contentSearch.trim(),
+      this.canSelectBranch && this.selectedBranchId,
+      this.selectedProductId,
+      this.selectedRating,
       this.sortOption !== 'date_desc'
-    );
+    ].filter(Boolean).length;
   }
 
   get visiblePages(): number[] {

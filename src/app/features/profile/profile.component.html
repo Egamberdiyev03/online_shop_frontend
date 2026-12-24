@@ -116,10 +116,12 @@
               <app-profile-row icon="user" tone="violet" label="Mijozlar" value="Ro'yxat" />
             </a>
           }
-          @if (authState.isSuperAdmin() || authState.userRole() === 'BranchManager') {
+          @if (authState.canManageCurierApplications()) {
             <a routerLink="/admin/curier-applications" class="menu-item" (click)="onMenuClick()">
               <app-profile-row icon="file" tone="warning" label="Kuryer arizalari" value="Tasdiqlash" />
             </a>
+          }
+          @if (authState.isSuperAdmin() || authState.userRole() === 'BranchManager') {
             <a routerLink="/admin/cash" class="menu-item" (click)="onMenuClick()">
               <app-profile-row icon="cash" tone="success" label="Naqd pul hisobi" value="Inkassatsiya" />
             </a>

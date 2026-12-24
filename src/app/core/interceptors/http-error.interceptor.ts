@@ -73,7 +73,11 @@ export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       // Boshqa xatolar uchun server xabarini olish
-      if (error.error) {
+      if (error.status === 413) {
+        // nginx matn o'rniga HTML sahifa qaytaradi
+        errorMessage = 'Rasm yoki fayl hajmi juda katta. Kichikroq faylni tanlang.';
+        errorTitle = 'Hajmi juda katta';
+      } else if (error.error) {
         if (typeof error.error === 'string') {
           errorMessage = error.error;
         } else if (error.error.message) {

@@ -16,9 +16,9 @@ import { Company } from '../../../core/models/company.model';
       <div class="filter-panel-header" (click)="toggleCollapse()">
         <div class="header-left-title">
           <span class="filter-header-icon">🔍</span>
-          <span class="filter-header-title">Filtrlar va saralash</span>
+          <span class="filter-header-title">Filtrlar<span [class.phone-hidden]="activeFiltersCount > 0"> va saralash</span></span>
           <span class="active-filters-badge" *ngIf="activeFiltersCount > 0">
-            {{ activeFiltersCount }} faol
+            {{ activeFiltersCount }}<span class="phone-hidden"> faol</span>
           </span>
         </div>
 
@@ -31,11 +31,17 @@ import { Company } from '../../../core/models/company.model';
           >
             ✕ Tozalash
           </button>
-          <button type="button" class="collapse-toggle-btn" [class.collapsed]="isCollapsed">
+          <button
+            type="button"
+            class="collapse-toggle-btn"
+            [class.collapsed]="isCollapsed"
+            [attr.aria-expanded]="!isCollapsed"
+            aria-label="Filtrlar va saralash"
+          >
             @if (isCollapsed) {
-              ▼ Ko'rsatish
+              ▼<span class="phone-hidden"> Ko'rsatish</span>
             } @else {
-              ▲ Yashirish
+              ▲<span class="phone-hidden"> Yashirish</span>
             }
           </button>
         </div>
@@ -175,7 +181,7 @@ import { Company } from '../../../core/models/company.model';
               Qidiruv: "{{ filter.search }}"
               <button (click)="clearSearch()">×</button>
             </span>
-            <span class="active-tag" *ngIf="filter.branchId">
+            <span class="active-tag" *ngIf="showBranchFilter && filter.branchId">
               Filial #{{ filter.branchId }}
               <button (click)="filter.branchId = null; onFilterChanged()">×</button>
             </span>
@@ -262,6 +268,7 @@ import { Company } from '../../../core/models/company.model';
       padding: 0.15rem 0.55rem;
       border-radius: 9999px;
       margin-left: 0.25rem;
+      white-space: nowrap;
     }
 
     .header-right-actions {
@@ -278,6 +285,7 @@ import { Company } from '../../../core/models/company.model';
       font-weight: 600;
       cursor: pointer;
       padding: 0.2rem 0.4rem;
+      white-space: nowrap;
     }
 
     .clear-filters-link:hover {
@@ -293,6 +301,7 @@ import { Company } from '../../../core/models/company.model';
       font-weight: 600;
       color: #64748b;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .filter-panel-body {
@@ -321,6 +330,26 @@ import { Company } from '../../../core/models/company.model';
       }
       .filters-grid {
         grid-template-columns: 1fr;
+      }
+      .phone-hidden {
+        display: none;
+      }
+      .filter-panel-header {
+        padding: 0.5rem 0.75rem;
+        gap: 0.5rem;
+      }
+      .filter-header-title {
+        white-space: nowrap;
+      }
+      .header-right-actions {
+        gap: 0.25rem;
+      }
+      .clear-filters-link,
+      .collapse-toggle-btn {
+        min-height: 44px;
+      }
+      .collapse-toggle-btn {
+        min-width: 44px;
       }
     }
 
@@ -622,7 +651,8 @@ export class OrderFiltersComponent implements OnInit, OnDestroy {
 
   resetFilters(): void {
     this.filter.search = '';
-    this.filter.branchId = null;
+    // Filial tanlanmaydigan rolda (filial admini) u filtr emas, doimiy cheklov
+    if (this.showBranchFilter) this.filter.branchId = null;
     this.filter.companyId = null;
     this.filter.curierProfileId = null;
     this.filter.dateFrom = null;
@@ -637,7 +667,7 @@ export class OrderFiltersComponent implements OnInit, OnDestroy {
   get activeFiltersCount(): number {
     let count = 0;
     if (this.filter.search && this.filter.search.trim()) count++;
-    if (this.filter.branchId !== null && this.filter.branchId !== undefined) count++;
+    if (this.showBranchFilter && this.filter.branchId !== null && this.filter.branchId !== undefined) count++;
     if (this.filter.companyId !== null && this.filter.companyId !== undefined) count++;
     if (this.filter.curierProfileId !== null && this.filter.curierProfileId !== undefined) count++;
     if (this.filter.dateFrom) count++;

@@ -1,17 +1,14 @@
 import { Component, OnInit, OnDestroy, inject, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router, NavigationEnd } from '@angular/router';
-import { Subscription, of } from 'rxjs';
-import { catchError, filter } from 'rxjs/operators';
+import { Subscription } from 'rxjs';
+import { filter } from 'rxjs/operators';
 import { CartService } from '../../core/services/cart.service';
 import { AuthStateService } from '../../core/services/auth-state.service';
-import { CurierService } from '../../core/services/curier.service';
-import { OrderService } from '../../core/services/order.service';
-import { PaymentService } from '../../core/services/payment.service';
+import { AdminPendingService } from '../../core/services/admin-pending.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { UserNotificationService } from '../../core/services/user-notification.service';
 import { BackButtonService } from '../../core/services/back-button.service';
-import { PaymentStatus } from '../../core/models/payment.model';
 import { NotificationBellComponent } from '../../shared/components/notification-bell/notification-bell.component';
 import { LayoutService } from '../layout.service';
 import { NavIconComponent } from '../nav-icon/nav-icon.component';
@@ -654,21 +651,26 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
 export class NavbarComponent implements OnInit, OnDestroy {
   cartService = inject(CartService);
   authState = inject(AuthStateService);
-  curierService = inject(CurierService);
-  private orderService = inject(OrderService);
-  private paymentService = inject(PaymentService);
+  private pending = inject(AdminPendingService);
   private userNotification = inject(UserNotificationService);
   backButtonService = inject(BackButtonService);
   themeService = inject(ThemeService);
   layout = inject(LayoutService);
   private router = inject(Router);
 
-  pendingOrdersCount = 0;
-  pendingPaymentsCount = 0;
-  pendingCurierAppsCount = 0;
+  get pendingOrdersCount(): number {
+    return this.pending.orders() ?? 0;
+  }
+
+  get pendingPaymentsCount(): number {
+    return this.pending.receipts()?.length ?? 0;
+  }
+
+  get pendingCurierAppsCount(): number {
+    return this.pending.curierApplications() ?? 0;
+  }
 
   private sub = new Subscription();
-  private lastBadgeFetchAt = 0;
 
   constructor() {
     effect(() => {
@@ -678,11 +680,9 @@ export class NavbarComponent implements OnInit, OnDestroy {
       this.userNotification.lastCurierApplicationAt();
 
       if (isAuth && role && this.authState.isAdminRole()) {
-        this.loadAdminBadges();
+        this.pending.refresh();
       } else {
-        this.pendingOrdersCount = 0;
-        this.pendingPaymentsCount = 0;
-        this.pendingCurierAppsCount = 0;
+        this.pending.reset();
       }
     });
   }
@@ -691,7 +691,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.sub.add(
       this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => {
         if (this.authState.isAuthenticated() && this.authState.isAdminRole()) {
-          this.loadAdminBadges();
+          this.pending.refresh();
         }
       })
     );
@@ -718,46 +718,5 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   toggleTheme(): void {
     this.themeService.toggleTheme();
-  }
-
-  private loadAdminBadges(): void {
-    const now = Date.now();
-    if (now - this.lastBadgeFetchAt < 500) return;
-    this.lastBadgeFetchAt = now;
-
-    const role = this.authState.userRole();
-    const branchId = (role === 'BranchManager' || role === 'BranchAdmin')
-      ? (this.authState.userBranchId() || undefined)
-      : undefined;
-
-    this.paymentService.getAllPayments(PaymentStatus.Pending, branchId).pipe(
-      catchError(() => of([]))
-    ).subscribe(payments => {
-      this.pendingPaymentsCount = (payments || []).filter(p => p.paymentMethod !== 'Cash').length;
-    });
-
-    if (role === 'SuperAdmin' || role === 'CompanyAdmin' || role === 'BranchManager') {
-      this.orderService.getAllPaged({
-        pageNumber: 1,
-        pageSize: 1,
-        filters: { status: 'Pending' }
-      }).pipe(
-        catchError(() => of({ items: [], totalCount: 0, pageNumber: 1, pageSize: 1, totalPages: 0, hasPreviousPage: false, hasNextPage: false }))
-      ).subscribe(res => {
-        this.pendingOrdersCount = res?.totalCount || 0;
-      });
-    } else {
-      this.pendingOrdersCount = 0;
-    }
-
-    if (role === 'SuperAdmin' || role === 'BranchManager') {
-      this.curierService.getPendingApplications(1, 1).pipe(
-        catchError(() => of({ items: [], totalCount: 0, pageNumber: 1, pageSize: 1, totalPages: 0, hasPreviousPage: false, hasNextPage: false }))
-      ).subscribe(res => {
-        this.pendingCurierAppsCount = res?.totalCount || 0;
-      });
-    } else {
-      this.pendingCurierAppsCount = 0;
-    }
   }
 }

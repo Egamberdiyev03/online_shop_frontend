@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { CustomerService } from '../../../core/services/customer.service';
@@ -7,11 +7,14 @@ import { OrderService } from '../../../core/services/order.service';
 import { CompanyService } from '../../../core/services/company.service';
 import { AuthStateService } from '../../../core/services/auth-state.service';
 import { Order, OrderStatus, countsAsRevenue, parseOrderStatus } from '../../../core/models/order.model';
+import { PaymentStatus } from '../../../core/models/payment.model';
 import { Product } from '../../../core/models/product.model';
+import { AdminPendingService } from '../../../core/services/admin-pending.service';
 import { StatusBadgeComponent } from '../../../shared/components/status-badge/status-badge.component';
 import { StatCardComponent } from '../../../shared/components/dashboard/stat-card/stat-card.component';
 import { LowStockWidgetComponent, LowStockItemDto } from '../../../shared/components/dashboard/low-stock-widget/low-stock-widget.component';
 import { ChartCardComponent, DonutSlice, BarDataPoint } from '../../../shared/components/dashboard/chart-card/chart-card.component';
+import { PendingWorkComponent, PendingWorkItem } from './pending-work/pending-work.component';
 
 export interface TopProductItem {
   id: number;
@@ -30,7 +33,8 @@ export interface TopProductItem {
     StatusBadgeComponent,
     StatCardComponent,
     LowStockWidgetComponent,
-    ChartCardComponent
+    ChartCardComponent,
+    PendingWorkComponent
   ],
   template: `
     <div class="dashboard-wrapper">
@@ -55,6 +59,8 @@ export interface TopProductItem {
           </div>
         </div>
       </div>
+
+      <app-pending-work [items]="pendingWork()"></app-pending-work>
 
       <!-- 1. Redesigned KPI Cards (Stripe / Shopify style) -->
       <div class="kpi-grid">
@@ -866,10 +872,49 @@ export class AdminDashboardComponent implements OnInit {
   private productMap = new Map<number, Product>();
 
   authState = inject(AuthStateService);
+  private pending = inject(AdminPendingService);
   private customerService = inject(CustomerService);
   private productService = inject(ProductService);
   private companyService = inject(CompanyService);
   private orderService = inject(OrderService);
+
+  /** Bu rolga tegishli buyurtmalar. null: hali yuklanmagan */
+  private scopedOrders = signal<Order[] | null>(null);
+
+  pendingWork = computed<PendingWorkItem[]>(() => {
+    const orders = this.scopedOrders();
+    const items: PendingWorkItem[] = [
+      {
+        label: 'Yangi buyurtma',
+        count: orders && orders.filter(o => parseOrderStatus(o.status) === OrderStatus.Pending).length,
+        link: '/orders',
+        queryParams: { status: OrderStatus.Pending }
+      },
+      {
+        label: 'Chek tekshiruvi',
+        count: this.pendingReceiptsCount(orders),
+        link: '/admin/payments',
+        queryParams: { status: PaymentStatus.Pending }
+      }
+    ];
+    if (this.authState.isSuperAdmin() || this.authState.userRole() === 'BranchManager') {
+      items.push({
+        label: 'Kuryer arizasi',
+        count: this.pending.curierApplications(),
+        link: '/admin/curier-applications'
+      });
+    }
+    return items;
+  });
+
+  private pendingReceiptsCount(orders: Order[] | null): number | null {
+    const receipts = this.pending.receipts();
+    if (!receipts || !this.authState.isCompanyAdmin()) return receipts && receipts.length;
+    // To'lovda kompaniya ko'rsatilmaydi, shuning uchun o'z buyurtmalari orqali ajratiladi
+    if (!orders) return null;
+    const ownIds = new Set(orders.map(o => o.id));
+    return receipts.filter(p => ownIds.has(p.orderId)).length;
+  }
 
   get formattedRevenue(): string {
     if (this.totalRevenue >= 1_000_000) {
@@ -940,6 +985,7 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.pending.refresh();
     if (this.authState.isSuperAdmin()) {
       this.loadSuperAdminStats();
     } else if (this.authState.isCompanyAdmin()) {
@@ -1067,6 +1113,7 @@ export class AdminDashboardComponent implements OnInit {
 
   private processOrders(orders: Order[]): void {
     this.allOrders = orders;
+    this.scopedOrders.set(orders);
     this.totalOrders = orders.length;
     const revenueOrders = orders.filter(countsAsRevenue);
     this.totalRevenue = revenueOrders.reduce((sum, order) => sum + (order.totalPrice || 0), 0);

@@ -12,11 +12,12 @@ import { PaymentListItem, PaymentSummary, PaymentStatus, PaymentFilter, isValidD
 import { Company } from '../../../core/models/company.model';
 import { CompanyBranch } from '../../../core/models/company-branch.model';
 import { PaymentStatusBadgeComponent } from '../../../shared/components/payment-status-badge/payment-status-badge.component';
+import { FilterPanelComponent } from '../../../shared/components/filter-panel/filter-panel.component';
 
 @Component({
   selector: 'app-admin-payments-list',
   standalone: true,
-  imports: [CommonModule, RouterModule, FormsModule, PaymentStatusBadgeComponent],
+  imports: [CommonModule, RouterModule, FormsModule, PaymentStatusBadgeComponent, FilterPanelComponent],
   template: `
     <div class="payments-page-wrapper">
       <!-- Page Header -->
@@ -93,7 +94,7 @@ import { PaymentStatusBadgeComponent } from '../../../shared/components/payment-
       </div>
 
       <!-- Filters Section -->
-      <div class="filters-card">
+      <app-filter-panel class="filters-card" [activeCount]="activeFiltersCount" (cleared)="resetFilters()">
         <div class="filters-grid">
           <!-- Search input -->
           <div class="filter-item search-item">
@@ -160,7 +161,7 @@ import { PaymentStatusBadgeComponent } from '../../../shared/components/payment-
             </button>
           </div>
         </div>
-      </div>
+      </app-filter-panel>
 
       <!-- Main Content Area: Table / Loading / Empty / Error -->
       <div class="table-card">
@@ -640,6 +641,8 @@ import { PaymentStatusBadgeComponent } from '../../../shared/components/payment-
     }
     @media (max-width: 768px) {
       .search-item { grid-column: span 1; }
+      .filters-card { padding: 0.375rem 0.875rem; }
+      .filter-item.actions-item { display: none; }
     }
 
     .filter-item {
@@ -1269,15 +1272,19 @@ export class AdminPaymentsListComponent implements OnInit, OnDestroy {
     return this.branches;
   }
 
-  get hasActiveFilters(): boolean {
-    return !!(
-      this.searchQuery ||
-      this.selectedStatus !== '' ||
-      this.selectedCompanyId !== '' ||
-      this.selectedBranchId !== '' ||
-      this.dateFrom ||
+  get activeFiltersCount(): number {
+    return [
+      this.searchQuery,
+      this.selectedStatus !== '',
+      this.selectedCompanyId !== '',
+      this.selectedBranchId !== '',
+      this.dateFrom,
       this.dateTo
-    );
+    ].filter(Boolean).length;
+  }
+
+  get hasActiveFilters(): boolean {
+    return this.activeFiltersCount > 0;
   }
 
   get visiblePages(): number[] {

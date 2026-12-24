@@ -114,7 +114,7 @@
           [wide]="i % 9 === 8"
           [inCart]="quickCart.quantities().get(product.id) ?? 0"
           [canBuy]="authState.canUseCart()"
-          [canManage]="canManage()"
+          [canManage]="canManageProduct(product)"
           [lowStockThreshold]="LOW_STOCK_THRESHOLD"
           (opened)="tg.hapticImpact('light')"
           (step)="changeQuantity(product, $event)"

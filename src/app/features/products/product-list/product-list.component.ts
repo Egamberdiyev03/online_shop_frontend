@@ -109,6 +109,13 @@ export class ProductListComponent implements OnInit {
     label: opt.label
   }));
 
+  /** Kompaniya adminining o'z filiallari. Boshqa rollarda cheklov yo'q: null */
+  private ownBranchIds = computed<Set<number> | null>(() => {
+    if (!this.authState.isCompanyAdmin()) return null;
+    const companyId = Number(this.authState.userCompanyId());
+    return new Set(this.branches().filter(b => Number(b.companyId) === companyId).map(b => b.id));
+  });
+
   // Computed - allLabel dropdown tomonidan boshqariladi, shu sababli "Barcha..." options'da yo'q
   categoryOptions = computed<DropdownOption[]>(() => {
     const cats = this.categories();
@@ -116,7 +123,8 @@ export class ProductListComponent implements OnInit {
   });
 
   branchOptions = computed<DropdownOption[]>(() => {
-    const branchesList = this.branches();
+    const own = this.ownBranchIds();
+    const branchesList = own ? this.branches().filter(b => own.has(b.id)) : this.branches();
     return branchesList.map(b => ({ value: b.id, label: b.name }));
   });
 
@@ -125,6 +133,7 @@ export class ProductListComponent implements OnInit {
   });
 
   canManage = computed(() => this.authState.isAdminMode() || this.authState.isAdminRole());
+
   ngOnInit(): void {
     this.searchSubject.pipe(
       debounceTime(300),
@@ -422,6 +431,12 @@ export class ProductListComponent implements OnInit {
   changeQuantity(product: Product, step: number): void {
     this.tg.hapticImpact('light');
     this.quickCart.change(product, step);
+  }
+
+  /** Kompaniya admini faqat o'z filiallaridagi mahsulotni tahrirlaydi va o'chiradi */
+  canManageProduct(product: Product): boolean {
+    const own = this.ownBranchIds();
+    return this.canManage() && (!own || own.has(product.companyBranchId ?? 0));
   }
 
   openCreateModal(): void {

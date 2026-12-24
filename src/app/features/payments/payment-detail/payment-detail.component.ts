@@ -16,6 +16,7 @@ import { LineIconComponent } from '../../../shared/icons/line-icon.component';
 import { DialogDirective } from '../../../shared/directives/dialog.directive';
 import { OrderItemsTableComponent } from '../../orders/orders-list/components/order-items-table/order-items-table.component';
 import { OrderPriceSummaryComponent } from '../../orders/orders-list/components/order-price-summary/order-price-summary.component';
+import { PickupTextPipe } from '../../../shared/pipes/pickup-text.pipe';
 
 @Component({
   selector: 'app-payment-detail',
@@ -31,7 +32,8 @@ import { OrderPriceSummaryComponent } from '../../orders/orders-list/components/
     LineIconComponent,
     DialogDirective,
     OrderItemsTableComponent,
-    OrderPriceSummaryComponent
+    OrderPriceSummaryComponent,
+    PickupTextPipe
   ],
   templateUrl: './payment-detail.component.html',
   styleUrls: ['../../orders/orders-list/components/orders-modal.css', './payment-detail.component.css']

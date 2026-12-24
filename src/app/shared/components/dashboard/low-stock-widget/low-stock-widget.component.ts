@@ -1,6 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { LineIconComponent } from '../../../icons/line-icon.component';
 
 export interface LowStockItemDto {
   id: number;
@@ -14,14 +15,14 @@ export interface LowStockItemDto {
 @Component({
   selector: 'app-low-stock-widget',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, LineIconComponent],
   template: `
     <div class="low-stock-card">
       <div class="widget-header">
         <div class="header-title-box">
-          <div class="alert-icon-box">⚠️</div>
+          <div class="alert-icon-box"><app-line-icon name="alert" size="1.1em" /></div>
           <div>
-            <h3 class="widget-title">Kam Qolgan Mahsulotlar (Low Stock)</h3>
+            <h3 class="widget-title">Kam Qolgan Mahsulotlar</h3>
             <p class="widget-subtitle">Zudlik bilan to'ldirish tavsiya etiladigan tovarlar</p>
           </div>
         </div>
@@ -31,7 +32,7 @@ export interface LowStockItemDto {
       <div class="items-list">
         <div *ngFor="let item of displayItems" class="item-row">
           <div class="item-info">
-            <span class="item-icon">📦</span>
+            <span class="item-icon"><app-line-icon name="box" size="1.1em" /></span>
             <div class="item-names">
               <a [routerLink]="['/products', item.id]" class="product-name-link" title="Mahsulotni ko'rish">
                 {{ item.name }}
@@ -57,7 +58,7 @@ export interface LowStockItemDto {
           <p>Mahsulotlarni yuklab bo'lmadi</p>
         </div>
         <div *ngIf="state === 'ready' && displayItems.length === 0" class="empty-low-stock">
-          <span class="check-icon">✅</span>
+          <span class="check-icon"><app-line-icon name="check" size="1.1em" /></span>
           <p>Hozirda barcha mahsulotlar yetarli miqdorda mavjud!</p>
         </div>
       </div>

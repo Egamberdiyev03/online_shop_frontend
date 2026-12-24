@@ -23,7 +23,6 @@ export interface StatusChipItem {
           [class.is-zero]="counts.all === 0"
           (click)="onSelect(null)"
         >
-          <span class="chip-icon">📋</span>
           <span class="chip-label">Barchasi</span>
           <span class="chip-badge">({{ counts.all }})</span>
         </button>
@@ -35,7 +34,6 @@ export interface StatusChipItem {
           [class.is-zero]="counts.pending === 0"
           (click)="onSelect(OrderStatus.Pending)"
         >
-          <span class="chip-icon">⏳</span>
           <span class="chip-label">Kutilmoqda</span>
           <span class="chip-badge">({{ counts.pending }})</span>
         </button>
@@ -47,7 +45,6 @@ export interface StatusChipItem {
           [class.is-zero]="counts.confirmed === 0"
           (click)="onSelect(OrderStatus.Confirmed)"
         >
-          <span class="chip-icon">✅</span>
           <span class="chip-label">Tasdiqlangan</span>
           <span class="chip-badge">({{ counts.confirmed }})</span>
         </button>
@@ -60,7 +57,6 @@ export interface StatusChipItem {
           [class.is-zero]="counts.assigned === 0"
           (click)="onSelect(OrderStatus.AssignedToCourier)"
         >
-          <span class="chip-icon">🛵</span>
           <span class="chip-label">Kuryerda</span>
           <span class="chip-badge">({{ counts.assigned }})</span>
         </button>
@@ -72,7 +68,6 @@ export interface StatusChipItem {
           [class.is-zero]="counts.shipped === 0"
           (click)="onSelect(OrderStatus.Shipped)"
         >
-          <span class="chip-icon">🚚</span>
           <span class="chip-label">Jo‘natilgan</span>
           <span class="chip-badge">({{ counts.shipped }})</span>
         </button>
@@ -84,7 +79,6 @@ export interface StatusChipItem {
           [class.is-zero]="counts.delivered === 0"
           (click)="onSelect(OrderStatus.Delivered)"
         >
-          <span class="chip-icon">🎉</span>
           <span class="chip-label">Yetkazilgan</span>
           <span class="chip-badge">({{ counts.delivered }})</span>
         </button>
@@ -96,7 +90,6 @@ export interface StatusChipItem {
           [class.is-zero]="counts.cancelled === 0"
           (click)="onSelect(OrderStatus.Cancelled)"
         >
-          <span class="chip-icon">✖️</span>
           <span class="chip-label">Bekor qilingan</span>
           <span class="chip-badge">({{ counts.cancelled }})</span>
         </button>
@@ -109,7 +102,6 @@ export interface StatusChipItem {
           [class.is-zero]="counts.failed === 0"
           (click)="onSelect(OrderStatus.DeliveryFailed)"
         >
-          <span class="chip-icon">⚠️</span>
           <span class="chip-label">Yetkazilmadi</span>
           <span class="chip-badge">({{ counts.failed }})</span>
         </button>
@@ -119,18 +111,14 @@ export interface StatusChipItem {
   styles: [`
     .status-chips-scroll-container {
       overflow-x: auto;
+      scrollbar-width: none;
       padding-bottom: 0.5rem;
       margin-bottom: 1.25rem;
       -webkit-overflow-scrolling: touch;
     }
 
     .status-chips-scroll-container::-webkit-scrollbar {
-      height: 4px;
-    }
-
-    .status-chips-scroll-container::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 4px;
+      display: none;
     }
 
     .status-chips-row {
@@ -182,11 +170,6 @@ export interface StatusChipItem {
       font-size: 0.775rem;
       font-weight: 800;
       opacity: 0.9;
-    }
-
-    .chip-icon {
-      font-size: 0.85rem;
-      line-height: 1;
     }
 
     /* Dark mode support (body.dark-theme) */

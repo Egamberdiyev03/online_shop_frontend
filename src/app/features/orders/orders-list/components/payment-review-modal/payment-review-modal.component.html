@@ -37,7 +37,7 @@
         </div>
         <div *ngIf="vm.adminReviewPayment?.transactionNote">
           <dt>Mijoz izohi</dt>
-          <dd>{{ vm.adminReviewPayment?.transactionNote }}</dd>
+          <dd>{{ vm.adminReviewPayment?.transactionNote | pickupText }}</dd>
         </div>
         <div *ngIf="vm.adminReviewPayment">
           <dt>{{ paidAtBranch ? 'Buyurtma berilgan vaqt' : 'Chek yuborilgan vaqt' }}</dt>

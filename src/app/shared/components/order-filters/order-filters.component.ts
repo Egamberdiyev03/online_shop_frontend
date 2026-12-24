@@ -6,16 +6,17 @@ import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { OrderFilter, OrderPaymentFilter } from '../../../core/models/order.model';
 import { CompanyBranch } from '../../../core/models/company-branch.model';
 import { Company } from '../../../core/models/company.model';
+import { LineIconComponent } from '../../icons/line-icon.component';
 
 @Component({
   selector: 'app-order-filters',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, LineIconComponent],
   template: `
     <div class="filter-panel-card">
       <div class="filter-panel-header" (click)="toggleCollapse()">
         <div class="header-left-title">
-          <span class="filter-header-icon">🔍</span>
+          <span class="filter-header-icon"><app-line-icon name="search" size="1.1em" /></span>
           <span class="filter-header-title">Filtrlar<span [class.phone-hidden]="activeFiltersCount > 0"> va saralash</span></span>
           <span class="active-filters-badge" *ngIf="activeFiltersCount > 0">
             {{ activeFiltersCount }}<span class="phone-hidden"> faol</span>
@@ -29,7 +30,7 @@ import { Company } from '../../../core/models/company.model';
             class="clear-filters-link"
             (click)="$event.stopPropagation(); resetFilters()"
           >
-            ✕ Tozalash
+            <app-line-icon name="close" size="1.1em" /> Tozalash
           </button>
           <button
             type="button"
@@ -39,9 +40,9 @@ import { Company } from '../../../core/models/company.model';
             aria-label="Filtrlar va saralash"
           >
             @if (isCollapsed) {
-              ▼<span class="phone-hidden"> Ko'rsatish</span>
+              <app-line-icon name="chevronDown" size="1.1em" /><span class="phone-hidden"> Ko'rsatish</span>
             } @else {
-              ▲<span class="phone-hidden"> Yashirish</span>
+              <app-line-icon name="chevronUp" size="1.1em" /><span class="phone-hidden"> Yashirish</span>
             }
           </button>
         </div>
@@ -53,7 +54,7 @@ import { Company } from '../../../core/models/company.model';
           <div class="filter-field field-search">
             <label class="field-label">Qidiruv:</label>
             <div class="search-input-wrap">
-              <span class="search-icon">🔎</span>
+              <span class="search-icon"><app-line-icon name="search" size="1.1em" /></span>
               <input
                 type="text"
                 class="filter-input search-input"
@@ -70,7 +71,7 @@ import { Company } from '../../../core/models/company.model';
                 (click)="clearSearch()"
                 title="Qidiruvni tozalash"
               >
-                ✕
+                <app-line-icon name="close" size="1.1em" />
               </button>
             </div>
           </div>

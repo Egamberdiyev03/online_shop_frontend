@@ -12,7 +12,7 @@
     </div>
   } @else if (!payment) {
     <app-empty-state
-      icon="🔍"
+      icon="search"
       title="To‘lov topilmadi"
       description="Siz qidirayotgan to‘lov mavjud emas yoki uni ko‘rish uchun sizda yetarli huquq yo‘q."
       actionText="Orqaga qaytish"
@@ -58,7 +58,7 @@
             @if (visibleNote; as note) {
               <li>
                 <app-line-icon name="note" />
-                <span><span class="sr-only">Izoh:</span> {{ note }}</span>
+                <span><span class="sr-only">Izoh:</span> {{ note | pickupText }}</span>
               </li>
             }
           </ul>
@@ -154,7 +154,7 @@
               @if (order.deliveryAddress) {
                 <li>
                   <app-line-icon name="home" />
-                  <span><span class="sr-only">Yetkazish manzili:</span> {{ order.deliveryAddress }}</span>
+                  <span><span class="sr-only">Yetkazish manzili:</span> {{ order.deliveryAddress | pickupText }}</span>
                 </li>
               }
               @if (payment.branch; as branch) {

@@ -4,7 +4,7 @@
 
   <app-empty-state
     *ngIf="!authState.canUseCart()"
-    icon="🛡️"
+    icon="lock"
     title="Boshqaruvchi uchun savat mavjud emas"
     [description]="'Siz tizimga ' + (authState.userRole() || 'Admin') + ' sifatida kirgansiz. Savat va buyurtma berish faqat mijozlar uchun.'"
     actionText="Mahsulotlar katalogiga qaytish"
@@ -23,7 +23,7 @@
 
     <app-empty-state
       *ngIf="!isLoading && !loadFailed && enrichedItems.length === 0"
-      icon="🛒"
+      icon="cart"
       title="Savatingiz bo'sh"
       description="Yoqqan mahsulotlaringizni savatga qo'shing, ular shu yerda ko'rinadi."
       actionText="Mahsulotlarni ko'rish"

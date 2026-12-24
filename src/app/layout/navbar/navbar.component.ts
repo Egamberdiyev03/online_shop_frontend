@@ -28,7 +28,7 @@ import { BackButtonComponent } from '../../shared/components/back-button/back-bu
               <img class="logo-icon" src="icons/icon.svg" alt="" width="38" height="38" />
               <div class="logo-text">
                 <span class="brand-name">Online<strong>Shop</strong></span>
-                <span class="brand-tag">ADMIN PANEL</span>
+                <span class="brand-tag">BOSHQARUV PANELI</span>
               </div>
             </a>
 

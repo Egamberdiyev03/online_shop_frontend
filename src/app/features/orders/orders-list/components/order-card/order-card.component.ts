@@ -13,12 +13,13 @@ import type { OrdersListComponent } from '../../orders-list.component';
 import { LineIconComponent } from '../../../../../shared/icons/line-icon.component';
 import { OrderPaymentStatusComponent } from '../order-payment-status/order-payment-status.component';
 import { OrderProgressComponent } from '../order-progress/order-progress.component';
+import { PickupTextPipe } from '../../../../../shared/pipes/pickup-text.pipe';
 
 /** To'liq buyurtma kartasi (mijozning faol buyurtmalari va admin ro'yxati). */
 @Component({
   selector: 'app-order-card',
   standalone: true,
-  imports: [CommonModule, RouterModule, StatusBadgeComponent, OrderItemsTableComponent, OrderPriceSummaryComponent, OrderOverridePanelComponent, StaffOrderActionsComponent, MyOrderActionsComponent, LineIconComponent, OrderPaymentStatusComponent, OrderProgressComponent],
+  imports: [CommonModule, RouterModule, StatusBadgeComponent, OrderItemsTableComponent, OrderPriceSummaryComponent, OrderOverridePanelComponent, StaffOrderActionsComponent, MyOrderActionsComponent, LineIconComponent, OrderPaymentStatusComponent, OrderProgressComponent, PickupTextPipe],
   templateUrl: './order-card.component.html',
   styleUrls: ['../orders-common.css', './order-card.component.css']
 })

@@ -18,6 +18,7 @@ import { StarRatingComponent } from '../../../shared/components/star-rating/star
 import { LoadingSpinnerComponent } from '../../../shared/components/loading-spinner/loading-spinner.component';
 import { EmptyStateComponent } from '../../../shared/components/empty-state/empty-state.component';
 import { FilterPanelComponent } from '../../../shared/components/filter-panel/filter-panel.component';
+import { LineIconComponent } from '../../../shared/icons/line-icon.component';
 
 type CommentSortOption = 'date_desc' | 'date_asc' | 'rating_asc' | 'rating_desc';
 
@@ -31,7 +32,8 @@ type CommentSortOption = 'date_desc' | 'date_asc' | 'rating_asc' | 'rating_desc'
     StarRatingComponent,
     LoadingSpinnerComponent,
     EmptyStateComponent,
-    FilterPanelComponent
+    FilterPanelComponent,
+    LineIconComponent
   ],
   template: `
     <div class="branch-comments-page">
@@ -43,7 +45,7 @@ type CommentSortOption = 'date_desc' | 'date_asc' | 'rating_asc' | 'rating_desc'
             <span class="breadcrumb-sep">&gt;</span>
             <span class="breadcrumb-current">Filial sharhlari</span>
           </div>
-          <h1 class="page-title">💬 Filial sharhlari</h1>
+          <h1 class="page-title">Filial sharhlari</h1>
           <p class="page-subtitle">
             {{
               canSelectBranch
@@ -62,7 +64,7 @@ type CommentSortOption = 'date_desc' | 'date_asc' | 'rating_asc' | 'rating_desc'
             (click)="toggleLowRatingsFirst()"
             title="Past baholi sharhlarni birinchi ko'rsatish"
           >
-            <span>⬇️ Past baholilar birinchi</span>
+            <span>Past baholilar birinchi</span>
           </button>
 
           <button
@@ -72,7 +74,7 @@ type CommentSortOption = 'date_desc' | 'date_asc' | 'rating_asc' | 'rating_desc'
             (click)="loadComments()"
             title="Ro'yxatni yangilash"
           >
-            <span [class.spinning]="isLoading">🔄</span>
+            <span [class.spinning]="isLoading"><app-line-icon name="refresh" size="1.1em" /></span>
             <span>Yangilash</span>
           </button>
         </div>
@@ -85,7 +87,7 @@ type CommentSortOption = 'date_desc' | 'date_asc' | 'rating_asc' | 'rating_desc'
           <div class="filter-item search-item">
             <label class="filter-label" for="commentSearch">Sharh matni bo'yicha qidirish</label>
             <div class="search-input-wrap">
-              <span class="search-icon" aria-hidden="true">🔍</span>
+              <span class="search-icon" aria-hidden="true"><app-line-icon name="search" size="1.1em" /></span>
               <input
                 id="commentSearch"
                 type="text"
@@ -146,11 +148,11 @@ type CommentSortOption = 'date_desc' | 'date_asc' | 'rating_asc' | 'rating_desc'
               (ngModelChange)="onFilterChange()"
             >
               <option value="">Barcha baholar</option>
-              <option value="5">⭐⭐⭐⭐⭐ (5 yulduz)</option>
-              <option value="4">⭐⭐⭐⭐ (4 yulduz)</option>
-              <option value="3">⭐⭐⭐ (3 yulduz)</option>
-              <option value="2">⭐⭐ (2 yulduz)</option>
-              <option value="1">⭐ (1 yulduz)</option>
+              <option value="5">5 yulduz</option>
+              <option value="4">4 yulduz</option>
+              <option value="3">3 yulduz</option>
+              <option value="2">2 yulduz</option>
+              <option value="1">1 yulduz</option>
             </select>
           </div>
 
@@ -189,7 +191,7 @@ type CommentSortOption = 'date_desc' | 'date_asc' | 'rating_asc' | 'rating_desc'
 
       <!-- Error State -->
       <div *ngIf="!isLoading && hasError" class="error-card card">
-        <div class="error-icon">⚠️</div>
+        <div class="error-icon"><app-line-icon name="alert" size="1.1em" /></div>
         <h3 class="error-title">Sharhlarni yuklashda xatolik</h3>
         <p class="error-desc">{{ errorMessage || "Ma'lumotlarni yuklab bo'lmadi." }}</p>
         <button type="button" class="btn btn-primary" [disabled]="isLoading" (click)="loadComments()">
@@ -200,7 +202,7 @@ type CommentSortOption = 'date_desc' | 'date_asc' | 'rating_asc' | 'rating_desc'
       <!-- Empty State -->
       <app-empty-state
         *ngIf="!isLoading && !hasError && comments.length === 0"
-        icon="💬"
+        icon="chat"
         title="Hozircha sharhlar yo'q"
         [description]="hasActiveFilters ? 'Tanlangan filtrlar bo\\'yicha sharhlar topilmadi.' : 'Mijozlar mahsulotlarga sharh qoldirganda shu yerda ko\\'rinadi.'"
         [actionText]="hasActiveFilters ? 'Filtrlarni tozalash' : ''"
@@ -217,10 +219,10 @@ type CommentSortOption = 'date_desc' | 'date_asc' | 'rating_asc' | 'rating_desc'
           <div class="card-top">
             <div class="product-meta">
               <a [routerLink]="['/products', item.productId]" class="product-name-link">
-                🛍️ {{ item.productName || ('Mahsulot #' + item.productId) }}
+                <app-line-icon name="box" size="1.1em" /> {{ item.productName || ('Mahsulot #' + item.productId) }}
               </a>
               <span class="customer-name">
-                👤 {{ item.userName || ('Mijoz #' + item.userId) }}
+                <app-line-icon name="user" size="1.1em" /> {{ item.userName || ('Mijoz #' + item.userId) }}
               </span>
             </div>
 
@@ -243,7 +245,7 @@ type CommentSortOption = 'date_desc' | 'date_asc' | 'rating_asc' | 'rating_desc'
               [disabled]="isLoading || isDeletingComment"
               (click)="openDeleteModal(item)"
             >
-              🗑️ O'chirish
+              <app-line-icon name="trash" size="1.1em" /> O'chirish
             </button>
           </div>
         </div>
@@ -253,7 +255,7 @@ type CommentSortOption = 'date_desc' | 'date_asc' | 'rating_asc' | 'rating_desc'
       <div class="modal-overlay" *ngIf="deleteTargetComment" (click)="closeDeleteModal()">
         <div class="modal-card card" (click)="$event.stopPropagation()">
           <div class="modal-header">
-            <h2 class="modal-title">🗑️ Sharhni o'chirish</h2>
+            <h2 class="modal-title">Sharhni o'chirish</h2>
             <button
               type="button"
               class="modal-close-btn"
@@ -266,7 +268,7 @@ type CommentSortOption = 'date_desc' | 'date_asc' | 'rating_asc' | 'rating_desc'
           <div class="modal-comment-preview" *ngIf="deleteTargetComment as target">
             <div class="preview-meta">
               <strong>{{ target.productName || ('Mahsulot #' + target.productId) }}</strong>
-              <span>• {{ target.userName || ('Mijoz #' + target.userId) }} ({{ target.starRating }}/5 ⭐)</span>
+              <span>• {{ target.userName || ('Mijoz #' + target.userId) }} ({{ target.starRating }}/5)</span>
             </div>
             <p class="preview-text">{{ target.content || "Matn kiritilmagan" }}</p>
           </div>

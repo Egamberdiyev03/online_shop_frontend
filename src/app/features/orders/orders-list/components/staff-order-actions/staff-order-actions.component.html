@@ -9,7 +9,7 @@
       (click)="vm.openAdminPaymentModal(order)"
     >
       <app-line-icon name="card" />
-      {{ paymentLabel }}
+      {{ vm.getAdminPaymentBtnLabel(order) }}
     </button>
   }
 

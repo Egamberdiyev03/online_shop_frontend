@@ -1,16 +1,17 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LineIconComponent, LineIconName } from '../../../icons/line-icon.component';
 
 @Component({
   selector: 'app-stat-card',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, LineIconComponent],
   template: `
     <div class="stat-card" [class.clickable]="isClickable">
       <div class="card-top-row">
         <span class="stat-label">{{ label }}</span>
         <div class="stat-icon-wrapper" [ngClass]="themeClass">
-          <span class="icon-emoji">{{ icon }}</span>
+          <span class="icon-emoji"><app-line-icon [name]="icon" size="1.1em" /></span>
         </div>
       </div>
 
@@ -269,7 +270,7 @@ export class StatCardComponent {
   @Input() unit?: string;
   @Input() growth: number | null = 0;
   @Input() timeframe: string = '';
-  @Input() icon: string = '📊';
+  @Input() icon: LineIconName = 'chart';
   @Input() theme: 'blue' | 'green' | 'emerald' | 'amber' | 'purple' | 'red' = 'blue';
   @Input() isClickable: boolean = false;
 

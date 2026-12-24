@@ -11,7 +11,7 @@ import { Payment, PaymentStatus, PaymentStatusLabels, PagedResult, parsePaymentS
 import { Customer } from '../../../core/models/customer.model';
 import { OrderService } from '../../../core/services/order.service';
 import { CompanyService } from '../../../core/services/company.service';
-import { isPaidAtBranch } from '../../../core/utils/pickup.utils';
+import { isPaidAtBranch, isPickupOrder } from '../../../core/utils/pickup.utils';
 import { PaymentService } from '../../../core/services/payment.service';
 import { CustomerService } from '../../../core/services/customer.service';
 import { AuthStateService } from '../../../core/services/auth-state.service';
@@ -1699,7 +1699,8 @@ export class OrdersListComponent implements OnInit, OnDestroy {
   }
 
   canAssignCurier(order: Order): boolean {
-    if (!this.isStaffOrderView() || order.curierProfileId) return false;
+    // Olib ketishda kuryer kerak emas: mijoz o'zi filialga keladi
+    if (!this.isStaffOrderView() || order.curierProfileId || isPickupOrder(order)) return false;
     const s = parseOrderStatus(order.status);
     return s === OrderStatus.Pending || s === OrderStatus.Confirmed;
   }

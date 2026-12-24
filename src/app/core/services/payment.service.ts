@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, map, forkJoin, of, switchMap, catchError } from 'rxjs';
+import { Observable, map, forkJoin, from, of, switchMap, catchError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import {
   Payment,
@@ -15,6 +15,7 @@ import {
   PagedResult,
   PagedQuery
 } from '../models/payment.model';
+import { prepareReceiptForUpload } from '../utils/image.utils';
 import { appendPagedParams } from '../utils/pagination.utils';
 import { CurierCashSummaryDto, HandOverCashDto } from '../models/curier.model';
 import { ResponseModel, unwrapResult, unwrapOrThrow } from '../models/response.model';
@@ -41,10 +42,12 @@ export class PaymentService {
 
   // 1. Chek rasmini serverga yuklash (fayl orqali)
   uploadReceipt(file: File): Observable<string> {
-    const formData = new FormData();
-    formData.append('file', file, file.name);
-
-    return this.http.post<ResponseModel<string> | string>(`${this.apiUrl}/upload-receipt`, formData).pipe(
+    return from(prepareReceiptForUpload(file)).pipe(
+      switchMap(prepared => {
+        const formData = new FormData();
+        formData.append('file', prepared, prepared.name);
+        return this.http.post<ResponseModel<string> | string>(`${this.apiUrl}/upload-receipt`, formData);
+      }),
       map(res => {
         const unwrapped = unwrapOrThrow(res as any, 'Chek rasmini yuklashda xatolik');
         return typeof unwrapped === 'string' ? unwrapped : (res as any)?.data || '';

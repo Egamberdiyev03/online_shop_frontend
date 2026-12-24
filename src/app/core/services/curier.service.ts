@@ -1,9 +1,10 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, of, map, tap, catchError, throwError, shareReplay, finalize } from 'rxjs';
+import { Observable, from, of, map, switchMap, tap, catchError, throwError, shareReplay, finalize } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ResponseModel, unwrapOrThrow } from '../models/response.model';
 import { PagedResult, PagedQuery } from '../models/payment.model';
+import { preparePhotoForUpload } from '../utils/image.utils';
 import { appendPagedParams, fetchAllPages, MAX_SERVER_PAGE_SIZE } from '../utils/pagination.utils';
 import {
   CreateCurierDto,
@@ -33,9 +34,12 @@ export class CurierService {
   }
 
   uploadPhoto(file: File): Observable<string> {
-    const formData = new FormData();
-    formData.append('file', file, file.name);
-    return this.http.post<ResponseModel<string> | string>(`${this.apiUrl}/UploadPhoto`, formData).pipe(
+    return from(preparePhotoForUpload(file)).pipe(
+      switchMap(prepared => {
+        const formData = new FormData();
+        formData.append('file', prepared, prepared.name);
+        return this.http.post<ResponseModel<string> | string>(`${this.apiUrl}/UploadPhoto`, formData);
+      }),
       map(res => {
         const unwrapped = this.handleBody(res, 'Rasm yuklashda xatolik');
         return typeof unwrapped === 'string' ? unwrapped : '';
